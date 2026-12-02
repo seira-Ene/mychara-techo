@@ -1,7 +1,8 @@
 // POST /api/inbox … 管理者メニューの受信箱。管理者コードを毎回サーバーでも確かめる
-// { code, action: 'list' | 'read' | 'delete', id? }
+// { code, action: 'list' | 'notify-test' | 'read' | 'reply' | 'delete' | 'site-set', id?, text?, notice?, faq? }
 const { configured, redis, sha256, clientKey, hit, send, readBody, str, ADMIN_CODE_HASH, ADMIN_SALT } = require('./_lib');
 const { activeNotifiers, notifyAdmin } = require('./_notify');
+const { SITE_KEY, sanitizeNotice, sanitizeFaq, parseSite } = require('./_site');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'method_not_allowed' });
@@ -49,6 +50,19 @@ module.exports = async (req, res) => {
       item.read = true;
       await redis([['SET', `inq:${id}`, JSON.stringify(item), 'KEEPTTL']]);
       return send(res, 200, { ok: true, reply: item.reply });
+    }
+    // お知らせ（メンテナンスなど）・よくある質問を、ボタン1つでみんなのアプリに反映する（再デプロイ不要）
+    // notice / faq のうち送られてきたものだけ書きかえ、送られていないものは今の内容のまま
+    if (b.action === 'site-set') {
+      const [v] = await redis([['GET', SITE_KEY]]);
+      const prev = (v && parseSite(v)) || { notice: null, faq: null };
+      const next = {
+        notice: b.notice !== undefined ? sanitizeNotice(b.notice) : prev.notice,
+        faq: b.faq !== undefined ? sanitizeFaq(b.faq) : prev.faq,
+        updatedAt: new Date().toISOString(),
+      };
+      await redis([['SET', SITE_KEY, JSON.stringify(next)]]);
+      return send(res, 200, { ok: true, config: next });
     }
     if (b.action === 'delete' && id) {
       await redis([['DEL', `inq:${id}`], ['LREM', 'inq:ids', 0, id]]);

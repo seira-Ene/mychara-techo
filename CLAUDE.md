@@ -8,7 +8,7 @@
 - `mycharaparts.pdf` … パーツ一覧の元資料（公式PDF）。パーツ画像はここから切り出している。
 - `CLAUDE.md` … このファイル。
 
-- `api/`（2026-12-02 追加・ユーザーの指定）… お問い合わせを管理者メニューに直接届けるための **Vercel サーバー関数**。`api/contact.js`（受付）・`api/inbox.js`（受信箱：一覧／既読／削除）・`api/_lib.js`（共通部品。先頭 `_` なので URL にはならない）。データベースは **Upstash for Redis**（Vercel Marketplace の無料枠）を REST API で fetch するだけ（npm パッケージなし）。
+- `api/`（2026-12-02 追加・ユーザーの指定）… お問い合わせを管理者メニューに直接届けるための **Vercel サーバー関数**。`api/contact.js`（受付）・`api/inbox.js`（受信箱：一覧／既読／返信／削除、お知らせ・Q&A の反映 `site-set`）・`api/site.js`（公開中のお知らせ・Q&A を返す GET）・`api/_site.js`（その共通部品）・`api/_lib.js`（共通部品。先頭 `_` なので URL にはならない）。データベースは **Upstash for Redis**（Vercel Marketplace の無料枠）を REST API で fetch するだけ（npm パッケージなし）。
 
 **アプリ本体は index.html の単一ファイル構成を維持すること。** ファイル分割、npm導入、バンドラ導入はユーザーの依頼がない限り行わない。サーバー側は「お問い合わせの受付と受信箱」だけに使い、記録（パーツ・フレンドなど）は今までどおり端末内だけに保存する。
 
@@ -173,12 +173,14 @@
 ### 管理者メニュー（隠し機能・`AdminArea` / `AdminMenu`）
 - 入り口：設定タブのいちばん下のアプリ情報（`ℹ️ マイキャラパーツ手帳 {APP_BUILD}`）をタップ → 管理者コード入力。**まちがっていても何も表示しない**。正しいときだけ「🛠️ 管理者メニュー」が出る（開いた状態は保存しない。再読み込みで閉じる）。
 - **管理者コードはソースに書かない**：公開サイトはだれでもソースを見られるので、`ADMIN_CODE_HASH`（`SHA-256(ADMIN_SALT + コード)` の16進）だけを置いている。2026-12-02 にユーザーが自分で決めた新しいコードに変更済み（初期コードはもう使えない。管理者コードはどのファイルにも書かない）。変更はメニューの「🔑 コード」で新しいハッシュの1行を作り、差し替えて再デプロイ。12文字以上を求める。
-- **できることの範囲**：サーバーがないので、管理者メニューは「本番用の設定を作ってコピーする」ことと「自分の端末のデータを操作する」ことしかできない。ほかの人の端末・APIキー・個人データには触れられない。お問い合わせの貼り付け内容は保存しない。管理者の下書き（お知らせ・Q&A）は `aikatsu-encore-mychara-v1:ui:admin:*` に端末内だけで保存（バックアップに入らない）。
-- ① お知らせ（`SITE_CONFIG.notice`）：`mode` = normal / maintenance / update、`title` `message` `until`（datetime-local の文字列）`limits`（maintenance のとき止める機能：`ai` / `tryon` / `friendcard`）`updatedAt`。上部に `SiteNoticeBanner`。止めた機能はボタンを無効にして `LimitedNote` を出す（`isLimited(key)`）。アップデート予告は×で閉じられ、`updatedAt|title` が同じ間は再表示しない。
-  - 本番反映：「📋 本番用の設定をコピー」で `/* SITE_CONFIG_START … */ … /* SITE_CONFIG_END */` の全体ができるので、index.html の同じ範囲と丸ごと差し替えて再デプロイ。
-  - テスト表示：`https://mychara-techo.vercel.app/#notice=<base64url(JSON)>`。開いたその画面・その1回だけ「🧪 テスト表示（本番の設定ではありません）」つきで出る（他人が偽のお知らせURLを作っても本物と見分けがつくように、ラベルは消さない）。
+- **できることの範囲**：みんなに届くのは「📢 みんなに反映」で保存するお知らせ・Q&A だけ（サーバーの `site:config`）。あとは自分の端末のデータの操作と受信箱。ほかの人の端末・APIキー・個人データには触れられない。お問い合わせの貼り付け内容は保存しない。管理者の下書き（お知らせ・Q&A）は `aikatsu-encore-mychara-v1:ui:admin:*` に端末内だけで保存（バックアップに入らない）。
+- ① お知らせ（notice）：`mode` = normal / maintenance / update、`title` `message` `until`（datetime-local の文字列）`limits`（maintenance のとき止める機能：`ai` / `tryon` / `friendcard`）`updatedAt`。上部に `SiteNoticeBanner`。止めた機能はボタンを無効にして `LimitedNote` を出す（`isLimited(key)`）。アップデート予告は×で閉じられ、`updatedAt|title` が同じ間は再表示しない。
+  - **ボタン1つで反映（2026-12-02・ユーザーの指定。コピー＆差し替え＆再デプロイは廃止）**：管理者メニュー「📢 お知らせ」の上の `LiveNoticeBox` に、いまみんなに出ている状態と「🛠️ いますぐメンテナンスにする」／「✅ メンテナンスを終わる」。下で文面を作って「📢 この内容でみんなに反映」。どれも確認つき → `POST /api/inbox { action: 'site-set', notice? , faq? }`（送ったほうだけ書きかえ）→ Redis の `site:config`（期限なし）`{ notice, faq, updatedAt }`。
+  - みんなのアプリ：`GET /api/site`（だれでも読める。Vercel の入口で `s-maxage=10, stale-while-revalidate=20`）を、起動時・アプリに戻ったとき（visibilitychange）・3分おきに読む。`applySiteConfig` が `ACTIVE_NOTICE` / `SITE_FAQ`（`let`）を書きかえて `mct-site-config` イベント → `App` が描き直す。前回の内容は `aikatsu-encore-mychara-v1:site` に覚えて、開いた瞬間から表示。`updatedAt` が今より古い返事は無視（入口の使い回しで反映直後に戻らないように）。
+  - `index.html` の `SITE_CONFIG`（`SITE_CONFIG_START`〜`END`）は「初期の内容」。サーバーに未保存（`notice` / `faq` が null）・つながらない・claude.ai 版／ローカルのときだけ使う。
+  - 旧「テスト表示URL（#notice=…）」は廃止。下書きのプレビューは管理者メニュー内だけ。
 - ② お問い合わせ対応：このアプリのお問い合わせ書式を `parseInquiry` で読み、`inquiryHints`（キーワードと診断情報から原因の目安）→ `buildReply`（返信テンプレート、編集してコピー）。
-- Q&A（`SITE_CONFIG.faq` = `[{q, a}]`）：設定タブの「📢 運営からの回答・よくある質問」に表示（お問い合わせ欄の上）。管理者メニューで編集・並べ替え → お知らせと一緒に本番用の設定としてコピー。初期の5件はこのアプリ自体の使い方（事実だけ）。
+- Q&A（`SITE_CONFIG.faq` = `[{q, a}]`）：設定タブの「📢 運営からの回答・よくある質問」に表示（お問い合わせ欄の上）。管理者メニューで編集・並べ替え → 「📢 この内容でみんなに反映」（`site-set` の `faq`）。初期の5件はこのアプリ自体の使い方（事実だけ）。
 - ③ テストデータ：ID が `t_test_` / `u_test_` / `l_test_` の称号5・フレンド3と、公式パーツ13件の所持。テストで新たに所持にしたパーツは `…:admin:testOwned` に記録し、「テストデータだけ消す」でそれとテストIDのものだけを消す（もともとの記録・APIキーは残る）。
 
 ### 📨 お問い合わせの送信と 📥 受信箱（サーバー部分）

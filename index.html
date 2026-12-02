@@ -381,6 +381,11 @@ button.mini-chip:hover{border-color:var(--pink)}
 .notice-msg{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
 .notice-until,.notice-limits{margin-top:4px;font-size:13px;font-weight:700}
 .notice-test{display:inline-block;margin-bottom:4px;font-size:11px;font-weight:800;background:#333;color:#fff;border-radius:999px;padding:1px 8px}
+.live-box{padding:12px 14px;border-radius:16px;border:2px solid var(--border-strong);background:var(--surface2);font-size:14px}
+.live-box.maintenance{border-color:#ffb74d;background:#fff3e0;color:#7a4300}
+.live-box.update{border-color:var(--pink)}
+:root[data-theme="dark"] .live-box.maintenance{background:#4a3018;color:#ffd9a8;border-color:#a8692a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .live-box.maintenance{background:#4a3018;color:#ffd9a8;border-color:#a8692a}}
 .notice-close{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:none;background:rgba(0,0,0,.08);font-size:16px;line-height:1;color:inherit}
 .faq-item{padding:8px 0;border-bottom:1.5px dashed var(--border)}
 .faq-item:last-child{border-bottom:none}
@@ -577,7 +582,9 @@ const CONTACT_API_ENABLED = typeof window !== 'undefined' && !(window.claude && 
 const ADMIN_CODE_HASH = '437c3889c993946771915869e5eca70c7732af55125e34ab7dd2e67a52febd48';
 const ADMIN_SALT = 'mychara-techo-admin:';
 
-/* SITE_CONFIG_START — 管理者メニューの「本番用の設定をコピー」で作った内容と、この START〜END の間を丸ごと差し替える */
+/* SITE_CONFIG_START — お知らせ・よくある質問の「初期の内容」。
+ * ふだんは管理者メニューの「📢 みんなに反映」ボタンでサーバーに保存した内容が使われる（ここを書きかえる必要はない）。
+ * サーバーにまだ何も保存していないとき・サーバーにつながらないときだけ、ここが使われる。 */
 const SITE_CONFIG = {
   notice: { mode: 'normal', title: '', message: '', until: '', limits: [], updatedAt: '' },
   faq: [
@@ -3757,26 +3764,51 @@ function sanitizeNotice(n) {
     updatedAt: s(n?.updatedAt, 40),
   };
 }
-// テスト表示：URL の #notice=…（base64url の JSON）で開いたときだけ、その画面にだけバナーを出す（本番の設定は変わらない）
-const TEST_NOTICE = (() => {
-  try {
-    const m = /#notice=([A-Za-z0-9_-]+)/.exec(location.hash || '');
-    if (!m) return null;
-    const n = sanitizeNotice(JSON.parse(new TextDecoder().decode(b64uDec(m[1]))));
-    history.replaceState(null, '', location.pathname + location.search);
-    return n;
-  } catch (e) { return null; }
-})();
-const ACTIVE_NOTICE = TEST_NOTICE || sanitizeNotice(SITE_CONFIG.notice);
-const IS_TEST_NOTICE = !!TEST_NOTICE;
+// いま公開中のお知らせ・よくある質問。管理者メニューのボタンでサーバーに保存され、/api/site から届く（再デプロイ不要）。
+// サーバーに何もないとき・読めないときは index.html の SITE_CONFIG（初期の内容）を使う。
+// 前回届いた内容を端末に覚えておき、開いた瞬間から表示する（そのあと最新を読みにいく）
+const SITE_CACHE_KEY = STORAGE_KEY + ':site';
+const SITE_API = '/api/site';
+const SITE_EVENT = 'mct-site-config';
+let ACTIVE_NOTICE = sanitizeNotice(SITE_CONFIG.notice);
+let SITE_FAQ = SITE_CONFIG.faq;
+let SITE_UPDATED = ''; // いま表示している設定の反映日時（古い内容で上書きしないため）
+function applySiteConfig(cfg, fromServer) {
+  // 入口で10秒ほど使い回すので、反映した直後に少し古い内容が届くことがある → 古いものは無視
+  if (cfg && cfg.updatedAt && SITE_UPDATED && cfg.updatedAt < SITE_UPDATED) return;
+  SITE_UPDATED = (cfg && cfg.updatedAt) || SITE_UPDATED;
+  ACTIVE_NOTICE = sanitizeNotice(cfg && cfg.notice ? cfg.notice : SITE_CONFIG.notice);
+  SITE_FAQ = cfg && Array.isArray(cfg.faq) ? cfg.faq.filter(x => x && typeof x.q === 'string' && typeof x.a === 'string') : SITE_CONFIG.faq;
+  if (fromServer) {
+    try { localStorage.setItem(SITE_CACHE_KEY, JSON.stringify(cfg || null)); } catch (e) {}
+  }
+  try { window.dispatchEvent(new Event(SITE_EVENT)); } catch (e) {}
+}
+try { const c = JSON.parse(localStorage.getItem(SITE_CACHE_KEY) || 'null'); if (c) applySiteConfig(c, false); } catch (e) {}
+async function fetchSiteConfig() {
+  if (!CONTACT_API_ENABLED) return;
+  const r = await fetch(SITE_API, { cache: 'no-store' });
+  const j = await r.json().catch(() => ({}));
+  if (r.ok && j.ok) applySiteConfig(j.config, true);
+}
 // メンテナンス中に止めている機能か
 const isLimited = key => ACTIVE_NOTICE.mode === 'maintenance' && ACTIVE_NOTICE.limits.includes(key);
 const limitLabel = key => (LIMITABLE.find(l => l.id === key) || {}).label || key;
 const fmtLocal = v => { const d = new Date(v); return isNaN(d) ? v : fmtDate(d.toISOString()); };
-function noticeTestUrl(n) { return `${APP_URL}#notice=${b64uEnc(new TextEncoder().encode(JSON.stringify(sanitizeNotice(n))))}`; }
-function siteConfigSnippet(notice, faq) {
-  const cfg = { notice: sanitizeNotice(notice), faq: faq.filter(x => x.q.trim() && x.a.trim()).map(x => ({ q: x.q.trim(), a: x.a.trim() })) };
-  return `/* SITE_CONFIG_START — 管理者メニューの「本番用の設定をコピー」で作った内容と、この START〜END の間を丸ごと差し替える */\nconst SITE_CONFIG = ${JSON.stringify(cfg, null, 2)};\n/* SITE_CONFIG_END */`;
+// 管理者メニューから呼ぶサーバーの操作（管理者コードは毎回サーバーでも確かめる）
+async function adminCall(adminCode, action, extra = {}) {
+  const r = await fetch(INBOX_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: adminCode, action, ...extra }) });
+  const j = await r.json().catch(() => ({}));
+  if (r.ok && j.ok) return j;
+  throw new Error(r.status === 503 ? 'データベースがまだつながっていません（Vercel で Upstash を追加してね）。'
+    : r.status === 401 ? '管理者コードがサーバー側と一致しません（api/_lib.js のハッシュも更新してね）。'
+    : r.status === 429 ? 'コードのまちがいが続いたため、しばらく使えません。1時間ほど待ってね。'
+    : 'サーバーにつながりませんでした。少し時間をおいてためしてね。');
+}
+async function publishSite(adminCode, patch) {
+  const j = await adminCall(adminCode, 'site-set', patch);
+  applySiteConfig(j.config, true);
+  return j.config;
 }
 
 /* ---------- 管理者メニュー用 ---------- */
@@ -4170,16 +4202,55 @@ function FaqSection({ faq }) {
   );
 }
 
-function AdminNoticePanel({ notice, setNotice, faq, notify }) {
+// いまみんなに出ている状態（サーバーの最新）と、すぐ切りかえるボタン
+function LiveNoticeBox({ adminCode, draft, notify }) {
+  const [busy, setBusy] = useState(false);
+  const live = ACTIVE_NOTICE;
+  const go = async (notice, msg) => {
+    setBusy(true);
+    try { await publishSite(adminCode, { notice }); notify(msg); }
+    catch (e) { notify(e.message); }
+    finally { setBusy(false); }
+  };
+  // 下で「メンテナンス中」の文面を作っていればそれを使い、なければ決まりの文面で始める
+  const mtNotice = draft.mode === 'maintenance' ? draft : { mode: 'maintenance', title: '', message: '', until: '', limits: [] };
+  const label = live.mode === 'maintenance' ? '🛠️ メンテナンス中' : live.mode === 'update' ? '🎉 アップデート予告を表示中' : '✅ 通常稼働（バナーなし）';
+  return (
+    <div className={'live-box ' + live.mode}>
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <span>いまみんなの画面：<b>{label}</b></span>
+        <button className="btn ghost sm" disabled={busy} onClick={async () => { setBusy(true); try { await fetchSiteConfig(); notify('最新の状態を読み込みました'); } catch (e) { notify('読み込めませんでした'); } finally { setBusy(false); } }} aria-label="いまの状態を読みこみ直す">🔄 更新</button>
+      </div>
+      {live.updatedAt && <div className="hint" style={{ margin: '2px 0 0' }}>最後に反映：{fmtDate(live.updatedAt)}</div>}
+      <div className="row" style={{ marginTop: 8 }}>
+        {live.mode !== 'maintenance' && (
+          <ConfirmButton className="btn primary sm" disabled={busy} label="🛠️ いますぐメンテナンスにする" confirmLabel="メンテナンスにする" question="みんなの画面に出します。いい？"
+            onConfirm={() => go(mtNotice, '🛠️ メンテナンス中にしました（10秒ほどでみんなに出ます）')} />
+        )}
+        {live.mode !== 'normal' && (
+          <ConfirmButton className="btn primary sm" disabled={busy} label={live.mode === 'maintenance' ? '✅ メンテナンスを終わる' : '✅ お知らせを消す'} confirmLabel="通常にもどす" question="通常稼働にもどす？"
+            onConfirm={() => go({ mode: 'normal' }, '✅ 通常稼働にもどしました')} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AdminNoticePanel({ notice, setNotice, notify, adminCode }) {
   const n = sanitizeNotice(notice);
   const set = patch => setNotice({ ...n, ...patch });
-  const copySnippet = async () => {
-    const withTime = { ...n, updatedAt: new Date().toISOString() };
-    setNotice(withTime);
-    notify((await copyText(siteConfigSnippet(withTime, faq))) ? '本番用の設定をコピーしました 📋' : 'コピーできませんでした');
+  const [busy, setBusy] = useState(false);
+  const publish = async () => {
+    setBusy(true);
+    try { await publishSite(adminCode, { notice: n }); notify('📢 みんなの画面に反映しました（10秒ほどで出ます）'); }
+    catch (e) { notify(e.message); }
+    finally { setBusy(false); }
   };
+  if (!CONTACT_API_ENABLED) return <p className="hint">お知らせ・メンテナンスの切りかえは https://mychara-techo.vercel.app の管理者メニューで使えます（サーバーがあるのは公開サイトだけです）。</p>;
   return (
     <div>
+      <LiveNoticeBox adminCode={adminCode} draft={n} notify={notify} />
+      <div className="field" style={{ marginTop: 14 }}><span>お知らせの内容を作る</span></div>
       <div className="freq" role="group" aria-label="稼働状態">
         {NOTICE_MODES.map(m => <button type="button" key={m.id} className={n.mode === m.id ? 'on' : ''} aria-pressed={n.mode === m.id} onClick={() => set({ mode: m.id })}>{m.label}</button>)}
       </div>
@@ -4213,13 +4284,12 @@ function AdminNoticePanel({ notice, setNotice, faq, notify }) {
         {n.mode === 'normal' ? <p className="hint" style={{ margin: 0 }}>通常稼働のときはバナーは出ません。</p> : <SiteNoticeBanner notice={n} />}
       </div>
       <div className="row" style={{ marginTop: 10 }}>
-        <button className="btn primary sm" onClick={copySnippet}>📋 本番用の設定をコピー</button>
-        <button className="btn ghost sm" onClick={async () => notify((await copyText(noticeTestUrl(n))) ? 'テスト表示用のURLをコピーしました 🔗' : 'コピーできませんでした')}>🔗 テスト表示URLをコピー</button>
-        <ConfirmButton label="↩ 本番の設定に戻す" confirmLabel="戻す" onConfirm={() => setNotice(sanitizeNotice(SITE_CONFIG.notice))} />
+        <ConfirmButton className="btn primary sm" disabled={busy} label="📢 この内容でみんなに反映" confirmLabel="反映する" question="みんなの画面に出します。いい？" onConfirm={publish} />
+        <ConfirmButton label="↩ 公開中の内容を読みこむ" confirmLabel="読みこむ" onConfirm={() => setNotice(sanitizeNotice(ACTIVE_NOTICE))} />
       </div>
       <p className="hint" style={{ margin: '8px 0 0' }}>
-        「本番用の設定」をコピーして、index.html の <code>SITE_CONFIG_START</code>〜<code>SITE_CONFIG_END</code> の間と丸ごと差し替え、再デプロイするとみんなに表示されます（よくある質問の内容も一緒に入ります）。
-        「テスト表示URL」は、そのURLを開いた画面にだけ、その1回だけ「テスト表示」として出ます。
+        ボタンを押すと、10秒ほどでみんなの画面に出ます（再デプロイは不要）。開いたままの人の画面も、アプリに戻ってきたときや数分おきに自動で切りかわります。
+        上のプレビューは、この端末で作っている下書きです（反映するまでほかの人には見えません）。
       </p>
     </div>
   );
@@ -4264,8 +4334,15 @@ function AdminInquiryPanel({ notify }) {
   );
 }
 
-function AdminFaqPanel({ faq, setFaq, notice, notify }) {
+function AdminFaqPanel({ faq, setFaq, notify, adminCode }) {
   const set = (i, patch) => setFaq(faq.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const [busy, setBusy] = useState(false);
+  const publish = async () => {
+    setBusy(true);
+    try { await publishSite(adminCode, { faq: faq.filter(x => x.q.trim() && x.a.trim()) }); notify('❓ よくある質問をみんなに反映しました'); }
+    catch (e) { notify(e.message); }
+    finally { setBusy(false); }
+  };
   const move = (i, d) => { const j = i + d; if (j < 0 || j >= faq.length) return; const a = [...faq]; [a[i], a[j]] = [a[j], a[i]]; setFaq(a); };
   return (
     <div>
@@ -4286,11 +4363,15 @@ function AdminFaqPanel({ faq, setFaq, notice, notify }) {
         <span>プレビュー</span>
         {faq.some(x => x.q.trim() && x.a.trim()) ? <FaqSection faq={faq.filter(x => x.q.trim() && x.a.trim())} /> : <p className="hint" style={{ margin: 0 }}>質問と回答の両方を書いたものだけが表示されます。</p>}
       </div>
-      <div className="row" style={{ marginTop: 10 }}>
-        <button className="btn primary sm" onClick={async () => notify((await copyText(siteConfigSnippet(notice, faq))) ? '本番用の設定をコピーしました 📋' : 'コピーできませんでした')}>📋 本番用の設定をコピー</button>
-        <ConfirmButton label="↩ 本番の内容に戻す" confirmLabel="戻す" onConfirm={() => setFaq(SITE_CONFIG.faq)} />
-      </div>
-      <p className="hint" style={{ margin: '8px 0 0' }}>お知らせの設定と一緒にコピーされます。index.html の <code>SITE_CONFIG_START</code>〜<code>SITE_CONFIG_END</code> の間と差し替えて再デプロイしてね。</p>
+      {CONTACT_API_ENABLED ? (
+        <>
+          <div className="row" style={{ marginTop: 10 }}>
+            <ConfirmButton className="btn primary sm" disabled={busy} label="📢 この内容でみんなに反映" confirmLabel="反映する" question="みんなの画面に出します。いい？" onConfirm={publish} />
+            <ConfirmButton label="↩ 公開中の内容を読みこむ" confirmLabel="読みこむ" onConfirm={() => setFaq(SITE_FAQ)} />
+          </div>
+          <p className="hint" style={{ margin: '8px 0 0' }}>ボタンを押すと、10秒ほどで「設定」タブのよくある質問が切りかわります（再デプロイは不要）。</p>
+        </>
+      ) : <p className="hint" style={{ margin: '8px 0 0' }}>みんなへの反映は https://mychara-techo.vercel.app の管理者メニューで使えます。</p>}
     </div>
   );
 }
@@ -4354,15 +4435,7 @@ function AdminInboxPanel({ adminCode, notify }) {
   const [replies, setReplies] = useState({});
   const [filter, setFilter] = useState('all');
   const [notifiers, setNotifiers] = useState(null);
-  const call = async (action, extra = {}) => {
-    const r = await fetch(INBOX_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: adminCode, action, ...extra }) });
-    const j = await r.json().catch(() => ({}));
-    if (r.ok && j.ok) return j;
-    throw new Error(r.status === 503 ? '受信箱のデータベースがまだつながっていません（Vercel で Upstash を追加してね）。'
-      : r.status === 401 ? '管理者コードがサーバー側と一致しません（api/_lib.js のハッシュも更新してね）。'
-      : r.status === 429 ? 'コードのまちがいが続いたため、しばらく使えません。1時間ほど待ってね。'
-      : '受信箱を読み込めませんでした。少し時間をおいてためしてね。');
-  };
+  const call = (action, extra = {}) => adminCall(adminCode, action, extra);
   const load = async () => {
     setBusy(true); setErr('');
     try { const j = await call('list'); setItems(j.items.sort((a, b) => String(b.at).localeCompare(String(a.at)))); setNotifiers(j.notifiers || []); }
@@ -4462,8 +4535,8 @@ function AdminInboxPanel({ adminCode, notify }) {
 
 function AdminMenu({ state, actions, notify, onLock, adminCode }) {
   const [tab, setTab] = useState('inbox');
-  const [notice, setNotice] = usePersist('admin:notice', sanitizeNotice(SITE_CONFIG.notice));
-  const [faq, setFaq] = usePersist('admin:faq', SITE_CONFIG.faq);
+  const [notice, setNotice] = usePersist('admin:notice', sanitizeNotice(ACTIVE_NOTICE));
+  const [faq, setFaq] = usePersist('admin:faq', SITE_FAQ);
   const TABS_A = [['inbox', '📥 受信箱'], ['notice', '📢 お知らせ'], ['inquiry', '💬 貼り付け解析'], ['faq', '❓ Q&A'], ['test', '🧪 テスト'], ['code', '🔑 コード']];
   return (
     <section className="card pad admin">
@@ -4471,15 +4544,15 @@ function AdminMenu({ state, actions, notify, onLock, adminCode }) {
         <b>🛠️ 管理者メニュー</b>
         <button className="btn ghost sm" onClick={onLock}>🔒 閉じる</button>
       </div>
-      <p className="hint" style={{ margin: '4px 0 10px' }}>ここで作った設定は、コピーして index.html に反映・再デプロイするまで、ほかの人には届きません。ほかの人の端末やデータには触れられません。</p>
+      <p className="hint" style={{ margin: '4px 0 10px' }}>お知らせ・よくある質問は「みんなに反映」ボタンを押したときだけ、ほかの人に届きます。ほかの人の端末やデータ（APIキーや記録）には触れられません。</p>
       <div className="scroll-x" role="tablist" aria-label="管理者メニュー">
         {TABS_A.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} className={'tab-chip' + (tab === id ? ' on' : '')} onClick={() => setTab(id)}>{label}</button>)}
       </div>
       <div style={{ marginTop: 8 }}>
         {tab === 'inbox' && <AdminInboxPanel adminCode={adminCode} notify={notify} />}
-        {tab === 'notice' && <AdminNoticePanel notice={notice} setNotice={setNotice} faq={faq} notify={notify} />}
+        {tab === 'notice' && <AdminNoticePanel notice={notice} setNotice={setNotice} notify={notify} adminCode={adminCode} />}
         {tab === 'inquiry' && <AdminInquiryPanel notify={notify} />}
-        {tab === 'faq' && <AdminFaqPanel faq={faq} setFaq={setFaq} notice={notice} notify={notify} />}
+        {tab === 'faq' && <AdminFaqPanel faq={faq} setFaq={setFaq} notify={notify} adminCode={adminCode} />}
         {tab === 'test' && <AdminTestPanel state={state} actions={actions} notify={notify} />}
         {tab === 'code' && <AdminCodePanel notify={notify} />}
       </div>
@@ -4881,10 +4954,10 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
       <SectionTitle icon="📜" title="利用規約・プライバシーポリシー" />
       <TermsSettingsSection consent={termsConsent} />
 
-      {SITE_CONFIG.faq.length > 0 && (
+      {SITE_FAQ.length > 0 && (
         <>
           <SectionTitle icon="📢" title="運営からの回答・よくある質問" sub="お問い合わせの前にチェックしてね" />
-          <FaqSection faq={SITE_CONFIG.faq} />
+          <FaqSection faq={SITE_FAQ} />
         </>
       )}
 
@@ -4940,6 +5013,18 @@ function App({ termsConsent, lockCtl }) {
     let alive = true;
     checkReplies().then(n => { if (alive) { setUnseenReplies(n); setReplyVer(v => v + 1); if (n > 0) notifyRef.current?.(`📬 運営からお返事が届きました（${n}件）`); } }).catch(() => {});
     return () => { alive = false; };
+  }, []);
+  // 📢 お知らせ・メンテナンス：開いたとき・アプリに戻ってきたとき・3分おきに最新を読みにいき、変わったら画面を描き直す
+  const [, setSiteVer] = useState(0);
+  useEffect(() => {
+    const onSite = () => setSiteVer(v => v + 1);
+    const refresh = () => { fetchSiteConfig().catch(() => {}); };
+    const onVis = () => { if (document.visibilityState === 'visible') refresh(); };
+    window.addEventListener(SITE_EVENT, onSite);
+    document.addEventListener('visibilitychange', onVis);
+    const timer = setInterval(refresh, 3 * 60 * 1000);
+    refresh();
+    return () => { window.removeEventListener(SITE_EVENT, onSite); document.removeEventListener('visibilitychange', onVis); clearInterval(timer); };
   }, []);
   // バナーを押したら：既読にして、設定タブのお問い合わせ履歴へ
   const openReplies = () => {
@@ -5055,9 +5140,9 @@ function App({ termsConsent, lockCtl }) {
 
   return (
     <div className="app">
-      {!(ACTIVE_NOTICE.mode === 'update' && !IS_TEST_NOTICE && noticeDismissed === `${ACTIVE_NOTICE.updatedAt}|${ACTIVE_NOTICE.title}`) && (
-        <SiteNoticeBanner notice={ACTIVE_NOTICE} test={IS_TEST_NOTICE}
-          onClose={ACTIVE_NOTICE.mode === 'update' && !IS_TEST_NOTICE ? () => setNoticeDismissed(`${ACTIVE_NOTICE.updatedAt}|${ACTIVE_NOTICE.title}`) : null} />
+      {!(ACTIVE_NOTICE.mode === 'update' && noticeDismissed === `${ACTIVE_NOTICE.updatedAt}|${ACTIVE_NOTICE.title}`) && (
+        <SiteNoticeBanner notice={ACTIVE_NOTICE}
+          onClose={ACTIVE_NOTICE.mode === 'update' ? () => setNoticeDismissed(`${ACTIVE_NOTICE.updatedAt}|${ACTIVE_NOTICE.title}`) : null} />
       )}
       {unseenReplies > 0 && (
         <button type="button" className="reply-banner" onClick={openReplies}>
