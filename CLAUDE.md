@@ -8,7 +8,7 @@
 - `mycharaparts.pdf` … パーツ一覧の元資料（公式PDF）。パーツ画像はここから切り出している。
 - `CLAUDE.md` … このファイル。
 
-- `api/`（2026-12-02 追加・ユーザーの指定）… お問い合わせを管理者メニューに直接届けるための **Vercel サーバー関数**。`api/contact.js`（受付）・`api/inbox.js`（受信箱：一覧／既読／返信／削除、お知らせ・Q&A の反映 `site-set`）・`api/site.js`（公開中のお知らせ・Q&A を返す GET）・`api/_site.js`（その共通部品）・`api/_lib.js`（共通部品。先頭 `_` なので URL にはならない）。データベースは **Upstash for Redis**（Vercel Marketplace の無料枠）を REST API で fetch するだけ（npm パッケージなし）。
+- `api/`（2026-12-02 追加・ユーザーの指定）… お問い合わせを管理者メニューに直接届けるための **Vercel サーバー関数**。`api/contact.js`（受付）・`api/inbox.js`（受信箱：一覧／既読／返信／削除、お知らせ・Q&A の反映 `site-set`）・`api/site.js`（公開中のお知らせ・Q&A を返す GET）・`api/card.js`（🆔 フレンドID：発行／受け取り／更新確認／削除）・`api/_site.js`（その共通部品）・`api/_lib.js`（共通部品。先頭 `_` なので URL にはならない）。データベースは **Upstash for Redis**（Vercel Marketplace の無料枠）を REST API で fetch するだけ（npm パッケージなし）。
 
 **アプリ本体は index.html の単一ファイル構成を維持すること。** ファイル分割、npm導入、バンドラ導入はユーザーの依頼がない限り行わない。サーバー側は「お問い合わせの受付と受信箱」だけに使い、記録（パーツ・フレンドなど）は今までどおり端末内だけに保存する。
 
@@ -117,8 +117,20 @@
   - ② `buildManualPrompt` が日本語の指示文を作る。見本の番号は `tryOnSamples`（かみがた→かみのいろ→めのいろのうち選んだものだけを順に番号付け）で、合成画像と必ず一致させる。
   - ③ `https://gemini.google.com/app` と `https://aistudio.google.com/` へのリンクと貼り付け手順。
 
-### フレンド（サーバーなし）
-- **サーバー・ログインは使わない**（ユーザーの指定）。フレンドコードを LINE などで送り合い、受け取った側の端末に保存する。
+### フレンド
+- ログインは使わない。もともとはサーバーなし（フレンドコード／名刺画像を LINE などで送り合い、受け取った側の端末に保存）。2026-12-02 にユーザーの希望（「名刺画像を選ぶ手間なく、外部のSNSを使わずに高画質で送りたい」）で、**サーバー経由の 🆔 フレンドID** を追加した（下記）。コード・名刺の方式もそのまま残している。
+- **🆔 フレンドID（`api/card.js` / UI `FriendIdBox`・`AddFriendPanel` の「🆔 フレンドIDで追加」・管理者「🆔 フレンドID」）**：
+  - 本人が「🆔 フレンドIDを発行する」を押したときだけ（オプトイン）、カード（フレンドコードと同じ短いキーの `meta` ＋ `cardCrop` で切り抜いた **768px 四方の WebP/JPEG（q0.92〜、data URL 29万字まで）**）を Redis `card:{fid}`（期限180日）に置く。`cardt:{fid}` に更新日時、`card:ids`（SET）で枚数を数える（上限 `CARD_MAX = 1000`。無料 DB の256MBに収まるように）。
+  - ID は 8文字（`23456789ABCDEFGHJKLMNPQRSTUVWXYZ`。0/O・1/I を使わない）、表示は `XXXX-XXXX`。入力は小文字・ハイフン・空白・リンク（`#fid=`）でも読む（`findFid`）。
+  - 更新・削除には、発行時にだけ返す合言葉 `token`（サーバーは SHA-256 だけ保存）が必要。`profile.cardPub = { fid, token, sig, at }` に保存し、**バックアップに入る**（新しい端末でも同じIDのまま更新できるように）。
+  - 自動更新：`cardSig(info)` が変わったら（公開設定・ひとこと・画像など）2秒後に publish。30日ごとにも publish（期限切れよけ）。404/403 なら `cardPub` を消して「もう一度発行してね」。
+  - 受け取り：`fetchFriendByFid` → `friendFromMeta` を通して `sid`（フレンドID）・`srvAt` つきで保存（`customImage: false`）。フレンドタブを開くたびに `refreshServerFriends` が `stamps`（更新日時だけ・最大100件）で調べて、新しくなった人だけ取り直す。自分で画像を差し替えたフレンドは画像を上書きしない。コードや名刺で更新しても `sid` は残す（`upsertFriend`）。
+  - 公開設定で OFF の項目はサーバーにも送らない（`meta` に入らない）。画像が非公開なら画像なし（サーバーも `hid` に image があるのに画像付きなら拒否）。
+  - 回数制限：発行は同じ送信元から1日5枚、受け取りは1時間120回、stamps は1時間60回、更新は1つのIDにつき1時間60回。
+  - QR（`qrDataUrl`）：リンク `APP_URL#fid=…` の QR。目の前の相手にスマホのカメラで読んでもらう用。
+  - 利用規約（3. と 6.）に追記し `TERMS_VERSION = '2026-12-02-3'` に上げた（全員にもう一度同意画面）。
+  - 運営：管理者メニュー「🆔 フレンドID」で発行数の確認と、ID を入れて中身を見て削除（`inbox.js` の `card-info` / `card-get` / `card-delete`）。
+  - claude.ai 版・ローカルの index.html（`CONTACT_API_ENABLED` が false）ではフレンドIDの欄は出ない。
 - フレンドコード：`MCT1.` + base64url( `[版=1][JSON長 2バイト][JSON(UTF-8)][画像バイト]` )。画像を JSON に入れずバイト列で後ろにつけ、base64 を1回だけにしている（二重エンコードで長くならないように）。JSONのキー：`id n g pc pt tc ft tl cu b ts it`（`it`: `w`=WebP / `j`=JPEG / 空=画像なし）。
 - **長さの上限 `FRIEND_CODE_LIMITS`**：`line: 4600`（LINE の1メッセージ上限5000字に案内文とURLを足しても収まる。標準）／`hq: 14000`（高画質。LINE以外向け）。`profile.cardQuality` で切り替え。`buildFriendCode` は称号リスト（最大8件）を減らしてでも画像に1500バイト以上を残す。
 - **画像の画質（「画質が悪い」と言われて直した点）**：
@@ -225,8 +237,8 @@
     customParts:[{id,name,cat,method,campaign?,cond}], chars:{charId:{unlocked,rank,freq,memo}},
     customChars:[{id,name,kana,series,cond,color}],
     titles:[{id,name,kind,cond,memo}], titlesOwned:{titleId:true},
-    profile:{name,image,memo,greeting,featuredTitleId,friendId},
-    friends:[{id,name,greeting,image,partsCount,partsTotal,titleCount,featuredTitle,titles,charsUnlocked,bits,codeAt,addedAt,local,note}],
+    profile:{name,image,memo,greeting,featuredTitleId,friendId,cardCrop,cardQuality,share,cardPub:{fid,token,sig,at}|null},
+    friends:[{id,name,greeting,image,partsCount,partsTotal,titleCount,featuredTitle,titles,charsUnlocked,bits,codeAt,addedAt,local,note,customImage,hidden,sid,srvAt}],
     updatedAt }
   ```
 - `titles` / `titlesOwned` は後から追加した項目。古いバックアップには無いので、`sanitizeState` で空配列／空オブジェクトになる（`version` は上げていない）。

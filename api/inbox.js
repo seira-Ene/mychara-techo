@@ -64,6 +64,23 @@ module.exports = async (req, res) => {
       await redis([['SET', SITE_KEY, JSON.stringify(next)]]);
       return send(res, 200, { ok: true, config: next });
     }
+    // 🆔 フレンドID：不適切なカードの報告があったときなどに、運営が ID を指定して消す
+    if (b.action === 'card-info') {
+      const [count] = await redis([['SCARD', 'card:ids']]);
+      return send(res, 200, { ok: true, count: Number(count) || 0 });
+    }
+    if (b.action === 'card-get' || b.action === 'card-delete') {
+      const fid = String(b.fid || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+      if (!/^[2-9A-HJ-NP-Z]{8}$/.test(fid)) return send(res, 400, { ok: false, error: 'bad_fid' });
+      if (b.action === 'card-delete') {
+        await redis([['DEL', `card:${fid}`, `cardt:${fid}`], ['SREM', 'card:ids', fid]]);
+        return send(res, 200, { ok: true });
+      }
+      const [v] = await redis([['GET', `card:${fid}`]]);
+      if (!v) return send(res, 404, { ok: false, error: 'not_found' });
+      const c = JSON.parse(v);
+      return send(res, 200, { ok: true, card: { meta: c.meta, image: c.image || '', createdAt: c.createdAt, updatedAt: c.updatedAt } });
+    }
     if (b.action === 'delete' && id) {
       await redis([['DEL', `inq:${id}`], ['LREM', 'inq:ids', 0, id]]);
       return send(res, 200, { ok: true });
