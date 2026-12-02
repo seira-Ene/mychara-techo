@@ -27,6 +27,14 @@
 - Gemini API は `https://mychara-techo.vercel.app` からのブラウザ呼び出し（CORS）を許可している（確認済み）。
 - 保存データ（localStorage）はURLごとに別。ローカルの `index.html`・claude.ai版・Vercel版の間で記録を移すときはバックアップのコピー＆復元を使う。
 
+## GitHub リポジトリ
+
+- https://github.com/seira-Ene/mychara-techo （**非公開**・ブランチ `main`）。2026-12-02 に初回プッシュ。
+- 上げるのはアプリ本体に必要なものだけ（`index.html`・`api/`・`CLAUDE.md`・`.gitignore`・`.vercelignore`）。`.gitignore` で `.env*`（Vercel のトークン入り `.env.local` など）・`.vercel/`・`*.pdf`（公式資料）・個人メモ類を除外している。
+- コミット前に、トークン・APIキー・DB の URL・メールアドレス・管理者コードがまざっていないか `git grep --cached` で確認する（`index.html` の base64 画像の中は誤検出するので除いて調べる）。
+- このパソコンの GitHub CLI（`gh`）は seira-Ene でログイン済み。プッシュは `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push`（グローバル設定を変えずに gh の認証を使う）。
+- 公開している Vercel へは、今までどおり `vercel deploy --prod --yes` で反映する（GitHub と Vercel はつないでいない）。
+
 ## claude.ai での公開版
 
 - URL：https://claude.ai/artifact/SvXH4oYZgPA2DyUQTWFJyq （非公開。共有は claude.ai の Share メニューから）
