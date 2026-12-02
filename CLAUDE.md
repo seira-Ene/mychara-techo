@@ -27,6 +27,13 @@
 - Gemini API は `https://mychara-techo.vercel.app` からのブラウザ呼び出し（CORS）を許可している（確認済み）。
 - 保存データ（localStorage）はURLごとに別。ローカルの `index.html`・claude.ai版・Vercel版の間で記録を移すときはバックアップのコピー＆復元を使う。
 
+## SNS のカード（OGP / X）
+
+- `index.html` の `<head>` に og:*・twitter:*（`summary_large_image`）・description・canonical。画像は **`https://mychara-techo.vercel.app/ogp.png`（完全なURL）**、1200×630 PNG。
+- `ogp.png` は `ogp-source.html`（デザイン元。GitHub には置くが `.vercelignore` でサイトには出さない）をヘッドレスの Edge で 1200×630 で撮って作る。作り直したら同じ名前で上書き。
+- **公式の画像（パーツ・キャラクター）は OGP に使わない**（SNS で広く表示されるため）。オリジナルの飾りだけ＋「※ 非公式ファンツール」を入れている。
+- X などはカードをキャッシュするので、画像を変えてもすぐ反映されないことがある（必要なら `ogp.png?v=2` のようにURLを変える）。
+
 ## GitHub リポジトリ
 
 - https://github.com/seira-Ene/mychara-techo （**非公開**・ブランチ `main`）。2026-12-02 に初回プッシュ。

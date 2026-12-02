@@ -1,7 +1,10 @@
-# Vercel には index.html と api/（お問い合わせのサーバー関数）だけを公開する
+# Vercel には index.html・ogp.png（SNS用の画像）・api/（お問い合わせのサーバー関数）だけを公開する
 mycharaparts.pdf
 CLAUDE.md
 *.md
 .env*
 .gitignore
 .vercel
+
+# OGP 画像のデザイン元（GitHub には置くが、サイトには出さない）
+ogp-source.html

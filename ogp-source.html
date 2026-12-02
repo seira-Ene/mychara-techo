@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{font-family:"M PLUS Rounded 1c",sans-serif;color:#5b3a57;position:relative;
+  background:
+    radial-gradient(rgba(255,95,168,.16) 2px,transparent 2.4px) 0 0/28px 28px,
+    radial-gradient(circle at 12% 8%,#fff6fb 0,transparent 38%),
+    linear-gradient(135deg,#ffc9e3 0%,#ffe3f1 38%,#efe4ff 72%,#d9ccff 100%);}
+/* ふわっとした光の円 */
+.blob{position:absolute;border-radius:50%;filter:blur(2px)}
+.b1{width:420px;height:420px;right:-120px;top:-150px;background:radial-gradient(circle,#fff 0,rgba(255,255,255,0) 65%)}
+.b2{width:360px;height:360px;left:-140px;bottom:-170px;background:radial-gradient(circle,rgba(255,255,255,.9) 0,rgba(255,255,255,0) 65%)}
+.spark{position:absolute;color:#fff;text-shadow:0 2px 8px rgba(229,56,138,.35);font-weight:800}
+.frame{position:absolute;inset:22px;border:4px solid rgba(255,255,255,.85);border-radius:40px}
+
+.left{position:absolute;left:66px;top:96px;width:690px}
+.pill{display:inline-flex;align-items:center;gap:10px;font-size:24px;font-weight:800;color:#fff;
+  background:linear-gradient(90deg,#ff5fa8,#b07cff);padding:8px 22px;border-radius:999px;box-shadow:0 6px 16px rgba(229,56,138,.3)}
+h1{margin-top:20px;font-size:68px;white-space:nowrap;line-height:1.08;font-weight:800;letter-spacing:-.01em;color:#e5388a;
+  text-shadow:0 4px 0 #fff,0 10px 24px rgba(229,56,138,.25)}
+h1 .sub{display:block;font-size:40px;color:#9b6bff;letter-spacing:.02em;margin-bottom:6px;text-shadow:0 3px 0 #fff}
+.copy{margin-top:22px;font-size:28px;line-height:1.5;font-weight:800;color:#5b3a57}
+.copy em{font-style:normal;color:#e5388a}
+.chips{margin-top:22px;display:flex;flex-wrap:nowrap;gap:10px}
+.chip{font-size:20px;white-space:nowrap;font-weight:800;color:#e5388a;background:#fff;border:3px solid #ffb6d8;border-radius:999px;padding:6px 16px}
+
+/* 右：手帳のイメージ（オリジナルのイラスト） */
+.book{position:absolute;right:66px;top:92px;width:356px;height:430px;border-radius:34px;background:#fff;
+  box-shadow:0 22px 50px rgba(155,107,255,.28),0 0 0 8px rgba(255,255,255,.6);transform:rotate(4deg);overflow:hidden}
+.book .top{height:120px;background:linear-gradient(135deg,#ff8cc6,#b79cff);display:flex;align-items:center;gap:18px;padding:0 26px;color:#fff}
+.ring{width:84px;height:84px;border-radius:50%;background:conic-gradient(#fff 0 72%,rgba(255,255,255,.35) 0);display:grid;place-items:center;flex:none}
+.ring b{width:64px;height:64px;border-radius:50%;background:#ff8cc6;display:grid;place-items:center;font-size:22px;font-weight:800}
+.top .t1{font-size:16px;font-weight:800;opacity:.95}
+.top .t2{font-size:30px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:22px 26px 8px}
+.dot{aspect-ratio:1;border-radius:50%;position:relative;box-shadow:inset 0 -6px 10px rgba(0,0,0,.12)}
+.dot::after{content:"";position:absolute;left:22%;top:16%;width:34%;height:22%;border-radius:50%;background:rgba(255,255,255,.75);transform:rotate(-25deg)}
+.dot.own{outline:4px solid #ff5fa8;outline-offset:3px}
+.bar{margin:14px 26px 0;height:16px;border-radius:999px;background:#ffe0ef;overflow:hidden}
+.bar i{display:block;height:100%;width:68%;border-radius:999px;background:linear-gradient(90deg,#ff5fa8,#b79cff)}
+.mini{display:flex;gap:10px;padding:16px 26px 0}
+.mini span{flex:1;height:40px;border-radius:14px;background:#fff0f7;border:2px solid #ffd0e6;display:grid;place-items:center;font-size:20px}
+.card2{position:absolute;right:318px;top:376px;width:190px;height:136px;border-radius:24px;background:#fff;transform:rotate(-8deg);
+  box-shadow:0 16px 36px rgba(229,56,138,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.card2 .qr{width:66px;height:66px;background:
+  linear-gradient(90deg,#5b3a57 50%,transparent 0) 0 0/16px 16px,
+  linear-gradient(#5b3a57 50%,transparent 0) 0 0/16px 16px;border:6px solid #5b3a57;border-radius:6px;opacity:.85}
+.card2 b{font-size:18px;color:#e5388a}
+
+.url{position:absolute;right:70px;bottom:44px;font-size:24px;font-weight:800;color:#fff;background:rgba(229,56,138,.88);padding:8px 22px;border-radius:999px}
+.note{position:absolute;left:68px;bottom:44px;font-size:18px;font-weight:700;color:#9b7a95}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="frame"></div>
+<span class="spark" style="left:600px;top:52px;font-size:40px">✦</span>
+<span class="spark" style="left:690px;top:70px;font-size:22px">✧</span>
+<span class="spark" style="right:52px;top:52px;font-size:34px">♡</span>
+<span class="spark" style="left:640px;bottom:66px;font-size:28px">✦</span>
+<span class="spark" style="right:470px;top:60px;font-size:28px">♪</span>
+
+<div class="left">
+  <span class="pill">✨ アイカツ！アンコールのプレイ記録に</span>
+  <h1><span class="sub">わたしだけの</span>マイキャラパーツ手帳</h1>
+  <p class="copy">所持パーツ・称号管理 ＆ <em>マイキャラコーデ試着</em>・<br><em>フレンド名刺</em>作成が、これ1つで！</p>
+  <div class="chips">
+    <span class="chip">👗 パーツ管理</span>
+    <span class="chip">🎖️ 称号</span>
+    <span class="chip">🪄 試着</span>
+    <span class="chip">🪪 フレンド名刺</span>
+  </div>
+</div>
+
+<div class="book">
+  <div class="top">
+    <div class="ring"><b>72%</b></div>
+    <div><div class="t1">コンプリートまで</div><div class="t2">あと少し！</div></div>
+  </div>
+  <div class="grid">
+    <div class="dot own" style="background:radial-gradient(circle at 40% 35%,#ffd1e8,#ff5fa8)"></div>
+    <div class="dot own" style="background:radial-gradient(circle at 40% 35%,#d9f3ff,#3fa2ff)"></div>
+    <div class="dot" style="background:radial-gradient(circle at 40% 35%,#efe0ff,#9b6bff)"></div>
+    <div class="dot own" style="background:radial-gradient(circle at 40% 35%,#fff3c4,#ffb320)"></div>
+    <div class="dot" style="background:radial-gradient(circle at 40% 35%,#d8fff1,#3fcaa6)"></div>
+    <div class="dot own" style="background:radial-gradient(circle at 40% 35%,#ffe1d6,#ff7a59)"></div>
+    <div class="dot own" style="background:radial-gradient(circle at 40% 35%,#fbe1ff,#d65fe0)"></div>
+    <div class="dot" style="background:radial-gradient(circle at 40% 35%,#e8ecff,#7f8cff)"></div>
+  </div>
+  <div class="bar"><i></i></div>
+  <div class="mini"><span>💗</span><span>💙</span><span>💜</span><span>💛</span></div>
+</div>
+<div class="card2"><div class="qr"></div><b>フレンド名刺</b></div>
+
+<span class="note">※ 非公式ファンツール</span>
+<span class="url">mychara-techo.vercel.app</span>
+</body>
+</html>
