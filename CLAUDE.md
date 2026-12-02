@@ -29,10 +29,12 @@
 
 ## SNS のカード（OGP / X）
 
-- `index.html` の `<head>` に og:*・twitter:*（`summary_large_image`）・description・canonical。画像は **`https://mychara-techo.vercel.app/ogp.png`（完全なURL）**、1200×630 PNG。
-- `ogp.png` は `ogp-source.html`（デザイン元。GitHub には置くが `.vercelignore` でサイトには出さない）をヘッドレスの Edge で 1200×630 で撮って作る。作り直したら同じ名前で上書き。
+- `index.html` の `<head>` の **`<title>` のすぐ下**に twitter:*（`summary_large_image`）→ og:* → description・canonical の順。画像は **`https://mychara-techo.vercel.app/ogp-v2.png`（完全なURL）**、1200×630 PNG（256色・約60KB）。
+- 画像は `ogp-source.html`（デザイン元。GitHub には置くが `.vercelignore` でサイトには出さない）をヘッドレスの Edge で 1200×630 で撮り、Pillow で256色（FASTOCTREE＋ディザ）に減色して作る（フルカラーだと約390KB）。
+- **作り直したらファイル名の版を上げる**（`ogp-v3.png` …）と、`twitter:image` / `og:image` / `og:image:secure_url` を書きかえる（X のキャッシュよけ。2026-12-02 にユーザーの指定で `ogp.png` → `ogp-v2.png`）。古い `ogp.png` は前の投稿用に残している。
+- vercel.json・rewrites は無い（静的ファイルはそのまま配信）。`robots.txt` で全クローラーを許可。`twitter:site` は運営の X アカウントが無いので入れていない（アカウントができたら `@名前` で足す）。
 - **公式の画像（パーツ・キャラクター）は OGP に使わない**（SNS で広く表示されるため）。オリジナルの飾りだけ＋「※ 非公式ファンツール」を入れている。
-- X などはカードをキャッシュするので、画像を変えてもすぐ反映されないことがある（必要なら `ogp.png?v=2` のようにURLを変える）。
+- X はカードを **ページのURLごとに**しばらくキャッシュする。前に「カードなし」で読まれたURLは、`https://mychara-techo.vercel.app/?v=2` のようにURLを変えて投稿すると読み直される。
 
 ## GitHub リポジトリ
 

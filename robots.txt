@@ -1,0 +1,3 @@
+# X（Twitterbot）などの SNS のカード用クローラーを含め、すべて許可する
+User-agent: *
+Allow: /
