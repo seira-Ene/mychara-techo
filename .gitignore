@@ -1,0 +1,30 @@
+# ===== GitHub に絶対に上げないもの =====
+
+# 秘密の情報：Vercel のデータベース接続キー・トークンなど
+.env
+.env.*
+.env*.local
+.vercel/
+
+# 公式の資料（権利者のもの。リポジトリに入れない）
+*.pdf
+
+# 個人のメモ・下書き・作業用ファイル
+memo*
+*.memo
+*.local.md
+notes/
+scratch/
+tmp/
+
+# Claude Code の個人設定
+.claude/settings.local.json
+
+# 依存パッケージ・ログ・OS やエディタが作るファイル
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

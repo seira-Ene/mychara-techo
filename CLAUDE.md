@@ -1,0 +1,250 @@
+# マイキャラパーツ手帳（アイカツ！アンコール 非公式ファンツール）
+
+『アイカツ！アンコール』のマイキャラパーツ所持状況・イベント参加状況・解放キャラクターを管理する個人用Webアプリ。
+
+## 構成
+
+- `index.html` … **アプリ本体（単一ファイル）**。React 18.3.1 / ReactDOM / @babel/standalone 7.26.4 を unpkg から読み込み、`<script type="text/babel">` 内のJSXをブラウザで変換して動かす。ビルド工程・package.json なし。その手前の通常の `<script>` に、パーツ画像のBase64データ `window.PART_IMAGES`（約150KB）と、キャラクター画像 `window.CHAR_IMAGES`（約95KB）が入っている。
+- `mycharaparts.pdf` … パーツ一覧の元資料（公式PDF）。パーツ画像はここから切り出している。
+- `CLAUDE.md` … このファイル。
+
+- `api/`（2026-12-02 追加・ユーザーの指定）… お問い合わせを管理者メニューに直接届けるための **Vercel サーバー関数**。`api/contact.js`（受付）・`api/inbox.js`（受信箱：一覧／既読／削除）・`api/_lib.js`（共通部品。先頭 `_` なので URL にはならない）。データベースは **Upstash for Redis**（Vercel Marketplace の無料枠）を REST API で fetch するだけ（npm パッケージなし）。
+
+**アプリ本体は index.html の単一ファイル構成を維持すること。** ファイル分割、npm導入、バンドラ導入はユーザーの依頼がない限り行わない。サーバー側は「お問い合わせの受付と受信箱」だけに使い、記録（パーツ・フレンドなど）は今までどおり端末内だけに保存する。
+
+## 動かし方
+
+- `index.html` をブラウザで開くだけ（ダブルクリック可、スマホならファイルを転送して開くか静的ホスティングに置く）。
+- 初回はCDNから読み込むためインターネット接続が必要。
+- ローカルサーバーで確認したい場合：`npx serve .` など。
+
+## Vercel での公開版（メイン）
+
+- URL：https://mychara-techo.vercel.app （Vercelアカウント seira-ene、プロジェクト `mychara-techo`）。**URLを知っていれば誰でも開ける公開サイト**。
+- 再デプロイ：このフォルダで `vercel deploy --prod --yes`（ビルドなし、`index.html` をそのまま配信）。
+- `.vercelignore` で `mycharaparts.pdf`・`*.md`・`.env*`・`.vercel` などを除外し、`index.html` だけを公開している。除外を外さないこと（PDFや認証トークン入りの `.env.local` を公開しないため）。デプロイ後は `curl` で除外ファイルが 404 になることを確認する。
+- `vercel link` が作った `.env.local`（VERCEL_OIDC_TOKEN 入り）と `.vercel/` はローカル専用。共有しない。
+- Gemini API は `https://mychara-techo.vercel.app` からのブラウザ呼び出し（CORS）を許可している（確認済み）。
+- 保存データ（localStorage）はURLごとに別。ローカルの `index.html`・claude.ai版・Vercel版の間で記録を移すときはバックアップのコピー＆復元を使う。
+
+## claude.ai での公開版
+
+- URL：https://claude.ai/artifact/SvXH4oYZgPA2DyUQTWFJyq （非公開。共有は claude.ai の Share メニューから）
+- `index.html` を正本とし、公開時は外枠（`<!doctype>` / `<html>` / `<head>` / `<body>` と charset・viewport の meta）を取り除いたコピーを Artifact として、上記 URL に再公開する。
+- capabilities は `{ sample: { images: true }, downloads: true }`（AI読み取りとバックアップファイル保存に使用）。
+- 公開版の保存データは閲覧者ごとのブラウザに保存される。ローカル版とはデータが共有されないので、移すときはバックアップのコピー＆復元を使う。
+
+## 動作確認
+
+テストフレームワークはない。変更後は最低限これを行う：
+
+1. **JSXのコンパイル確認**：`<script type="text/babel">` の中身を取り出し、Node で `@babel/standalone` の `Babel.transform(code, {presets:['react']})` に通してエラーがないこと。
+2. **表示確認**：Edge のヘッドレスモードでスクリーンショットを撮る。ヘッドレスのウィンドウ幅は約500pxが最小なので、スマホ幅（375px）を見るときは `width:375px` の iframe でラップしたHTMLを撮る。
+   - **起動に時間がかかる**（ブラウザ内の Babel が約30万文字の JSX を毎回変換するため。実測：公開サイトで初回約6秒・2回目約4秒、ローカルで約1.5〜3秒／PC）。自動テストは読み込み後10秒ほど待つ。
+   - canvas の `toBlob` を使う処理（フレンドコードの画像縮小など）は、`--virtual-time-budget` では終わらない。DevTools プロトコル（`--remote-debugging-port` ＋ Node の WebSocket）で実時間で動かし、`Emulation.setDeviceMetricsOverride`（幅375）・`Runtime.evaluate`・`Page.captureScreenshot` で確認する。
+3. localStorage にサンプルデータを入れた状態と、空の状態の両方で開いて確認する。
+
+## コードの並び（index.html 内のセクション番号）
+
+1. マスターデータ：`CATEGORIES` / `TYPES` / `CAMPAIGNS` / `BASE_PARTS` / `CHARACTERS` / `CHAR_SUGGEST`
+2. ユーティリティ：`norm`（表記ゆれ吸収）、`condText`、`sanitizeState`、`matchNames`（手入力照合）、AI関連（`buildPrompt` / `callGemini` / `buildReview`）
+3. 小さな部品：`PartVisual`（パーツ画像）、`ConfirmButton`、`PartPicker`、`ReviewList`
+4. `Header`（コンプリート率）
+5. `PartsView`（パーツ一覧タブ）
+6. `RegisterView`（AI読み取り・手入力・レベル・ポイント）
+7. `EventsView`（イベント・スタンプ）
+8. `CharsView`（キャラクター。先頭に `ProfileCard`＝わたしのマイキャラ）。`PartsView` の先頭には `TryOnRoom`（試着ルーム）がある
+8.5 `TitlesView`（称号：`TitleForm` / `BulkTitleForm` / `TitleCard`）
+8.6 `FriendsView`（フレンド：`MyFriendCard` / `AddFriendPanel` / `LocalFriendForm` / `FriendDetail` → `FriendCompare`・`DuoTryOn`）
+9. `BackupView`（エクスポート／インポート／表示モード／リセット）
+10. `App`（状態管理と `actions`）
+
+## データの決まりごと（重要）
+
+### パーツID は絶対に変えない
+- 公式パーツの ID は `p` + PDFの通し番号（`p1`〜`p64`）。localStorage とバックアップJSONの `owned` のキーになっている。番号の付け替えや ID 変更をすると、ユーザーの所持記録が消える。
+- ユーザーが追加したパーツは `c_xxxx`、イベントは `ev_xxxx`、キャラは `ch_xxxx`（`uid()` で生成）。
+
+### パーツの定義
+`BASE_PARTS` はヘルパー関数で書く：
+- `L(no, name, cat, type, level)` … タイプレベル報酬（type: `cute`/`cool`/`sexy`/`pop`）
+- `E(no, name, cat, campaignId, 条件文, pts?)` … 期間限定イベント報酬
+- `S(no, name, cat, campaignId)` … アイカツ！スタンプ報酬
+- `PT(no, name, pts)` … 「はじまるよ♪アイカツ！アンコール」のポイント報酬（かみがた）
+- `cat`：`hstyle`（かみがた）/ `hcolor`（かみのいろ）/ `eye`（めのいろ）。`acc`・`face`・`lens`・`other` はPDF未掲載で、パーツが1つ以上あるときだけタブに出る。
+
+### パーツ画像（PDFから切り出し）
+- 見た目は**自作イラストを使わず**、PDFのパーツ画像をそのまま表示する（ユーザーの指定）。`window.PART_IMAGES = { p1: "data:image/webp;base64,...", ... }`。
+- ユーザーが追加したパーツ（画像なし）はカテゴリの絵文字アイコンで表示する。
+- 切り出し方：PDFは 960×540pt。各ページのパーツ枠は3列×最大4行の格子で、左上が x = 67.7 / 359.3 / 650.9、y = 126.0 / 223.2 / 320.4 / 417.6（pt）、枠は50.4pt四方。番号の丸と外枠を避けるため内側へ7.7pt縮めた範囲を、PyMuPDFで5倍に描画 → 104px に縮小 → WebP（品質82）でBase64化。
+- ページごとのパーツ数：2ページ目=11（No.1〜11）、3=9、4=9、5=9、6=8、7=11、8=7（計64）。格子を左上から行ごとに読む順＝PDFの通し番号。
+- PyMuPDF・Pillow はプロジェクトに入れず、作業用の一時フォルダに `pip install --target` して使う。
+
+### 新しい弾・イベントのPDFが来たとき
+1. 新しいキャンペーンを `CAMPAIGNS` に追加（`kind: 'event' | 'stamp'`）。
+2. パーツを `BASE_PARTS` の末尾に **続き番号**（p65〜）で追加する。既存番号の再利用はしない。
+3. 上の手順で新しいパーツ画像を切り出して `PART_IMAGES` に追加する（格子の位置が同じか、まず座標を確認する）。切り出し結果は番号入りの一覧画像にして、目で並び順を確認する。
+4. フッターの出典表記（「アイカツ！アンコール1だん より」）を更新。
+5. 既存ユーザーの保存データはそのまま使える（追加分は未所持として表示される）。
+
+### キャラクター画像
+- `window.CHAR_IMAGES = { ichigo: "data:image/webp;base64,...", ... }`。キーは `CHARACTERS` の `id`。ユーザーがくれた公式サイトのアイドル一覧のスクショ2枚から、ピンク枠の内側（約214px四方）を枠の2px内側で切り抜き、160px WebP（品質84）にした。枠の位置はピンクの縦横の線（長さ195〜240px）を検出して求めた。
+- 画像がないキャラ（ユーザーが追加したキャラ）は名前の1文字目を表示する。
+- 凛堂 たいむ（`taimu`）は画像から追加したが、よみ・作品・解放条件は未確認なので空欄。推測で埋めない。
+
+### わたしのマイキャラ（プロフィール）と試着ルーム
+- `state.profile = { name, image, memo }`。`image` はユーザーが選んだ画像を長辺768pxのJPEGにした data URL（`fileToDataUrl`）。バックアップにも入る。`sanitizeState` は `data:image/(png|jpeg|webp);base64,` 以外を捨てる。
+- 試着（`TryOnRoom` → `callGeminiImage`）：マイキャラ画像（Image 1）＋選んだパーツのPDF画像（かみがた→かみのいろ→めのいろの順に Image 2〜）を Gemini の画像生成モデルに送り、`generationConfig.responseModalities: ['TEXT','IMAGE']` で編集画像を受け取る。プロンプトは英語（`buildTryOnPrompt`）。かみがたの参考画像は髪がラベンダー色のマネキンなので「形だけまねる」と明記している。
+- **Gemini APIの画像生成モデルは無料枠では使えない**（公式の料金表で Free Tier が Not available。429 `limit: 0` になる）。課金設定済みのキーが必要。UIとエラーメッセージでそう案内している。モデル候補は `GEMINI_IMAGE_MODELS`（既定 `gemini-3.1-flash-image`）、「その他」で手入力可。保存キー：`aikatsu-encore-mychara-gemini-image-model`。APIキーは読み取りと共通。
+- 生成画像は画面に出すだけで保存しない（「画像を保存」でダウンロード）。claude.ai の公開版では外部 fetch が遮断されるのでAPI試着は無効。
+- **APIキーなしの試着（`ManualTryOn`）**：ずっと無料の画像編集APIが無いため、無料の Gemini アプリ／Google AI Studio に手動で貼り付ける方式を用意している。ユーザーの希望でAPI試着と併存させる。
+  - ① `buildTryOnSheet` が canvas で 1280×800 のPNGを作る：左にマイキャラ（「マイキャラ（この子を変えてね）」）、右に選んだパーツを「見本1・2・3」の番号バッジつきで縦に並べる。保存は `saveBlobFile`（claude.ai では downloads 機能）、対応端末では Web Share で画像＋指示文を共有。長押し保存の案内も出す。
+  - ② `buildManualPrompt` が日本語の指示文を作る。見本の番号は `tryOnSamples`（かみがた→かみのいろ→めのいろのうち選んだものだけを順に番号付け）で、合成画像と必ず一致させる。
+  - ③ `https://gemini.google.com/app` と `https://aistudio.google.com/` へのリンクと貼り付け手順。
+
+### フレンド（サーバーなし）
+- **サーバー・ログインは使わない**（ユーザーの指定）。フレンドコードを LINE などで送り合い、受け取った側の端末に保存する。
+- フレンドコード：`MCT1.` + base64url( `[版=1][JSON長 2バイト][JSON(UTF-8)][画像バイト]` )。画像を JSON に入れずバイト列で後ろにつけ、base64 を1回だけにしている（二重エンコードで長くならないように）。JSONのキー：`id n g pc pt tc ft tl cu b ts it`（`it`: `w`=WebP / `j`=JPEG / 空=画像なし）。
+- **長さの上限 `FRIEND_CODE_LIMITS`**：`line: 4600`（LINE の1メッセージ上限5000字に案内文とURLを足しても収まる。標準）／`hq: 14000`（高画質。LINE以外向け）。`profile.cardQuality` で切り替え。`buildFriendCode` は称号リスト（最大8件）を減らしてでも画像に1500バイト以上を残す。
+- **画像の画質（「画質が悪い」と言われて直した点）**：
+  - 前は縦長のスクショ全体を縮めていたので、キャラが小さく背景にピクセルを取られていた。今は `profile.cardCrop`（zoom 1〜3・中心 x/y）で**正方形に切り抜いてから**縮める（`clampCrop` / `cropSquareCanvas`、UI は `CardCropEditor`）。同じ容量でも顔まわりがずっとくっきりする。
+  - `shrinkForCode` は**画質を先に守る順番**（大きいサイズは q0.9 → q0.8/0.7/0.6 の中で最大サイズ → q0.5/0.4）。「大きいサイズを低画質」はブロック状に崩れるので避ける。実測：LINE向けで 160px・約3KB・コード約4,400字、高画質で 320px・約9KB・コード約12,600字。
+  - プロフィール画像は長辺1280pxで保存（切り抜いても元の画素が足りるように）。
+  - カードには「フレンドにはこの画質で届きます」として、コードから読み戻した画像そのものを表示する。
+  - もっとくっきり送りたいとき用に「📷 高画質の画像を送る」（切り抜き768pxのJPEGを共有／保存）。受け取った側はフレンドの「メモ」→「📷 画像を変更」で設定でき、`customImage: true` になってコードで更新しても上書きされない。
+- 所持パーツは公式パーツ1つ＝1ビット（`partsBits` / `bitsToSet`、パーツ番号 `no` の位置）。新しいパーツを足しても古いコードは読める（足りない分は未所持扱い、`partsTotal` が違えば注意を表示）。
+- 共有リンク：`https://mychara-techo.vercel.app/#f=MCT1.…`（`APP_URL`）。`#` 以降はサーバーに送られない。起動時と `hashchange` で検出し、フレンドタブで追加確認 → URL の `#…` は `history.replaceState` で消す。
+- 自分のID `profile.friendId`（`u`+uid）は初回に自動作成。同じIDのコードは「更新」になり、自分でつけたメモ（`note`）と追加日は残す。自分自身のコードは追加できない。
+- 受け取ったデータは必ず `sanitizeFriend` を通す（ID形式・文字数・画像は `data:image/(png|jpeg|webp);base64` のみ）。名前などは React のテキストとして表示する（HTMLとして扱わない）。
+- ローカルフレンド（ID `l_…`）：コードなしで名前と画像（長辺512px）だけ登録。所持データは無いので比較はできない。
+- 特典：①「くらべる」（カテゴリ別の所持数バー、おそろい／フレンドだけ／わたしだけのパーツ、おそろい称号）②「2ショット」（`buildDuoSheet` で2人を左右に並べた画像＋`buildDuoPrompt`、シーンは `FRIEND_SCENES`）。手順UIは試着と共通の `GeminiSteps`、画像生成は `useSheet`。
+- **🪪 フレンド名刺画像（メインのおすすめ）**：外部サーバー・APIキーなしで、画像1枚を送るだけで最初から高画質で登録できる方式。
+  - 作成（`buildFriendCardImage` / UI `FriendCardMaker`）：1760×1080 の JPEG（q0.92）。左に写真 1000px四方（`CARD_PHOTO`。プロフィール画像を `cardCrop` で切り抜き）、右上に QR（`CARD_QR_PANEL` 640px の白い板の上、まわりに4マス以上の余白、1マスは整数ピクセル）、右下に名前・代表称号・ひとこと・所持数。
+  - QR（qrcode-generator 1.4.4、UTF-8 の Byte モード）の中身：`'MCTQ1' + JSON`（キーはフレンドコードと同じ `id n g pc pt tc ft tl(最大3) cu b ts` ＋ `L`）。**画像は入れない**ので QR が小さく1マスが大きい（実測 v14・7px）。誤り訂正は Q、バージョン16を超えるときだけ M。
+  - `L = [名刺の幅, 高さ, QRの左上x, y, QRの一辺, 写真の左上x, y, 写真の一辺]`（名刺の設計上のピクセル）。QR の大きさで `L` が変わるので、`L` が変わらなくなるまで QR を作り直している。
+  - 読み取り（`readFriendCardImage`、jsQR 1.4.0）：画像を 1600→1100→2400→800px の順に縮めて QR を探す → `binaryData` を UTF-8 で読む → **見つけた QR の角の位置と大きさ（`location`）から倍率とずれを計算し、写真の位置を求めて元の画像から切り抜く**（だから LINE で縮小・再圧縮されても、端が少し切れても、トーク画面のスクショでも取り出せる）。写真の枠と角の丸みを避けるため四方2.5%内側を切り抜き、`FRIEND_PHOTO_PX = 768` 四方の JPEG で保存。
+  - 実測（ブラウザで確認）：元のまま／LINE風1280px q0.7／960px q0.5／端が切れた／トーク画面のスクショ、の5通りすべてで文字データと写真の位置が正しく読めた。
+  - 名刺から取りこんだフレンドは `customImage: true`（文字のコードで更新しても高画質画像を上書きしない）。新しい名刺は `upsertFriend(f, { forceImage: true })` で画像も置きかえる。
+  - QR に名刺ではない `MCT1.` のフレンドコードが入っていた場合は、ふつうのコードとして読む。
+- 2ショットの合成画像（`buildDuoSheet`）は 1600×1000（1人あたり約740px）で書き出す。
+- 文字のリンク／コードの送り方（LINE向け・高画質）もそのまま残している（サッと送りたいとき用）。
+- **🔒 フレンドへの公開設定（`profile.share`）**：`SHARE_ITEMS` = image / greeting / titles / parts / chars（マイキャラ名は必須でいつも公開）。初期値はすべて公開。UI は `ShareSettings`（スイッチ）。
+  - **OFF の項目はデータに一切入れない**：`myCardInfo` で該当フィールドを `undefined` にし、JSON.stringify で項目ごと消える。代わりに `hid: [非公開の項目名]`（名前だけ・データなし）を入れる。画像が非公開なら、フレンドコードに画像バイトも `it` も入らず、名刺は写真部分をシルエットにして QR に写真の位置 `L` も入れない（受け取り側で切り抜けない）。
+  - 受け取り側（`friendFromMeta`）：`hid` に入っている項目は、万一データが入っていても使わない。`friend.hidden = {項目: true}` を保存し、`FriendCardView`・一覧・`FriendCompare`（「パーツデータは非公開設定です」）・`DuoTryOn` で「🔒 非公開」と表示する。`hid` のない古いコードはすべて公開として読む。
+  - 共有するデータの項目を増やすときは、`SHARE_ITEMS` に足して、`myCardInfo`・`friendFromMeta`・表示の3か所をそろえる。
+
+### 🔐 アプリロック（`LockScreen` / `LockSettings`）
+- 保存先 `aikatsu-encore-mychara-v1:lock` = `{ enabled, hash, salt, mode, kind, setAt }`。`hash = SHA-256("mychara-lock:" + salt + ":" + パスコード)`、`salt` は端末ごとのランダム16バイト。**パスコードの文字そのものはどこにも保存しない**。記録本体とは別キーなので**バックアップに入らない**。
+- `kind`：`pin`（4桁の数字）／`word`（合言葉 4〜64文字）。`mode`：`launch`（起動時。`Root` がアプリ本体の手前で `LockScreen` を出す）／`settings`（設定タブを開くときだけ。App が設定タブの代わりにインラインの `LockScreen` を出す）。
+- 解除状態は `Root` のメモリだけ（再読み込み・開き直しでまたロック）。「🔒 今すぐロック」で戻せる。パスコード変更・OFF には今のパスコードが必要。
+- まちがい5回で30秒待ち（`…:lock:fails` に残すので再読み込みしても待ち時間は消えない）。
+- 「パスコードを忘れた場合」：説明＋チェック → 次へ → 最終確認（2段階ボタン）→ `wipeAllAppData()` で `aikatsu-encore-mychara` で始まるキーを**APIキーも含めて全部**消して再読み込み（APIキーを残すとロックを飛ばして見られるため）。
+- 画面にも書いているとおり、これはのぞき見・書きかえ防止で、開発者ツールを使える人から完全に守るものではない（4桁は総当たりに弱いので合言葉をすすめている）。
+
+### 💾 バックアップファイル（設定タブ）
+- 「📥 バックアップファイルを保存（.json）」：ファイル名 `mychara_backup_YYYYMMDD.json`。中身は `{ app: APP_ID, kind: 'mychara-backup', appBuild, exportedAt, ...記録本体, terms }`（記録本体＝パーツ・イベント・キャラ・称号・マイキャラ設定と画像・フレンド・公開設定など）。対応端末では「共有して保存」も出る。保存できないとき用に「テキストでコピー」も残している。
+- **Gemini APIキー・アプリロックは入れない**（別キーなので入らない。さらに保存前に、APIキーの文字列がまざっていたら中止する二重チェック）。画面に「※ 安全のため…含まれません」と表示。
+- 復元（`inspectBackup`）：`app` が違う／JSONでない／バックアップの形でないファイルは、**いまのデータにさわらずに**エラー表示。中身（マイキャラ名・所持パーツ・称号・フレンド数・作成日時）をプレビュー → 「上書き復元する」（2段階）で `replaceAll`。復元してもAPIキー・ロック・同意記録はいまの端末のまま。
+- 最後に保存した日時 `…:lastBackup`（ファイル保存・共有・テキストコピーで更新）。記録があって30日以上（または一度も）保存していなければ「そろそろバックアップを保存しませんか？」を出す。
+
+### 利用規約・プライバシーポリシー（同意画面）
+- 文面は `TERMS_SECTIONS`（見出し＋段落）。**このアプリの実際の動き（端末内保存のみ・運営サーバーなし・Vercel と外部CDNのアクセスログ・Gemini へは利用者のキーで直接送信 など）と合わない内容を書かない**。機能を足して扱うデータや送り先が変わったら、文面も直す。
+- **文面を変えたら `TERMS_VERSION`（日付）と「制定日」の行を更新** → 次に開いた全員に同意画面がもう一度出る（「利用規約が新しくなりました」）。
+- 同意の記録：`aikatsu-encore-mychara-v1:terms` = `{ version, agreedAt }`（記録本体・バックアップとは別。端末に保存できないときはその回だけ同意扱い `unsaved`）。
+- `Root` が同意を確認し、未同意・版ちがいなら `TermsGate` だけを出す（アプリ本体はマウントしない）。チェックを入れるまで「はじめる」は押せない。共有リンクの `#f=…` は同意後に App が読むので、リンクから初めて来た人も同意 → フレンド追加に進める。
+- 設定タブ「📜 利用規約・プライバシーポリシー」で同意日時と全文を表示。管理者メニュー「🧪 テスト」の「利用規約の同意状態をリセットする」は、同意の記録だけ消して `mct:terms-reset` イベントで同意画面に戻す。
+- 文面は法律の専門家の確認を受けていない（ユーザーに伝え済み）。
+
+### 管理者メニュー（隠し機能・`AdminArea` / `AdminMenu`）
+- 入り口：設定タブのいちばん下のアプリ情報（`ℹ️ マイキャラパーツ手帳 {APP_BUILD}`）をタップ → 管理者コード入力。**まちがっていても何も表示しない**。正しいときだけ「🛠️ 管理者メニュー」が出る（開いた状態は保存しない。再読み込みで閉じる）。
+- **管理者コードはソースに書かない**：公開サイトはだれでもソースを見られるので、`ADMIN_CODE_HASH`（`SHA-256(ADMIN_SALT + コード)` の16進）だけを置いている。2026-12-02 にユーザーが自分で決めた新しいコードに変更済み（初期コードはもう使えない。管理者コードはどのファイルにも書かない）。変更はメニューの「🔑 コード」で新しいハッシュの1行を作り、差し替えて再デプロイ。12文字以上を求める。
+- **できることの範囲**：サーバーがないので、管理者メニューは「本番用の設定を作ってコピーする」ことと「自分の端末のデータを操作する」ことしかできない。ほかの人の端末・APIキー・個人データには触れられない。お問い合わせの貼り付け内容は保存しない。管理者の下書き（お知らせ・Q&A）は `aikatsu-encore-mychara-v1:ui:admin:*` に端末内だけで保存（バックアップに入らない）。
+- ① お知らせ（`SITE_CONFIG.notice`）：`mode` = normal / maintenance / update、`title` `message` `until`（datetime-local の文字列）`limits`（maintenance のとき止める機能：`ai` / `tryon` / `friendcard`）`updatedAt`。上部に `SiteNoticeBanner`。止めた機能はボタンを無効にして `LimitedNote` を出す（`isLimited(key)`）。アップデート予告は×で閉じられ、`updatedAt|title` が同じ間は再表示しない。
+  - 本番反映：「📋 本番用の設定をコピー」で `/* SITE_CONFIG_START … */ … /* SITE_CONFIG_END */` の全体ができるので、index.html の同じ範囲と丸ごと差し替えて再デプロイ。
+  - テスト表示：`https://mychara-techo.vercel.app/#notice=<base64url(JSON)>`。開いたその画面・その1回だけ「🧪 テスト表示（本番の設定ではありません）」つきで出る（他人が偽のお知らせURLを作っても本物と見分けがつくように、ラベルは消さない）。
+- ② お問い合わせ対応：このアプリのお問い合わせ書式を `parseInquiry` で読み、`inquiryHints`（キーワードと診断情報から原因の目安）→ `buildReply`（返信テンプレート、編集してコピー）。
+- Q&A（`SITE_CONFIG.faq` = `[{q, a}]`）：設定タブの「📢 運営からの回答・よくある質問」に表示（お問い合わせ欄の上）。管理者メニューで編集・並べ替え → お知らせと一緒に本番用の設定としてコピー。初期の5件はこのアプリ自体の使い方（事実だけ）。
+- ③ テストデータ：ID が `t_test_` / `u_test_` / `l_test_` の称号5・フレンド3と、公式パーツ13件の所持。テストで新たに所持にしたパーツは `…:admin:testOwned` に記録し、「テストデータだけ消す」でそれとテストIDのものだけを消す（もともとの記録・APIキーは残る）。
+
+### 📨 お問い合わせの送信と 📥 受信箱（サーバー部分）
+- 送信（`ContactSection` の「📨 送信する」）：`POST /api/contact` に `{ type, body, contact, diag, appBuild, website }`。ボタンは `CONTACT_API_ENABLED`（http(s) で開いていて claude.ai ではないとき）だけ出す。ローカルの index.html・claude.ai 版ではコピー／メールのみ。
+- サーバーの守り（`api/contact.js`）：DB 未接続なら 503（画面は「準備中。コピーかメールで」）。本文必須・本文2000字／連絡先100字／診断1500字・JSON 8KB まで。`type` は4種類以外「その他」。ロボットよけの隠し欄 `website` に値があれば保存せず成功を返す。同じ送信元は1時間5件、全体で1日300件まで（429）。IP はそのまま保存せず、日ごとに変わる SHA-256 にして回数制限のキーにだけ使う。
+- 保存形式（Upstash）：`inq:{id}` = JSON（`id, at, type, body, contact, diag, appBuild, read`、**180日で自動削除**）、`inq:ids` = 新しい順の ID リスト（最大500件）。
+- 受信箱（`api/inbox.js` / 画面 `AdminInboxPanel`）：`POST /api/inbox { code, action: list|read|delete, id }`。**管理者コードをサーバーでも毎回確認**（`api/_lib.js` の `ADMIN_CODE_HASH` と照合）。まちがいが同じ送信元から1時間10回で 429。管理者メニューを開いたときに入れたコードはメモリにだけ持ち（保存しない）、受信箱の読み込みに使う。開いたものは既読にする。返信テンプレート（`inquiryHints` / `buildReply`）・メールで返信（連絡先がメールアドレスのとき）・削除。
+- **管理者コードを変えるときは、`index.html` と `api/_lib.js` の2か所の `ADMIN_CODE_HASH` を同じ値にする**（ずれると受信箱が 401）。
+- DB の接続：Vercel で `vercel integration add upstash/upstash-kv`（Upstash の規約への同意が必要なので**ユーザー本人が行う**）→ プロジェクト `mychara-techo` に接続すると環境変数 `KV_REST_API_URL` / `KV_REST_API_TOKEN` が入る → **再デプロイで有効**。`UPSTASH_REDIS_REST_URL` / `_TOKEN` でも動く。
+- 利用規約は「送信したときだけサーバーに保存」と書き直し、`TERMS_VERSION = '2026-12-02-2'` に上げた（全員に再同意画面）。
+- **DB 接続済み（2026-12-02）**：Upstash リソース `upstash-kv-green-cable` を `vercel integration resource connect upstash-kv-green-cable mychara-techo --yes` で接続（ユーザーがダッシュボードで作成した時点では、どのプロジェクトにもつながっていなかった）。環境変数を変えたら必ず再デプロイ。
+- **🔔 新着の通知（`api/_notify.js`）**：お問い合わせを保存したあと `notifyNewInquiry`。通知先は Vercel の環境変数で決まる（未設定なら何もしない）。
+  - **メール（ユーザーの希望でこれが本命）**：`RESEND_API_KEY` ＋ `NOTIFY_EMAIL`（＋任意 `NOTIFY_FROM`）。Resend（無料）の送信元 `onboarding@resend.dev` からは「Resend に登録したメールアドレス」にしか送れないので、`NOTIFY_EMAIL` はそのアドレスにする。設定はユーザーが Vercel の Environment Variables で行い、再デプロイで有効。
+  - `DISCORD_WEBHOOK_URL`（任意）… Discord のチャンネルにも送りたいとき。
+  - ntfy は**ユーザーの希望で廃止**（2026-12-02。アプリの追加インストールが不要な方法にしたい）。コードと環境変数 `NTFY_TOPIC` を削除済み。
+  - Web Push は、iPhone ではホーム画面に追加したときしか届かないため見送り。
+  - **通知には本文・連絡先・診断情報を入れない**（種類・受付番号・日時だけ）。外部の通知サービスに個人情報を渡さないため。
+  - 通知は最大3.5秒で打ち切り、失敗しても受付は成功のまま。受信箱には通知先の「種類」だけを返し、「🔔 テスト通知を送る」（`action: 'notify-test'`、管理者コード必須）で確認できる。
+- **📬 返信を相手に届ける（アプリ内）**：運営から相手へのメールの自動送信は、無料の範囲ではできない（Resend は独自ドメインなしだと自分あてにしか送れない）。そこで：
+  - 送信時、サーバーが合言葉 `replyToken`（16バイト）を作って送り主にだけ返し、サーバーには `tokenHash = SHA-256("reply:" + token)` だけ保存。送り主の端末は `aikatsu-encore-mychara-v1:myInquiries` に `{ id, token, at, type, preview, status, reply, seen }` を保存（最大20件・バックアップには入らない）。
+  - 管理者は受信箱で「📨 アプリ内で返信を送る」（`inbox` の `action: 'reply'`、管理者コード必須）→ `item.reply = { text, at }`。
+  - 送り主のアプリは起動時に `POST /api/replies { items: [{id, token}] }` で確認（ハッシュが一致したものだけ返す。違う合言葉・削除済み・期限切れはすべて同じ `gone` で、存在をもらさない。1時間60回まで）。新しいお返事があれば上に「📬 お返事が届きました」バナー → 設定タブの「お問い合わせの履歴・運営からのお返事」（`MyInquiriesSection`）。
+  - 連絡先がメールアドレスなら、受信箱の「✉️ メールで返信」（管理者自身のメールアプリ）でも返せる。
+- テスト：Upstash を真似る小さなサーバーで関数をそのまま動かす（本物の DB にテストデータを入れない）。ブラウザでの通しテストは、index.html と /api/* を出すローカルサーバー＋テスト用の管理者コードで行う。
+
+### お問い合わせ（設定タブ・`ContactSection`）
+- サーバーなし。まとめた文章を「📋 内容をコピーする」か「✉️ メールアプリで送る」（`mailto:`）で送ってもらう。送信済みとは表示しない。
+- **送り先の差し替え**：ファイル先頭の `CONTACT_EMAIL`（メールの宛先。空欄なら宛先なしでメールアプリが開く）と `CONTACT_FORM_URL`（Googleフォームなど。入れると「フォームを開く」ボタンが出る）。公開サイトなので、ユーザー本人の指示なしにメールアドレスを入れない。
+- アプリを更新したら `APP_BUILD`（診断情報に出る版）も書きかえる。
+- 簡易診断情報（`buildDiagnostics`）は**件数と設定の有無だけ**：アプリの版、利用場所、端末・ブラウザの種類（`deviceSummary`。UA文字列そのものは入れない）、画面サイズ、テーマ、言語、登録数、マイキャラ画像の有無、APIキーの「設定あり／未設定」とモデル名。**APIキー・名前・メモ・ひとこと・フレンド名・称号名・自作パーツ名・フレンドIDは入れない**。項目を足すときもこの方針を守る。
+- 入力中の下書き（種類・内容・連絡先）は `aikatsu-encore-mychara-v1:ui:contact:*` に端末内だけで保存（バックアップには入らない）。
+
+### 称号
+- **公式の称号一覧データは未入手**のため、初期データは空。実在しない称号名を作って初期データに入れない。公式の一覧（PDF・画面写真など）をもらったら、その内容だけを登録する。
+- すべてユーザー登録データ（ID は `t_xxxx`）。種類 `kind` は `TITLE_KINDS`（level / event / stage / stamp / other）。入手条件の文から `guessTitleKind` で推定し、フォームで変更できる。
+- 一括登録（`parseTitleLines`）：1行1件「称号名, 入手条件, メモ」。区切りはカンマ・全角カンマ・`|`・タブ。行頭の ✓ ✔ ○ ◯ ● ☑ * は所持済みの印。同じ名前（`norm` で比較）は登録済み・入力内の重複ともにスキップ。
+
+### 保存データ（localStorage）
+- 本体：`aikatsu-encore-mychara-v1`（JSON）
+  ```
+  { version, owned:{partId:true}, events:{campaignId:true}, customEvents:[{id,kind,name,desc,rewardIds,createdAt}],
+    customParts:[{id,name,cat,method,campaign?,cond}], chars:{charId:{unlocked,rank,freq,memo}},
+    customChars:[{id,name,kana,series,cond,color}],
+    titles:[{id,name,kind,cond,memo}], titlesOwned:{titleId:true},
+    profile:{name,image,memo,greeting,featuredTitleId,friendId},
+    friends:[{id,name,greeting,image,partsCount,partsTotal,titleCount,featuredTitle,titles,charsUnlocked,bits,codeAt,addedAt,local,note}],
+    updatedAt }
+  ```
+- `titles` / `titlesOwned` は後から追加した項目。古いバックアップには無いので、`sanitizeState` で空配列／空オブジェクトになる（`version` は上げていない）。
+- UIの記憶（選択中タブ・フィルター・テーマ等）：`aikatsu-encore-mychara-v1:ui:*`
+- Gemini APIキー：`aikatsu-encore-mychara-gemini-key`、使うモデル：`aikatsu-encore-mychara-gemini-model` … **APIキーはバックアップJSONに絶対に含めない**。旧版のAnthropicキー（`aikatsu-encore-mychara-apikey`）は起動時に削除している。
+- 読み込み時は必ず `sanitizeState` を通す（壊れたデータやバックアップの貼り付けミスで落ちないように）。
+- 保存形式を変える場合は `version` を上げ、`sanitizeState` で旧形式から移行する。
+- キャラの `unlocked` が未設定のときは `initial: true`（いちご・あおい）を解放済みとして扱う。
+
+## AI読み取り（画像 → パーツ検出）
+
+2つの経路があり、`AIScan` コンポーネントが自動で切り替える：
+
+1. **claude.ai モード**：アーティファクトとして claude.ai 上で開かれ、`window.claude.use('sample')` が使え、`limits().images` があるとき。`sample.json(prompt, { images, signal, cache:false })` を使う（APIキー不要、閲覧者のClaude利用枠を使う）。アーティファクトとして公開する場合は `capabilities: { sample: { images: true } }` の宣言が必要。
+2. **Gemini APIモード**：それ以外（ローカルで開いたとき、自分でホスティングしたとき）。ユーザーが Google AI Studio で取得した無料の Gemini APIキー（`AIza...`）で、ブラウザから直接 `POST https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent` を呼ぶ（`callGemini`）。
+   - **APIキーの形式はチェックしない**（ユーザーの指定）。空欄でなければ前後の空白だけ取って保存し、そのまま送る。「AIza で始まるか」などの警告は出さない。キーが原因のエラー（401 / `UNAUTHENTICATED` / `API_KEY_*` / "API key not valid" など）のときだけ、APIからのメッセージをそのまま表示する（`geminiErrorMessage`）。
+   - ヘッダー：`x-goog-api-key`（キーをURLのクエリに入れない）。CORSは `file://`（Origin: null）からも許可されている。
+   - 本文：`contents[0].parts` に画像（`inlineData: {mimeType, data}`、最大4枚）＋プロンプトのテキスト。`generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }`。
+   - 応答：`candidates[0].content.parts` のうち `thought: true` 以外のテキストをつなげて `parseJsonLoose`。`promptFeedback.blockReason` / `finishReason: 'SAFETY'` は解析不可として扱う。
+   - モデル：既定は `gemini-3.1-flash-lite`（無料枠で画像対応・2026年5月から安定版）。候補は `GEMINI_MODELS`。無料枠の回数制限やモデル名はよく変わるため、画面の「その他」で任意のモデル名を入力できる。404 はモデル廃止・改名、429 は無料枠の上限として日本語で案内する。
+   - 画像は送信前にキャンバスで長辺1568pxのJPEGに縮小している（`fileToBase64Jpeg`）。
+   - claude.ai のアーティファクトでは外部ホストへの `fetch` が遮断されるため、Gemini は使えない。そこでは 1. の claude.ai モードになる。
+
+共通の流れ：`buildPrompt`（パーツ一覧を ID 付きで渡し、JSONだけを返すよう指示）→ `parseJsonLoose` → `buildReview`。`buildReview` は、AIが読み取ったタイプレベルやイベントポイントからも報酬パーツを推定する → `ReviewList` でユーザーが確認・修正 → 一括で所持済みにする。**AIの結果を確認なしで直接保存しない。**
+
+## UI・デザインの方針
+
+- 文言は日本語。ひらがな多め・やわらかい口調（「〜してね」）で統一する。
+- 色は `:root` のCSS変数（トークン）で管理。ダークモードは `prefers-color-scheme` と `data-theme`（自動／ライト／ダーク切替）の両方に同じ値を定義する。新しい色はトークンとして追加する。
+- スマホ優先。下部固定ナビ、本文の左右余白16px、ページ全体の横スクロールは出さない（横に流すのは `.scroll-x` のチップ列だけ）。
+- `window.confirm` / `alert` は使わない（iframe内でブロックされることがある）。削除などの確認は `ConfirmButton`（2段階ボタン）を使う。
+- 通知は `notify(msg)`（トースト）を使う。
+- パーツの見た目はPDFから切り出した画像、キャラクターはユーザーがくれた公式サイトのスクショから切り出した画像を使う（自作イラストに戻さない）。それ以外の公式ロゴなどは使わない。公式画像を含むので、公開版を不特定多数に共有しない（個人利用の範囲にとどめる）。
+
+## 出典
+
+- パーツ：「もらえるマイキャラパーツいちらん」アイカツ！アンコール1だん（PDF）
+- キャラクター・解放条件：https://dcd.aikatsu.com/encore/idol/

@@ -1,0 +1,7 @@
+# Vercel には index.html と api/（お問い合わせのサーバー関数）だけを公開する
+mycharaparts.pdf
+CLAUDE.md
+*.md
+.env*
+.gitignore
+.vercel
