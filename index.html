@@ -420,6 +420,14 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
 .share-settings{margin-top:12px;padding:12px;border-radius:16px;background:var(--surface2);border:2px solid var(--border)}
 .switch-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:9px 2px;border-top:1px dashed var(--border);cursor:pointer}
 .switch-row.fixed{cursor:default;opacity:.8}
+.switch-row.disabled{cursor:not-allowed;opacity:.55}
+.ai-gate{padding:12px 14px;border-radius:16px;border:2px dashed var(--border-strong);background:var(--surface2)}
+.ai-chip{display:inline-block;margin-top:6px;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;border:2px solid}
+.ai-chip.ok{color:#1d7a5a;border-color:#8fd9bd;background:#e9fbf3}
+.ai-chip.ng{color:#a33a3a;border-color:#f0a8a8;background:#fff0f0}
+:root[data-theme="dark"] .ai-chip.ok{background:#16352b;color:#9fe8c9}
+:root[data-theme="dark"] .ai-chip.ng{background:#3a1d22;color:#ffb3b3}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ai-chip.ok{background:#16352b;color:#9fe8c9}:root:not([data-theme="light"]) .ai-chip.ng{background:#3a1d22;color:#ffb3b3}}
 .switch-row>span:first-child b{display:block;font-size:14px}
 .switch-row small{display:block;font-size:11.5px;color:var(--muted);line-height:1.4}
 .switch-input{position:absolute;opacity:0;width:1px;height:1px}
@@ -828,7 +836,7 @@ function methodTag(p) {
 }
 
 function defaultState() {
-  return { version: APP_VERSION, owned: {}, events: {}, customEvents: [], customParts: [], chars: {}, customChars: [], titles: [], titlesOwned: {}, profile: { name: '', image: '', memo: '', greeting: '', featuredTitleId: '', friendId: '', cardCrop: { zoom: 1, x: 0.5, y: 0.4 }, cardQuality: 'line', share: { ...DEFAULT_SHARE }, cardPub: null }, friends: [], updatedAt: null };
+  return { version: APP_VERSION, owned: {}, events: {}, customEvents: [], customParts: [], chars: {}, customChars: [], titles: [], titlesOwned: {}, profile: { name: '', image: '', memo: '', greeting: '', featuredTitleId: '', friendId: '', cardCrop: { zoom: 1, x: 0.5, y: 0.4 }, cardQuality: 'line', share: { ...DEFAULT_SHARE }, cardPub: null, ai: { agreed: false, at: '', friendOk: false } }, friends: [], updatedAt: null };
 }
 function sanitizeState(raw) {
   const d = defaultState();
@@ -863,6 +871,12 @@ function sanitizeState(raw) {
       cardQuality: raw.profile?.cardQuality === 'hq' ? 'hq' : 'line',
       // フレンドへの公開設定（未設定の項目は「公開」）
       share: Object.fromEntries(SHARE_KEYS.map(k => [k, raw.profile?.share?.[k] !== false])),
+      // 🤖 AIの使用への同意（agreed）と、フレンドがわたしの画像をAIで使うことの許可（friendOk。同意していないときは必ず false）
+      ai: (() => {
+        const a = raw.profile?.ai || {};
+        const agreed = a.agreed === true;
+        return { agreed, at: agreed && typeof a.at === 'string' ? a.at.slice(0, 40) : '', friendOk: agreed && a.friendOk === true };
+      })(),
       // 🆔 発行したフレンドIDと、更新・削除に使う合言葉（バックアップで引き継ぐと、新しい端末でも同じIDのまま更新できる）
       cardPub: (() => {
         const c = raw.profile?.cardPub;
@@ -1277,7 +1291,7 @@ async function buildFriendCode(info, maxChars = FRIEND_CODE_LIMITS.line) {
   const enc = new TextEncoder();
   // 非公開の項目は info で undefined になっている → JSON.stringify で項目ごと消える（データは一切入らない）
   let tl = info.tl ? info.tl.slice() : undefined;
-  const meta = t => ({ v: 1, id: info.id, n: info.n, g: info.g, pc: info.pc, pt: info.pt, tc: info.tc, ft: info.ft, tl: t, cu: info.cu, b: info.b, hid: info.hid && info.hid.length ? info.hid : undefined, ts: Date.now(), it: 'w' });
+  const meta = t => ({ v: 1, id: info.id, n: info.n, g: info.g, pc: info.pc, pt: info.pt, tc: info.tc, ft: info.ft, tl: t, cu: info.cu, b: info.b, ai: info.ai, hid: info.hid && info.hid.length ? info.hid : undefined, ts: Date.now(), it: 'w' });
   const roomFor = json => Math.floor((maxChars - FRIEND_PREFIX.length) * 3 / 4) - 3 - json.length;
   let json = enc.encode(JSON.stringify(meta(tl)));
   let room = roomFor(json);
@@ -1322,6 +1336,9 @@ function sanitizeFriend(f) {
     // 相手が非公開にしている項目（true = 非公開）。ローカルフレンド・古いコードはすべて false
     hidden: Object.fromEntries(SHARE_KEYS.map(k => [k, !!f.hidden?.[k]])),
     note: str(f.note, 500),
+    // 🤖 このフレンドが、自分の画像をAIで使うことを許可しているか。カードに ai:1 が入っているときだけ true
+    // （ローカルフレンドは、本人からOKをもらったと利用者がチェックしたときだけ true）。わからないときは NG 扱い
+    aiOk: f.aiOk === true,
     sid: typeof f.sid === 'string' && FID_RE.test(f.sid) ? f.sid : '', // 🆔 フレンドIDで登録した相手（相手が更新すると自動で新しくなる）
     srvAt: str(f.srvAt, 40),
   };
@@ -1357,6 +1374,7 @@ function friendFromMeta(json, image) {
     codeAt: json?.ts,
     image: pub('image') ? image : '', local: false,
     hidden: Object.fromEntries(SHARE_KEYS.map(k => [k, hid.has(k)])),
+    aiOk: json?.ai === 1,
   });
   if (!f) throw new Error('フレンドデータの中身が正しくありません。');
   return f;
@@ -1394,7 +1412,7 @@ function cardSig(info) {
 }
 // サーバーに置くカード：フレンドコードと同じ短いキーの JSON ＋ 768px の正方形画像（名刺から取りこむ写真と同じ大きさ）
 async function buildCardUpload(info) {
-  const meta = { v: 1, id: info.id, n: info.n, g: info.g, pc: info.pc, pt: info.pt, tc: info.tc, ft: info.ft, tl: info.tl, cu: info.cu, b: info.b, hid: info.hid && info.hid.length ? info.hid : undefined };
+  const meta = { v: 1, id: info.id, n: info.n, g: info.g, pc: info.pc, pt: info.pt, tc: info.tc, ft: info.ft, tl: info.tl, cu: info.cu, b: info.b, ai: info.ai, hid: info.hid && info.hid.length ? info.hid : undefined };
   let image = '';
   if (info.image) {
     const src = await cropSquareCanvas(info.image, info.crop, FRIEND_PHOTO_PX);
@@ -1519,7 +1537,7 @@ function makeCardQr(text) {
 async function buildFriendCardImage(info) {
   // 非公開の項目は info で undefined → JSON から項目ごと消える。画像が非公開（または未設定）なら写真の位置 L も入れない
   const hasPhoto = !!info.image;
-  const meta = { v: 1, k: 'c', id: info.id, n: info.n, g: info.g, pc: info.pc, pt: info.pt, tc: info.tc, ft: info.ft, tl: info.tl ? info.tl.slice(0, 3) : undefined, cu: info.cu, b: info.b, hid: info.hid && info.hid.length ? info.hid : undefined, ts: Date.now() };
+  const meta = { v: 1, k: 'c', id: info.id, n: info.n, g: info.g, pc: info.pc, pt: info.pt, tc: info.tc, ft: info.ft, tl: info.tl ? info.tl.slice(0, 3) : undefined, cu: info.cu, b: info.b, ai: info.ai, hid: info.hid && info.hid.length ? info.hid : undefined, ts: Date.now() };
   // QR の大きさは中身の長さで決まり、中身には QR の位置（L）が入るので、位置が変わらなくなるまで作り直す
   let L = [CARD_W, CARD_H, 0, 0, 0, CARD_PHOTO.x, CARD_PHOTO.y, CARD_PHOTO.s], made = null, ms = 0;
   for (let i = 0; i < 6; i++) {
@@ -2033,7 +2051,7 @@ function ManualTryOn({ profile, selParts, notify }) {
 }
 
 // 試着ルーム：プロフィールのマイキャラ画像 ＋ 選んだパーツ画像 → Gemini 画像生成で試着後の姿をつくる
-function TryOnRoom({ parts, owned, profile, goTab, notify }) {
+function TryOnRoom({ parts, owned, profile, actions, goTab, notify }) {
   const [open, setOpen] = usePersist('tryon:open', true);
   const [sel, setSel] = useState({});
   const [pickCat, setPickCat] = useState(null);
@@ -2092,7 +2110,9 @@ function TryOnRoom({ parts, owned, profile, goTab, notify }) {
       </button>
       {open && (
         <div className="tryon-body">
-          {!profile.image ? (
+          {!aiAgreed(profile) ? (
+            <AiConsentGate profile={profile} actions={actions} what="試着（APIでの画像生成・Geminiアプリでの試着）" />
+          ) : !profile.image ? (
             <div className="note">
               まずは「キャラ」タブの <b>わたしのマイキャラ</b> で、マイキャラの画像を設定してね。
               <div className="row" style={{ marginTop: 8 }}><button className="btn primary sm" onClick={() => goTab('chars')}>マイキャラを設定する</button></div>
@@ -2214,7 +2234,7 @@ function PartsView({ parts, owned, actions, notify, profile, goTab }) {
 
   return (
     <div>
-      <TryOnRoom parts={parts} owned={owned} profile={profile} goTab={goTab} notify={notify} />
+      <TryOnRoom parts={parts} owned={owned} profile={profile} actions={actions} goTab={goTab} notify={notify} />
       <div className="scroll-x" role="tablist" aria-label="カテゴリ">
         {catTabs.map(c => (
           <button key={c.id} role="tab" aria-selected={curCat === c.id} className={'tab-chip' + (curCat === c.id ? ' on' : '')} onClick={() => setCat(c.id)}>
@@ -2582,7 +2602,9 @@ function RegisterView(props) {
   return (
     <div>
       <SectionTitle icon="📸" title="スクショ・写真からAIで読み取る" sub="画像からパーツを自動検出 → 確認してから一括登録" />
-      <AIScan {...props} />
+      {aiAgreed(props.profile)
+        ? <AIScan {...props} />
+        : <section className="card pad"><AiConsentGate profile={props.profile} actions={props.actions} what="スクショのAI読み取り" /></section>}
       <SectionTitle icon="⌨️" title="パーツ名でまとめて登録" sub="複数行・カンマ区切りOK" />
       <ManualText {...props} />
       <SectionTitle icon="📈" title="タイプレベルから登録" />
@@ -3160,6 +3182,8 @@ function myCardInfo(state) {
   const sh = { ...DEFAULT_SHARE, ...(state.profile.share || {}) };
   return {
     id: state.profile.friendId, n: (state.profile.name || '').slice(0, 20) || 'マイキャラ',
+    // 🤖 AIの使用に同意していて、フレンドのAI利用も許可しているときだけ ai:1（入っていなければ受け取った側は AI NG 扱い）
+    ai: state.profile.ai?.agreed && state.profile.ai?.friendOk ? 1 : undefined,
     g: sh.greeting ? (state.profile.greeting || '').slice(0, 40) : undefined,
     pc: sh.parts ? BASE_PARTS.filter(p => state.owned[p.id]).length : undefined,
     pt: sh.parts ? BASE_PARTS.length : undefined,
@@ -3182,7 +3206,58 @@ function FriendAvatar({ src, name, size = 56, locked }) {
 }
 
 // hidden = 非公開の項目（true = 非公開）。非公開の項目は「🔒 非公開」と表示する
-function FriendCardView({ name, greeting, image, featuredTitle, pc, pt, tc, cu, local, hidden = {} }) {
+/* ---------- 🤖 AIの使用への同意 ----------
+ * AIを使う機能（スクショのAI読み取り・試着・2ショット）は、本人が同意したときだけ使える。
+ * 2ショットはフレンドの画像もAIに渡すので、フレンド本人が許可（カードの ai:1）しているときだけ。
+ */
+const aiAgreed = profile => profile?.ai?.agreed === true;
+function AiConsentGate({ profile, actions, what, children }) {
+  if (aiAgreed(profile)) return children;
+  return (
+    <div className="ai-gate">
+      <b>🤖 この機能はAIを使います</b>
+      <p className="hint" style={{ margin: '4px 0 8px' }}>
+        {what}では、選んだ画像や文章がAI（Google の Gemini。claude.ai 版では Claude）に送られます。
+        AIの使用に同意した人だけが使えます。同意しなくても、AIを使わないほかの機能はすべて使えます。
+      </p>
+      <button className="btn primary sm" onClick={() => actions.updateProfile({ ai: { agreed: true, at: new Date().toISOString(), friendOk: false } })}>🤖 AIの使用に同意して使う</button>
+      <p className="hint" style={{ margin: '6px 0 0' }}>同意はいつでも「⚙️ 設定」タブの「🤖 AIの使用」で取り消せます。</p>
+    </div>
+  );
+}
+// 設定タブ：AIの使用への同意と、フレンドのAI利用の許可
+function AiSettings({ profile, actions, notify }) {
+  const a = profile.ai || {};
+  const set = patch => actions.updateProfile({ ai: { ...a, ...patch } });
+  return (
+    <section className="card pad">
+      <label className="switch-row">
+        <span><b>AIを使った機能を使う（同意する）</b><small>スクショのAI読み取り・試着・フレンドとの2ショット</small></span>
+        <input id="ai-agree" type="checkbox" role="switch" className="switch-input" checked={!!a.agreed} aria-checked={!!a.agreed}
+          onChange={e => {
+            if (e.target.checked) { set({ agreed: true, at: new Date().toISOString(), friendOk: false }); notify('🤖 AIの使用に同意しました'); }
+            else { set({ agreed: false, at: '', friendOk: false }); notify('AIの使用への同意を取り消しました。AIを使う機能は使えなくなります'); }
+          }} />
+        <span className={'switch' + (a.agreed ? ' on' : '')} aria-hidden="true"><i /></span>
+        <em className={'switch-state' + (a.agreed ? '' : ' off')}>{a.agreed ? '同意' : '同意しない'}</em>
+      </label>
+      <label className={'switch-row' + (a.agreed ? '' : ' disabled')}>
+        <span><b>フレンドが、わたしの画像をAIで使うのを許可する</b><small>フレンドの「2ショット」に、わたしのマイキャラ画像が使われます</small></span>
+        <input id="ai-friend-ok" type="checkbox" role="switch" className="switch-input" disabled={!a.agreed} checked={!!a.friendOk} aria-checked={!!a.friendOk}
+          onChange={e => set({ friendOk: e.target.checked })} />
+        <span className={'switch' + (a.friendOk ? ' on' : '')} aria-hidden="true"><i /></span>
+        <em className={'switch-state' + (a.friendOk ? '' : ' off')}>{a.friendOk ? '許可' : '🚫 NG'}</em>
+      </label>
+      <p className="hint" style={{ margin: '8px 0 0' }}>
+        {a.agreed ? `同意した日：${fmtDate(a.at)}。` : 'いまはAIを使う機能はすべてお休み中です（ほかの機能はそのまま使えます）。'}
+        「許可」にしていないときは、フレンドのアプリで、あなたは「🚫 AI NG」と表示され、あなたの画像を使った2ショットは作れません。
+        この設定はフレンドコード・名刺・フレンドIDに入ります（フレンドIDは自動で更新されます。コードや名刺は送り直してね）。
+      </p>
+    </section>
+  );
+}
+
+function FriendCardView({ name, greeting, image, featuredTitle, pc, pt, tc, cu, local, hidden = {}, ai }) {
   const lock = <span className="lock-tag">🔒 非公開</span>;
   return (
     <div className="fcard">
@@ -3201,6 +3276,7 @@ function FriendCardView({ name, greeting, image, featuredTitle, pc, pt, tc, cu, 
             <span className="mini-chip">🌟 キャラ {hidden.chars ? '🔒 非公開' : cu}</span>
           </div>
         )}
+        {ai !== undefined && <span className={'ai-chip' + (ai ? ' ok' : ' ng')}>{ai ? '🤖 AIでの使用OK' : '🚫 AIでの使用NG'}</span>}
       </div>
     </div>
   );
@@ -3442,9 +3518,18 @@ function MyFriendCard({ state, actions, notify, goTab }) {
   return (
     <section className="card pad">
       <FriendCardView name={info.n} greeting={info.g} image={received || info.image} featuredTitle={info.ft} pc={info.pc} pt={info.pt} tc={info.tc} cu={info.cu}
-        hidden={Object.fromEntries(SHARE_KEYS.map(k => [k, info.hid.includes(k)]))} />
+        hidden={Object.fromEntries(SHARE_KEYS.map(k => [k, info.hid.includes(k)]))} ai={info.ai === 1} />
       <p className="hint" style={{ margin: '6px 0 0', textAlign: 'center' }}>↑ フレンドにはこう見えます{info.image ? '（画像はこの画質で届きます）' : ''}</p>
       <ShareSettings share={state.profile.share} onChange={sh => actions.updateProfile({ share: sh })} />
+      <div className="share-settings" style={{ marginTop: 10 }}>
+        <label className={'switch-row' + (aiAgreed(state.profile) ? '' : ' disabled')}>
+          <span><b>🤖 AIでの使用（2ショット）</b><small>{aiAgreed(state.profile) ? 'OFFのときは「🚫 AI NG」と表示され、フレンドはあなたの画像で2ショットを作れません' : '「⚙️ 設定」タブでAIの使用に同意していないので、いつも「🚫 AI NG」です'}</small></span>
+          <input id="share-ai" type="checkbox" role="switch" className="switch-input" disabled={!aiAgreed(state.profile)} checked={info.ai === 1} aria-checked={info.ai === 1}
+            onChange={e => actions.updateProfile({ ai: { ...state.profile.ai, friendOk: e.target.checked } })} />
+          <span className={'switch' + (info.ai === 1 ? ' on' : '')} aria-hidden="true"><i /></span>
+          <em className={'switch-state' + (info.ai === 1 ? '' : ' off')}>{info.ai === 1 ? '許可' : '🚫 NG'}</em>
+        </label>
+      </div>
       {info.hid.includes('image') ? (
         <div className="note" style={{ marginTop: 10 }}>🔒 マイキャラ画像は非公開です。フレンドコードと名刺には画像が入らず、シルエットで表示されます。</div>
       ) : !info.image ? (
@@ -3629,7 +3714,7 @@ function AddFriendPanel({ state, actions, notify, pendingCode, clearPending }) {
         <div className="review" style={{ marginTop: 10 }}>
           <div className="review-head"><b>{preview.exists ? 'このフレンドの情報を更新します' : 'このフレンドを追加します'}</b></div>
           <FriendCardView name={preview.f.name} greeting={preview.f.greeting} image={preview.f.image} featuredTitle={preview.f.featuredTitle}
-            pc={preview.f.partsCount} pt={preview.f.partsTotal} tc={preview.f.titleCount} cu={preview.f.charsUnlocked} hidden={preview.f.hidden} />
+            pc={preview.f.partsCount} pt={preview.f.partsTotal} tc={preview.f.titleCount} cu={preview.f.charsUnlocked} hidden={preview.f.hidden} ai={!!preview.f.aiOk} />
           {preview.fromServer && (
             <p className="hint" style={{ margin: '8px 0 0' }}>
               🆔 フレンドID {fmtFid(preview.f.sid)} から受け取りました{preview.f.image ? `（写真 ${FRIEND_PHOTO_PX}px の高画質）` : preview.f.hidden?.image ? '（このフレンドは画像を非公開にしています）' : ''}。相手がカードを変えると、自動で新しくなります。
@@ -3756,7 +3841,32 @@ function FriendCompare({ f, state, parts }) {
   );
 }
 
-function DuoTryOn({ f, profile, notify, goTab }) {
+// 2ショットは、自分の同意＋フレンド本人の許可がそろったときだけ
+function DuoTryOn({ f, profile, actions, notify, goTab }) {
+  if (!aiAgreed(profile)) return <AiConsentGate profile={profile} actions={actions} what="2ショット（Geminiアプリに画像を貼る方法）" />;
+  if (f.local && !f.aiOk) {
+    return (
+      <div className="note">
+        <b>🤖 このフレンドの画像をAIで使ってもいいか、本人に確認してね</b>
+        <p style={{ margin: '6px 0' }}>2ショットでは、フレンドのマイキャラ画像もAI（Gemini）に送ります。AIに読み込まれたくない人もいるので、本人から「AIで使っていいよ」とOKをもらったときだけ使ってね。</p>
+        <label className="row" style={{ fontWeight: 700, fontSize: 14 }}>
+          <input type="checkbox" onChange={e => { if (e.target.checked) actions.updateFriend(f.id, { aiOk: true }); }} style={{ width: 20, height: 20, accentColor: 'var(--pink)' }} />
+          {f.name} さん本人から、AIで使ってよいとOKをもらいました
+        </label>
+      </div>
+    );
+  }
+  if (!f.aiOk) {
+    return (
+      <div className="note">
+        <b>🚫 このフレンドは、AIでの使用を許可していません</b>
+        <p style={{ margin: '6px 0 0' }}>{f.name} さんの画像を使った2ショットは作れません。フレンドが設定で許可すると、新しいフレンドコード・名刺（フレンドIDなら自動）で使えるようになります。</p>
+      </div>
+    );
+  }
+  return <DuoTryOnBody f={f} profile={profile} notify={notify} goTab={goTab} actions={actions} />;
+}
+function DuoTryOnBody({ f, profile, actions, notify, goTab }) {
   const [scene, setScene] = usePersist('duo:scene', 'stage');
   const sc = FRIEND_SCENES.find(s => s.id === scene) || FRIEND_SCENES[0];
   const meName = profile.name || 'わたし';
@@ -3787,7 +3897,7 @@ function FriendDetail({ f, state, parts, actions, notify, goTab }) {
         ))}
       </div>
       {view === 'compare' && <FriendCompare f={f} state={state} parts={parts} />}
-      {view === 'duo' && <DuoTryOn f={f} profile={state.profile} notify={notify} goTab={goTab} />}
+      {view === 'duo' && <DuoTryOn f={f} profile={state.profile} actions={actions} notify={notify} goTab={goTab} />}
       {view === 'memo' && (
         <div>
           <div className="field">
@@ -3809,6 +3919,12 @@ function FriendDetail({ f, state, parts, actions, notify, goTab }) {
             </p>
           </div>
           {f.local && <label className="field"><span>名前</span><input className="input" value={f.name} onChange={e => actions.updateFriend(f.id, { name: e.target.value })} /></label>}
+          {f.local && (
+            <label className="row" style={{ fontWeight: 700, fontSize: 14, marginTop: 8 }}>
+              <input type="checkbox" checked={!!f.aiOk} onChange={e => actions.updateFriend(f.id, { aiOk: e.target.checked })} style={{ width: 20, height: 20, accentColor: 'var(--pink)' }} />
+              🤖 本人から、AI（2ショット）で使ってよいとOKをもらっている
+            </label>
+          )}
           <label className="field"><span>このフレンドについてのメモ（自分だけが見られます）</span>
             <textarea className="textarea" style={{ minHeight: 70 }} value={f.note} onChange={e => actions.updateFriend(f.id, { note: e.target.value.slice(0, 500) })} placeholder="出会ったイベント、推しキャラなど" />
           </label>
@@ -3861,7 +3977,7 @@ function FriendsView({ state, parts, actions, notify, goTab, pendingCode, clearP
                     <span className="friend-main">
                       <b>{f.name}</b>
                       {f.featuredTitle && <span className="ftitle">🎖️ {f.featuredTitle}</span>}
-                      <small>{f.local ? 'ローカルフレンド' : `パーツ ${f.hidden?.parts ? '🔒非公開' : `${f.partsCount}/${f.partsTotal}`}・称号 ${f.hidden?.titles ? '🔒非公開' : f.titleCount}`}</small>
+                      <small>{f.local ? 'ローカルフレンド' : `パーツ ${f.hidden?.parts ? '🔒非公開' : `${f.partsCount}/${f.partsTotal}`}・称号 ${f.hidden?.titles ? '🔒非公開' : f.titleCount}`}{f.aiOk ? '・🤖AI OK' : '・🚫AI NG'}</small>
                     </span>
                     <span className="chev" aria-hidden="true">{open ? '▲' : '▼'}</span>
                   </button>
@@ -3882,7 +3998,7 @@ function FriendsView({ state, parts, actions, notify, goTab, pendingCode, clearP
 /* ---------- 利用規約・プライバシーポリシー ----------
  * 文面を変えたら TERMS_VERSION を新しい日付にする → 全員に同意画面がもう一度出る
  */
-const TERMS_VERSION = '2026-12-03-1'; // 12-02-2：お問い合わせの送信／12-02-3：フレンドID／12-03-1：パスコードのメール再設定 を追記
+const TERMS_VERSION = '2026-12-04-1'; // 12-02-2：お問い合わせの送信／12-02-3：フレンドID／12-03-1：パスコードのメール再設定／12-04-1：AIの使用への同意 を追記
 const TERMS_KEY = `${STORAGE_KEY}:terms`; // { version, agreedAt }（記録本体とは別に、この端末にだけ保存）
 const TERMS_SECTIONS = [
   { h: '1. このアプリについて（非公式のファンアプリです）', p: [
@@ -3908,6 +4024,8 @@ const TERMS_SECTIONS = [
     '大切な記録は、「⚙️ 設定」タブのバックアップ機能で、利用者自身が保存してください。記録が消えたことによる損害について、運営者は責任を負いません。',
   ] },
   { h: '5. APIキーと外部AI（Gemini など）について', p: [
+    'AIを使う機能（スクショのAI読み取り・試着・フレンドとの2ショット）は、利用者が「⚙️ 設定」タブの「🤖 AIの使用」などで同意したときだけ使えます。同意しなくても、AIを使わないほかの機能はすべて使えます。同意はいつでも取り消せます。',
+    'フレンドの画像をAIに渡す機能（2ショット）は、そのフレンド本人がAIでの使用を許可しているときだけ使えます（許可していないフレンドは「🚫 AI NG」と表示されます）。フレンドコードを使わずに追加したフレンドは、本人からOKをもらったことを利用者が確認したときだけ使えます。AIに読み込まれたくない人の気持ちを大切にしてください。',
     '利用者が設定した Gemini APIキーは、利用者の端末の中だけに保存されます。バックアップのデータにも入りません。',
     'スクショの読み取りや試着の機能を使ったときだけ、選んだ画像や指示文が、利用者のAPIキーを使って Google の Gemini API に直接送られます（claude.ai 版では Claude が使われます）。運営者を通ることはありません。',
     'AIによる読み取りや画像づくりの結果は、正しいとは限りません。登録する前に、利用者自身で確認してください。',
@@ -3931,7 +4049,7 @@ const TERMS_SECTIONS = [
   { h: '10. サービスの変更・停止', p: [
     '運営者は、予告なく、本アプリの機能の追加・変更・メンテナンス・公開の終了を行うことがあります。',
   ] },
-  { h: '制定日・改定日', p: ['2026年12月2日 制定', '2026年12月2日 改定（お問い合わせの送信と保存について追記）', '2026年12月2日 改定（フレンドIDの発行と保存について追記）', `2026年12月3日 改定（パスコードのメール再設定について追記）／規約の版：${TERMS_VERSION}`] },
+  { h: '制定日・改定日', p: ['2026年12月2日 制定', '2026年12月2日 改定（お問い合わせの送信と保存について追記）', '2026年12月2日 改定（フレンドIDの発行と保存について追記）', '2026年12月3日 改定（パスコードのメール再設定について追記）', `2026年12月4日 改定（AIの使用への同意について追記）／規約の版：${TERMS_VERSION}`] },
 ];
 function loadTermsConsent() {
   try {
@@ -4828,7 +4946,7 @@ function AdminCardPanel({ adminCode, notify }) {
       {card && (
         <div className="review" style={{ marginTop: 10 }}>
           <FriendCardView name={card.f.name} greeting={card.f.greeting} image={card.f.image} featuredTitle={card.f.featuredTitle}
-            pc={card.f.partsCount} pt={card.f.partsTotal} tc={card.f.titleCount} cu={card.f.charsUnlocked} hidden={card.f.hidden} />
+            pc={card.f.partsCount} pt={card.f.partsTotal} tc={card.f.titleCount} cu={card.f.charsUnlocked} hidden={card.f.hidden} ai={!!card.f.aiOk} />
           <p className="hint" style={{ margin: '6px 0 0' }}>発行：{fmtDate(card.createdAt)}／最終更新：{fmtDate(card.updatedAt)}</p>
           <div className="row end"><ConfirmButton label="🗑 このフレンドIDを削除" confirmLabel="削除する" onConfirm={del} /></div>
         </div>
@@ -5423,6 +5541,9 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
         )}
       </section>
 
+      <SectionTitle icon="🤖" title="AIの使用" sub="同意したときだけ、AIを使う機能が使えます" />
+      <AiSettings profile={state.profile} actions={actions} notify={notify} />
+
       <SectionTitle icon="🔐" title="アプリロック（パスコード設定）" sub="スマホを貸すときも安心" />
       <LockSettings lockCtl={lockCtl} notify={notify} />
 
@@ -5640,7 +5761,7 @@ function App({ termsConsent, lockCtl }) {
       {saveError && <div className="warn-bar" role="alert">⚠️ ブラウザに保存できませんでした（プライベートブラウズや容量不足の可能性）。バックアップタブでテキストを保存しておいてね。</div>}
       <main className="main">
         {curTab === 'parts' && <PartsView {...common} profile={state.profile} goTab={setTab} />}
-        {curTab === 'register' && <RegisterView {...common} />}
+        {curTab === 'register' && <RegisterView {...common} profile={state.profile} />}
         {curTab === 'events' && <EventsView {...common} state={state} campaigns={campaigns} />}
         {curTab === 'chars' && <CharsView state={state} actions={actions} notify={notify} />}
         {curTab === 'titles' && <TitlesView state={state} actions={actions} notify={notify} />}

@@ -30,6 +30,7 @@ function cleanMeta(m) {
     ft: typeof m.ft === 'string' ? str(m.ft, 30) : undefined,
     tl: Array.isArray(m.tl) ? m.tl.filter(t => typeof t === 'string').slice(0, 20).map(t => str(t, 30)) : undefined,
     b: typeof m.b === 'string' && /^[A-Za-z0-9_-]{0,200}$/.test(m.b) ? m.b : undefined,
+    ai: m.ai === 1 ? 1 : undefined, // 🤖 フレンドが自分の画像をAIで使うことを許可しているか
     hid: Array.isArray(m.hid) ? m.hid.filter(k => ['image', 'greeting', 'titles', 'parts', 'chars'].includes(k)) : undefined,
     ts: Date.now(),
   };
