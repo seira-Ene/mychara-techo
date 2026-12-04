@@ -387,6 +387,8 @@ button.mini-chip:hover{border-color:var(--pink)}
 .fid-code{margin-top:6px;text-align:center;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:34px;font-weight:800;letter-spacing:.12em;color:var(--pink-deep, #e5388a);background:var(--surface);border:3px dashed var(--border-strong);border-radius:18px;padding:10px 6px}
 .fid-qr{width:220px;max-width:70%;height:auto;image-rendering:pixelated;border-radius:12px;border:2px solid var(--border)}
 .fid-input{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:18px;letter-spacing:.08em;text-transform:uppercase;min-width:0;flex:1}
+.lockmail{margin-top:14px;padding-top:12px;border-top:2px dashed var(--border)}
+.lock-forgot.mail{font-weight:800;color:var(--pink-deep, #e5388a)}
 .live-box{padding:12px 14px;border-radius:16px;border:2px solid var(--border-strong);background:var(--surface2);font-size:14px}
 .live-box.maintenance{border-color:#ffb74d;background:#fff3e0;color:#7a4300}
 .live-box.update{border-color:var(--pink)}
@@ -3880,7 +3882,7 @@ function FriendsView({ state, parts, actions, notify, goTab, pendingCode, clearP
 /* ---------- 利用規約・プライバシーポリシー ----------
  * 文面を変えたら TERMS_VERSION を新しい日付にする → 全員に同意画面がもう一度出る
  */
-const TERMS_VERSION = '2026-12-02-3'; // -2：お問い合わせの「送信」でサーバーに保存されることを追記／-3：フレンドIDでカードがサーバーに保存されることを追記
+const TERMS_VERSION = '2026-12-03-1'; // 12-02-2：お問い合わせの送信／12-02-3：フレンドID／12-03-1：パスコードのメール再設定 を追記
 const TERMS_KEY = `${STORAGE_KEY}:terms`; // { version, agreedAt }（記録本体とは別に、この端末にだけ保存）
 const TERMS_SECTIONS = [
   { h: '1. このアプリについて（非公式のファンアプリです）', p: [
@@ -3894,9 +3896,10 @@ const TERMS_SECTIONS = [
   ] },
   { h: '3. データの保存場所（プライバシーポリシー）', p: [
     '本アプリに記録した内容（所持パーツ、イベント、キャラクター、称号、マイキャラの画像や名前、フレンド、メモなど）は、すべて利用者の端末のブラウザの中（localStorage）だけに保存されます。',
-    '本アプリには、記録を保存する運営者のサーバーはありません。記録した内容が運営者に送られたり、運営者のサーバーに保存されたりすることはありません。運営者が利用者の記録を見たり、元に戻したりすることもできません（例外は、次の「お問い合わせの送信」と「フレンドIDの発行」だけです）。',
+    '本アプリには、記録を保存する運営者のサーバーはありません。記録した内容が運営者に送られたり、運営者のサーバーに保存されたりすることはありません。運営者が利用者の記録を見たり、元に戻したりすることもできません（例外は、次の「お問い合わせの送信」「フレンドIDの発行」「パスコードのメール再設定」だけです）。',
     'お問い合わせ欄の「📨 送信する」を使ったときだけ、入力した内容（お問い合わせの種類・内容・連絡先・簡易診断情報）が、Vercel 上のプログラムを通して、運営者が使うデータベース（Upstash）に保存されます。保存した内容は、お返事と本アプリの改善のためだけに運営者が使い、ほかの人に見せたり売ったりしません。保存は最大180日で、それより古いものや件数の上限（500件）をこえた古いものは自動で消えます。',
     'フレンドタブで「🆔 フレンドIDを発行する」を使ったときだけ、フレンドカードの内容（マイキャラ名と、公開設定でONにした項目：マイキャラ画像・ひとこと・称号・所持パーツ・解放キャラ数）が、同じデータベースに保存されます。保存した内容は、そのフレンドIDを知っている人なら誰でも見られます。カードを変えると、保存されている内容も自動で新しくなります。フレンドIDはいつでも削除でき、更新も受け取りもないまま180日たつと自動で消えます。運営者は、不適切な内容の報告があったときなどに、フレンドIDを削除することがあります。',
+    'アプリロックの「パスコードを忘れたとき用のメール」を登録・使用したときだけ、確認コードを送るために、そのメールアドレスを Vercel 上のプログラムを通してメール送信サービス（Resend）に渡します。メールアドレスは利用者の端末の中だけに保存し、運営者のデータベースやバックアップファイルには保存しません。データベースには、確認コードを元に戻せない形に変えた値を最大15分、同じアドレスへの連続送信を防ぐための元に戻せない値を最大1時間だけ置きます。',
     'いたずらや連続送信を防ぐため、送信元のIPアドレスを、元に戻せない形に変えて一時的に回数の数えに使うことがあります（IPアドレスそのものは保存しません）。簡易診断情報には、APIキー・名前・メモ・フレンドや称号の名前は入りません。',
     'ページの配信には Vercel（ホスティングサービス）を、文字のフォントやプログラムの部品の読み込みには外部の配信サービス（Google Fonts、unpkg、cdnjs、jsDelivr）を使っています。ページを開くときの通常の通信の記録（アクセスログ）は、それぞれのサービスの仕組みで扱われます。',
   ] },
@@ -3928,7 +3931,7 @@ const TERMS_SECTIONS = [
   { h: '10. サービスの変更・停止', p: [
     '運営者は、予告なく、本アプリの機能の追加・変更・メンテナンス・公開の終了を行うことがあります。',
   ] },
-  { h: '制定日・改定日', p: ['2026年12月2日 制定', '2026年12月2日 改定（お問い合わせの送信と保存について追記）', `2026年12月2日 改定（フレンドIDの発行と保存について追記）／規約の版：${TERMS_VERSION}`] },
+  { h: '制定日・改定日', p: ['2026年12月2日 制定', '2026年12月2日 改定（お問い合わせの送信と保存について追記）', '2026年12月2日 改定（フレンドIDの発行と保存について追記）', `2026年12月3日 改定（パスコードのメール再設定について追記）／規約の版：${TERMS_VERSION}`] },
 ];
 function loadTermsConsent() {
   try {
@@ -4901,8 +4904,97 @@ function loadLock() {
   try {
     const l = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null');
     if (!l || !l.enabled || !/^[0-9a-f]{64}$/.test(String(l.hash)) || !/^[0-9a-f]{32}$/.test(String(l.salt))) return null;
-    return { enabled: true, hash: l.hash, salt: l.salt, mode: l.mode === 'settings' ? 'settings' : 'launch', kind: l.kind === 'word' ? 'word' : 'pin', setAt: typeof l.setAt === 'string' ? l.setAt : '' };
+    return { enabled: true, hash: l.hash, salt: l.salt, mode: l.mode === 'settings' ? 'settings' : 'launch', kind: l.kind === 'word' ? 'word' : 'pin', setAt: typeof l.setAt === 'string' ? l.setAt : '',
+      // 📧 パスコードを忘れたとき用のメール（確認済みのものだけ）。この端末にだけ保存し、サーバーやバックアップには入れない
+      email: typeof l.email === 'string' && LOCK_EMAIL_RE.test(l.email) ? l.email : '' };
   } catch (e) { return null; }
+}
+/* ---------- 📧 パスコードのメール再設定（api/lockmail.js）---------- */
+const LOCKMAIL_API = '/api/lockmail';
+const LOCK_EMAIL_RE = /^[^\s@<>()",;:]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
+const maskEmail = e => { const [u, d] = String(e).split('@'); return `${u.slice(0, 1)}${'*'.repeat(Math.max(2, Math.min(6, u.length - 1)))}@${d || ''}`; };
+async function lockMailApi(body) {
+  let r;
+  try { r = await fetch(LOCKMAIL_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch (e) { throw new Error('サーバーにつながりませんでした。インターネット接続を確認してね。'); }
+  const j = await r.json().catch(() => ({}));
+  if (r.ok && j.ok) return j;
+  throw Object.assign(new Error(
+    j.error === 'wrong_code' ? `確認コードがちがいます（あと${j.left}回まちがえると、もう一度送り直しになります）。`
+    : j.error === 'expired' ? '確認コードの有効期限（15分）が切れました。もう一度送ってね。'
+    : j.error === 'too_many' ? 'まちがいが続いたので、この確認コードは使えなくなりました。もう一度送ってね。'
+    : j.error === 'bad_email' ? 'メールアドレスの形がちがうようです。もう一度確かめてね。'
+    : j.error === 'mail_restricted' ? 'いまはこのメールアドレスには送れません（運営がメール送信の準備中です）。'
+    : j.error === 'mail_failed' ? 'メールを送れませんでした。アドレスを確かめて、少し時間をおいてためしてね。'
+    : r.status === 429 ? '短い時間に何度も送られたため、少しお休み中です。1時間ほど待ってからためしてね。'
+    : r.status === 503 ? 'メールでの再設定は、いま準備中です。'
+    : 'サーバーでエラーが起きました。少し時間をおいてためしてね。'), { code: j.error || '' });
+}
+// メールを送れる設定になっているか（公開サイトでだけ確かめる）
+function useLockMailReady() {
+  const [ready, setReady] = useState(null);
+  useEffect(() => {
+    if (!CONTACT_API_ENABLED) { setReady(false); return; }
+    let alive = true;
+    lockMailApi({ action: 'status' }).then(j => alive && setReady(!!j.ready)).catch(() => alive && setReady(false));
+    return () => { alive = false; };
+  }, []);
+  return ready;
+}
+// 確認コードを送る → 6桁を入れる。fixedEmail があれば、そのアドレスに送る（再設定のとき）
+function MailCodeStep({ fixedEmail, purpose, onVerified, onCancel }) {
+  const [email, setEmail] = useState(fixedEmail || '');
+  const [rid, setRid] = useState('');
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const target = (fixedEmail || email).trim().toLowerCase();
+  const sendCode = async () => {
+    if (!LOCK_EMAIL_RE.test(target)) { setErr('メールアドレスの形がちがうようです。'); return; }
+    setBusy(true); setErr('');
+    try { const j = await lockMailApi({ action: 'send', email: target, purpose }); setRid(j.rid); setCode(''); }
+    catch (e) { setErr(e.message); }
+    finally { setBusy(false); }
+  };
+  const check = async e => {
+    e.preventDefault();
+    if (code.length !== 6 || busy) return;
+    setBusy(true); setErr('');
+    try { await lockMailApi({ action: 'check', rid, code }); onVerified(target); }
+    catch (e2) { setErr(e2.message); if (e2.code === 'expired' || e2.code === 'too_many') setRid(''); setCode(''); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="mailcode">
+      {!rid ? (
+        <>
+          {fixedEmail
+            ? <p className="hint" style={{ margin: 0 }}>登録しているメールアドレス（<b>{maskEmail(fixedEmail)}</b>）に、6桁の確認コードを送ります。</p>
+            : (
+              <label className="field" style={{ margin: 0 }}><span>メールアドレス</span>
+                <input id="lock-email" className="input" type="email" inputMode="email" autoComplete="email" maxLength={254} value={email}
+                  onChange={e => { setEmail(e.target.value); setErr(''); }} placeholder="example@gmail.com" aria-label="再設定用のメールアドレス" />
+              </label>
+            )}
+          <div className="row" style={{ marginTop: 8 }}>
+            {onCancel && <button type="button" className="btn ghost sm" onClick={onCancel}>やめる</button>}
+            <button type="button" className="btn primary sm" disabled={busy || !target} onClick={sendCode}>{busy ? '送信中…' : '📧 確認コードを送る'}</button>
+          </div>
+        </>
+      ) : (
+        <form onSubmit={check}>
+          <p className="hint" style={{ margin: 0 }}><b>{maskEmail(target)}</b> に確認コードを送りました。メールに書いてある6桁の数字を入れてね（15分間有効）。届かないときは迷惑メールフォルダも見てね。</p>
+          <input id="lock-mail-code" className="input lock-input-sm" style={{ marginTop: 8 }} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
+            onChange={e => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setErr(''); }} placeholder="123456" aria-label="6桁の確認コード" />
+          <div className="row" style={{ marginTop: 8 }}>
+            <button type="button" className="btn ghost sm" disabled={busy} onClick={sendCode}>もう一度送る</button>
+            <button type="submit" className="btn primary sm" disabled={busy || code.length !== 6}>{busy ? '確認中…' : '✅ 確認する'}</button>
+          </div>
+        </form>
+      )}
+      {err && <div className="err" role="alert">{err}</div>}
+    </div>
+  );
 }
 function saveLock(l) { try { if (l) localStorage.setItem(LOCK_KEY, JSON.stringify(l)); else localStorage.removeItem(LOCK_KEY); return true; } catch (e) { return false; } }
 const randomHex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -4926,12 +5018,48 @@ function wipeAllAppData() {
   } catch (e) {}
 }
 
-function LockScreen({ lock, onUnlock, inline }) {
+// メールで本人確認できたあとに、新しいパスコードを決める
+function NewPassForm({ initialKind, onSave }) {
+  const [kind, setKind] = useState(initialKind || 'pin');
+  const [p1, setP1] = useState('');
+  const [p2, setP2] = useState('');
+  const clean = v => (kind === 'pin' ? v.replace(/\D/g, '').slice(0, 4) : v.slice(0, 64));
+  const ok = validPass(kind, p1) && p1 === p2;
+  return (
+    <form onSubmit={e => { e.preventDefault(); if (ok) onSave(kind, p1); }}>
+      <div className="seg" role="group" aria-label="パスコードの種類">
+        <button type="button" className={kind === 'pin' ? 'on' : ''} aria-pressed={kind === 'pin'} onClick={() => { setKind('pin'); setP1(''); setP2(''); }}>🔢 4桁の数字</button>
+        <button type="button" className={kind === 'word' ? 'on' : ''} aria-pressed={kind === 'word'} onClick={() => { setKind('word'); setP1(''); setP2(''); }}>💬 合言葉</button>
+      </div>
+      <label className="field" style={{ marginTop: 8 }}><span>{kind === 'pin' ? '新しいパスコード（4桁の数字）' : '新しい合言葉（4〜64文字）'}</span>
+        <input id="reset-p1" className="input lock-input-sm" type="password" autoComplete="new-password" inputMode={kind === 'pin' ? 'numeric' : 'text'} value={p1} onChange={e => setP1(clean(e.target.value))} aria-label="新しいパスコード" />
+      </label>
+      <label className="field"><span>もう一度入力（確認）</span>
+        <input id="reset-p2" className="input lock-input-sm" type="password" autoComplete="new-password" inputMode={kind === 'pin' ? 'numeric' : 'text'} value={p2} onChange={e => setP2(clean(e.target.value))} aria-label="新しいパスコード（確認）" />
+      </label>
+      {p2 && p1 !== p2 && <p className="hint" style={{ margin: '4px 0 0', color: 'var(--danger)' }}>2つの入力が一致していません。</p>}
+      <button type="submit" className="btn primary block" disabled={!ok}>🔐 新しいパスコードにする</button>
+    </form>
+  );
+}
+
+function LockScreen({ lock, onUnlock, onReset, inline }) {
   const [code, setCode] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [forgot, setForgot] = useState(0); // 0: なし 1: 説明と確認 2: 最終確認
   const [understood, setUnderstood] = useState(false);
+  const mailReady = useLockMailReady();
+  const canMail = !!(lock.email && mailReady);
+  const [mailStep, setMailStep] = useState(0); // 0: なし 1: 確認コード 2: 新しいパスコード
+  const saveNewPass = async (kind, pass) => {
+    const salt = randomHex(16);
+    const hash = await hashPass(salt, pass);
+    if (!saveLock({ enabled: true, hash, salt, mode: lock.mode, kind, setAt: new Date().toISOString(), email: lock.email })) { setErr('この端末にはロックを保存できませんでした。'); return; }
+    clearFails();
+    onReset?.(loadLock());
+    onUnlock();
+  };
   const [now, setNow] = useState(Date.now());
   const until = readFails().until;
   const waiting = until > now;
@@ -4963,10 +5091,23 @@ function LockScreen({ lock, onUnlock, inline }) {
       </form>
       {err && <div className="err" role="alert">{err}</div>}
 
-      {forgot === 0 && <button type="button" className="lock-forgot" onClick={() => setForgot(1)}>パスコードを忘れた場合（データをリセットして初期化）</button>}
+      {canMail && forgot === 0 && mailStep === 0 && (
+        <button type="button" className="lock-forgot mail" onClick={() => setMailStep(1)}>📧 パスコードを忘れた場合（メールで再設定・記録はそのまま）</button>
+      )}
+      {mailStep > 0 && (
+        <div className="note" style={{ marginTop: 14, textAlign: 'left' }}>
+          <b>📧 メールでパスコードを再設定</b>
+          <div style={{ marginTop: 8 }}>
+            {mailStep === 1
+              ? <MailCodeStep fixedEmail={lock.email} purpose="reset" onVerified={() => setMailStep(2)} onCancel={() => setMailStep(0)} />
+              : <><p className="hint" style={{ margin: '0 0 8px' }}>✅ 確認できました。新しいパスコードを決めてね（記録はそのまま残ります）。</p><NewPassForm initialKind={lock.kind} onSave={saveNewPass} /></>}
+          </div>
+        </div>
+      )}
+      {forgot === 0 && mailStep === 0 && <button type="button" className="lock-forgot" onClick={() => setForgot(1)}>{canMail ? 'メールも使えない場合（データをリセットして初期化）' : 'パスコードを忘れた場合（データをリセットして初期化）'}</button>}
       {forgot >= 1 && (
         <div className="note" style={{ marginTop: 14, textAlign: 'left' }}>
-          <b>⚠️ パスコードを解除する方法はありません</b>
+          <b>⚠️ {canMail ? 'メールが使えないときは、初期化するしかありません' : lock.email ? 'いまはメールでの再設定が使えません' : 'パスコードを解除する方法はありません'}</b>
           <p style={{ margin: '6px 0' }}>この端末に保存されている記録（パーツ・称号・フレンド・マイキャラ画像・Gemini APIキーなど）を<b>すべて消して</b>、最初からやり直します。バックアップファイルがあれば、初期化したあとに「⚙️ 設定」タブから復元できます。</p>
           <label className="row" style={{ fontWeight: 700, fontSize: 14 }}>
             <input type="checkbox" checked={understood} onChange={e => setUnderstood(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--danger)' }} />
@@ -4997,6 +5138,42 @@ function LockScreen({ lock, onUnlock, inline }) {
   );
 }
 
+// 📧 パスコードを忘れたとき用のメール（確認コードで本人のアドレスか確かめてから登録）
+function LockMailSettings({ lock, setLock, notify }) {
+  const ready = useLockMailReady();
+  const [editing, setEditing] = useState(false);
+  if (!CONTACT_API_ENABLED) return null;
+  const update = email => { saveLock({ ...lock, email }); setLock(loadLock()); };
+  return (
+    <div className="lockmail">
+      <div className="field" style={{ margin: 0 }}><span>📧 パスコードを忘れたとき用のメール</span></div>
+      {ready === null ? <p className="hint" style={{ margin: 0 }}>確認中…</p>
+        : !ready ? <p className="hint" style={{ margin: 0 }}>メールでの再設定は、いま準備中です。使えるようになったら、ここで登録できます。</p>
+        : editing ? (
+          <>
+            <p className="hint" style={{ margin: '0 0 8px' }}>入力したアドレスに確認コードを送って、受け取れることを確かめてから登録します。</p>
+            <MailCodeStep purpose="verify" onCancel={() => setEditing(false)}
+              onVerified={email => { update(email); setEditing(false); notify('📧 再設定用のメールを登録しました'); }} />
+          </>
+        ) : lock.email ? (
+          <>
+            <p className="hint" style={{ margin: 0 }}>登録中：<b>{maskEmail(lock.email)}</b>　パスコードを忘れても、このアドレスに届く確認コードで再設定できます（記録は消えません）。</p>
+            <div className="row" style={{ marginTop: 6 }}>
+              <button className="btn ghost sm" onClick={() => setEditing(true)}>アドレスを変更</button>
+              <ConfirmButton label="登録を解除" confirmLabel="解除する" onConfirm={() => { update(''); notify('再設定用のメールの登録を解除しました'); }} />
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="hint" style={{ margin: 0 }}>登録しておくと、パスコードを忘れても<b>記録を消さずに</b>メールで再設定できます。</p>
+            <button className="btn primary sm" style={{ marginTop: 6 }} onClick={() => setEditing(true)}>📧 メールを登録する</button>
+          </>
+        )}
+      <p className="hint" style={{ margin: '6px 0 0' }}>メールアドレスはこの端末にだけ保存され、運営のデータベースやバックアップファイルには入りません（確認コードを送るときだけ、メール送信サービスに渡します）。</p>
+    </div>
+  );
+}
+
 function LockSettings({ lockCtl, notify }) {
   const { lock, setLock, setUnlocked } = lockCtl;
   const [kind, setKind] = useState(lock?.kind || 'pin');
@@ -5013,7 +5190,7 @@ function LockSettings({ lockCtl, notify }) {
   const save = async (m = mode) => {
     const salt = randomHex(16);
     const hash = await hashPass(salt, p1);
-    if (!saveLock({ enabled: true, hash, salt, mode: m, kind, setAt: new Date().toISOString() })) { setErr('この端末にはロックを保存できませんでした（プライベートブラウズなど）。'); return false; }
+    if (!saveLock({ enabled: true, hash, salt, mode: m, kind, setAt: new Date().toISOString(), email: lock?.email || '' })) { setErr('この端末にはロックを保存できませんでした（プライベートブラウズなど）。'); return false; }
     setLock(loadLock()); setUnlocked(true); return true;
   };
   const inputs = (
@@ -5075,11 +5252,12 @@ function LockSettings({ lockCtl, notify }) {
                 }}>{view === 'off' ? 'ロックをOFFにする' : '変更する'}</button>
             </div>
           )}
+          <LockMailSettings lock={lock} setLock={setLock} notify={notify} />
         </>
       )}
       {err && <div className="err" role="alert">{err}</div>}
       <p className="hint" style={{ margin: '10px 0 0' }}>
-        パスコードはハッシュ値（元に戻せない値）でこの端末にだけ保存され、バックアップファイルには入りません。忘れた場合は、ロック画面の「パスコードを忘れた場合」から、この端末の記録をすべて消して初期化することになります（バックアップがあれば復元できます）。
+        パスコードはハッシュ値（元に戻せない値）でこの端末にだけ保存され、バックアップファイルには入りません。忘れた場合は、再設定用メールを登録していればメールで再設定できます。登録していないときは、ロック画面の「パスコードを忘れた場合」から、この端末の記録をすべて消して初期化することになります（バックアップがあれば復元できます）。
         ※ このロックは、のぞき見や書きかえを防ぐためのものです。ブラウザの開発者ツールなどを使える人から完全に守るものではありません。
       </p>
     </section>
@@ -5464,7 +5642,7 @@ function App({ termsConsent, lockCtl }) {
         {curTab === 'titles' && <TitlesView state={state} actions={actions} notify={notify} />}
         {curTab === 'friends' && <FriendsView state={state} parts={parts} actions={actions} notify={notify} goTab={setTab} pendingCode={pendingCode} clearPending={() => setPendingCode(null)} />}
         {curTab === 'backup' && (lockCtl.lock?.mode === 'settings' && !lockCtl.unlocked
-          ? <LockScreen inline lock={lockCtl.lock} onUnlock={() => lockCtl.setUnlocked(true)} />
+          ? <LockScreen inline lock={lockCtl.lock} onUnlock={() => lockCtl.setUnlocked(true)} onReset={lockCtl.setLock} />
           : <BackupView state={state} parts={parts} actions={actions} notify={notify} theme={theme} setTheme={setTheme} termsConsent={termsConsent} lockCtl={lockCtl} onRepliesSeen={() => setUnseenReplies(0)} replyVer={replyVer} />)}
       </main>
       <nav className="bnav" aria-label="メニュー">
@@ -5495,7 +5673,7 @@ function Root() {
     window.addEventListener('mct:terms-reset', onReset);
     return () => window.removeEventListener('mct:terms-reset', onReset);
   }, []);
-  if (lock && lock.mode === 'launch' && !unlocked) return <LockScreen lock={lock} onUnlock={() => setUnlocked(true)} />;
+  if (lock && lock.mode === 'launch' && !unlocked) return <LockScreen lock={lock} onUnlock={() => setUnlocked(true)} onReset={setLockState} />;
   if (!consent || consent.version !== TERMS_VERSION) return <TermsGate prev={consent} onAgree={setConsent} />;
   return <App termsConsent={consent} lockCtl={lockCtl} />;
 }
