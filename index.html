@@ -399,6 +399,30 @@ button.mini-chip:hover{border-color:var(--pink)}
 .faq-item:last-child{border-bottom:none}
 .faq-item summary{cursor:pointer;font-weight:800;color:var(--pink-deep);font-size:14px}
 .faq-item p{margin:6px 0 0;font-size:14px;line-height:1.65;white-space:pre-wrap}
+.about-name{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.about-name b{font-size:16px;color:var(--pink-deep)}
+.about-ver{font-size:12px;font-weight:800;color:var(--pink);background:var(--pink-soft);border-radius:999px;padding:2px 10px}
+.about-note{font-size:12.5px;line-height:1.7;background:var(--surface2);border:1px dashed var(--border-strong);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.about-row{font-size:13px;font-weight:700;margin:0 0 12px}
+.about-row a{color:var(--pink-deep)}
+.guide-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(91,58,87,.45);animation:guideFade .2s ease}
+.guide-box{position:relative;width:100%;max-width:380px;max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(180deg,var(--pink-soft),var(--surface) 55%);border:2px solid var(--border-strong);border-radius:24px;box-shadow:0 12px 36px rgba(229,56,138,.28);padding:22px 20px 18px;text-align:center;outline:none}
+.guide-skip{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);font-size:20px;font-weight:700;line-height:1;cursor:pointer}
+.guide-skip:hover{color:var(--pink-deep);border-color:var(--border-strong)}
+.guide-kicker{font-size:12px;font-weight:800;color:var(--pink);margin:0 0 10px}
+.guide-step{animation:guideIn .25s ease}
+.guide-icon{width:84px;height:84px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:44px;border-radius:50%;background:var(--surface);border:2px dashed var(--border-strong);box-shadow:var(--shadow)}
+.guide-num{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);margin:0 0 4px}
+.guide-title{font-size:17px;color:var(--pink-deep);margin:0 0 10px;line-height:1.45}
+.guide-text{font-size:14px;line-height:1.75;margin:0 0 14px;text-align:left}
+.guide-dots{display:flex;justify-content:center;gap:7px;margin-bottom:14px}
+.guide-dots span{width:8px;height:8px;border-radius:999px;background:var(--border);transition:width .2s}
+.guide-dots span.on{width:22px;background:var(--pink)}
+.guide-nav{display:flex;justify-content:space-between;gap:10px}
+.guide-nav .btn{min-width:112px}
+@keyframes guideFade{from{opacity:0}to{opacity:1}}
+@keyframes guideIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.guide-overlay,.guide-step{animation:none}}
 .admin-area{margin-top:6px;text-align:center}
 .app-info{border:none;background:none;color:var(--muted);font-size:12px;font-weight:700;padding:6px 8px;border-radius:10px}
 .app-info:hover{background:var(--surface2)}
@@ -577,6 +601,8 @@ const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
 const APP_BUILD = '2026.12.01'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
+const APP_RELEASE = 'v1.0.0';   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
+const CREATOR_X_URL = '';       // 制作者の X（旧Twitter）のURL（例：'https://x.com/xxxx'）。空のあいだは制作者欄を出さない
 
 /* ---- お問い合わせの送り先（ここを書きかえるだけで差し替えできます） ----
  * CONTACT_EMAIL    … 「メールアプリで送る」の宛先。空欄なら宛先なしでメールアプリが開く
@@ -5408,7 +5434,71 @@ function inspectBackup(text) {
   };
 }
 
-function BackupView({ state, parts, actions, notify, theme, setTheme, termsConsent, lockCtl, onRepliesSeen, replyVer }) {
+/* ---------- ℹ️ このアプリについて・📖 かんたん使い方ガイド ---------- */
+function AboutSection({ onOpenGuide }) {
+  return (
+    <div className="card pad about">
+      <div className="about-name"><b>マイキャラパーツ手帳</b><span className="about-ver">{APP_RELEASE}</span></div>
+      <p className="about-note">※本アプリは『アイカツ！アンコール』の非公式ファンツールです。株式会社バンダイおよび関連企業・公式サイトとは一切関係ありません。アプリ内で使用している画像は、利用者ご自身が端末に保存・作成した画像のみを取り扱う仕組みになっています。</p>
+      <p className="hint" style={{ margin: '0 0 10px' }}>パーツデータ：「もらえるマイキャラパーツいちらん」アイカツ！アンコール1だん より（全{BASE_PARTS.length}種）</p>
+      {CREATOR_X_URL && (
+        <p className="about-row">制作者：<a href={CREATOR_X_URL} target="_blank" rel="noopener noreferrer">𝕏（旧Twitter）で見る ↗</a></p>
+      )}
+      <button type="button" className="btn primary block" onClick={onOpenGuide}>📖 かんたん使い方ガイドを見る</button>
+    </div>
+  );
+}
+
+const GUIDE_STEPS = [
+  { icon: '🎀', title: 'マイキャラ＆所持パーツを登録しよう', text: 'まずはマイキャラのプロフィールと、持っているパーツ・称号をチェック！コンプ率もひと目でわかります。' },
+  { icon: '👗', title: 'コーデ試着＆フレンド名刺を作ろう', text: '手持ちパーツでコーデを試着したり、自分だけの可愛いフレンド名刺画像を保存できます。' },
+  { icon: '🆔', title: 'フレンドIDでかんたん交換！', text: '8文字のフレンドIDやQRコードを見せるだけで、高画質のままフレンド登録！データは端末に保存されるので安心です（機種変更時はバックアップ保存がおすすめ）。' },
+];
+
+function GuideModal({ onClose }) {
+  const [i, setI] = useState(0);
+  const boxRef = useRef(null);
+  const last = i === GUIDE_STEPS.length - 1;
+  const s = GUIDE_STEPS[i];
+  useEffect(() => {
+    const prevFocus = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    boxRef.current?.focus();
+    const onKey = e => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowRight') setI(n => Math.min(n + 1, GUIDE_STEPS.length - 1));
+      else if (e.key === 'ArrowLeft') setI(n => Math.max(n - 1, 0));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prevOverflow; try { prevFocus?.focus?.(); } catch (e) {} };
+  }, []);
+  return (
+    <div className="guide-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="guide-box" role="dialog" aria-modal="true" aria-labelledby="guide-title" tabIndex={-1} ref={boxRef}>
+        <button type="button" className="guide-skip" onClick={onClose} aria-label="ガイドを閉じる（スキップ）">×</button>
+        <p className="guide-kicker">📖 かんたん使い方ガイド</p>
+        <div className="guide-step" key={i}>
+          <div className="guide-icon" aria-hidden="true">{s.icon}</div>
+          <p className="guide-num">STEP {i + 1} / {GUIDE_STEPS.length}</p>
+          <h2 id="guide-title" className="guide-title">{s.title}</h2>
+          <p className="guide-text">{s.text}</p>
+        </div>
+        <div className="guide-dots" aria-hidden="true">
+          {GUIDE_STEPS.map((_, n) => <span key={n} className={n === i ? 'on' : ''} />)}
+        </div>
+        <div className="guide-nav">
+          {i > 0 ? <button type="button" className="btn ghost" onClick={() => setI(i - 1)}>＜ 戻る</button> : <span />}
+          {last
+            ? <button type="button" className="btn primary" onClick={onClose}>はじめる！</button>
+            : <button type="button" className="btn primary" onClick={() => setI(i + 1)}>次へ ＞</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BackupView({ state, parts, actions, notify, theme, setTheme, termsConsent, lockCtl, onRepliesSeen, replyVer, onOpenGuide }) {
   const [inqVer, setInqVer] = useState(0);
   // バックアップの中身：記録本体（マイキャラ設定・画像・フレンド・公開設定を含む）＋利用規約の同意記録。
   // Gemini APIキーとアプリロックは別の保存場所なので入らない（下で念のため確認もする）
@@ -5582,7 +5672,8 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
         <ConfirmButton label="すべてのデータを消す" className="btn danger sm" question="元に戻せません。ほんとうに消す？" confirmLabel="消す"
           onConfirm={() => { actions.replaceAll(defaultState()); notify('データをリセットしました'); }} />
       </div>
-      <p className="hint" style={{ textAlign: 'center', marginTop: 20 }}>パーツデータ：「もらえるマイキャラパーツいちらん」アイカツ！アンコール1だん より（全{BASE_PARTS.length}種）<br />これは個人用の非公式ファンツールです。</p>
+      <SectionTitle icon="ℹ️" title="このアプリについて" />
+      <AboutSection onOpenGuide={onOpenGuide} />
       <AdminArea state={state} actions={actions} notify={notify} />
     </div>
   );
@@ -5601,8 +5692,10 @@ const TABS = [
   { id: 'backup', icon: '⚙️', label: '設定' }, // バックアップ・表示モード・お問い合わせ・リセット
 ];
 
-function App({ termsConsent, lockCtl }) {
+function App({ termsConsent, lockCtl, firstGuide }) {
   const [state, setState] = useState(loadState);
+  // 📖 かんたん使い方ガイド：はじめて利用規約に同意した直後に1回だけ開く（あとは設定タブのボタンから）
+  const [guideOpen, setGuideOpen] = useState(!!firstGuide);
   const [tab, setTab] = usePersist('tab', 'parts');
   const [theme, setTheme] = usePersist('theme', 'auto');
   const [toast, setToast] = useState(null);
@@ -5768,8 +5861,9 @@ function App({ termsConsent, lockCtl }) {
         {curTab === 'friends' && <FriendsView state={state} parts={parts} actions={actions} notify={notify} goTab={setTab} pendingCode={pendingCode} clearPending={() => setPendingCode(null)} />}
         {curTab === 'backup' && (lockCtl.lock?.mode === 'settings' && !lockCtl.unlocked
           ? <LockScreen inline lock={lockCtl.lock} onUnlock={() => lockCtl.setUnlocked(true)} onReset={lockCtl.setLock} />
-          : <BackupView state={state} parts={parts} actions={actions} notify={notify} theme={theme} setTheme={setTheme} termsConsent={termsConsent} lockCtl={lockCtl} onRepliesSeen={() => setUnseenReplies(0)} replyVer={replyVer} />)}
+          : <BackupView state={state} parts={parts} actions={actions} notify={notify} theme={theme} setTheme={setTheme} termsConsent={termsConsent} lockCtl={lockCtl} onRepliesSeen={() => setUnseenReplies(0)} replyVer={replyVer} onOpenGuide={() => setGuideOpen(true)} />)}
       </main>
+      {guideOpen && <GuideModal onClose={() => setGuideOpen(false)} />}
       <nav className="bnav" aria-label="メニュー">
         <div className="bnav-inner">
           {TABS.map(t => (
@@ -5790,6 +5884,7 @@ function Root() {
   // アプリロック：解除した状態はこの画面を開いている間だけ（再読み込み・開き直しでまたロック）
   const [lock, setLockState] = useState(loadLock);
   const [unlocked, setUnlocked] = useState(false);
+  const [firstGuide, setFirstGuide] = useState(false);
   const lockCtl = { lock, setLock: setLockState, unlocked, setUnlocked };
   useEffect(() => {
     // 同意画面にも、保存されている表示モード（ライト／ダーク）を反映
@@ -5799,8 +5894,9 @@ function Root() {
     return () => window.removeEventListener('mct:terms-reset', onReset);
   }, []);
   if (lock && lock.mode === 'launch' && !unlocked) return <LockScreen lock={lock} onUnlock={() => setUnlocked(true)} onReset={setLockState} />;
-  if (!consent || consent.version !== TERMS_VERSION) return <TermsGate prev={consent} onAgree={setConsent} />;
-  return <App termsConsent={consent} lockCtl={lockCtl} />;
+  // 同意済みの人（規約の更新で同意し直した人も）には出さない。はじめての同意のときだけ
+  if (!consent || consent.version !== TERMS_VERSION) return <TermsGate prev={consent} onAgree={c => { if (!consent) setFirstGuide(true); setConsent(c); }} />;
+  return <App termsConsent={consent} lockCtl={lockCtl} firstGuide={firstGuide} />;
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<Root />);
