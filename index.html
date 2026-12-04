@@ -4910,6 +4910,9 @@ function loadLock() {
   } catch (e) { return null; }
 }
 /* ---------- 📧 パスコードのメール再設定（api/lockmail.js）---------- */
+// 2026-12-04：独自ドメインを持たない（完全無料で運用する）とユーザーが決めたので、画面には出さない。
+// 将来ドメインを用意したら true にして、Vercel に RESET_MAIL_FROM を設定し、利用規約にメールの扱いを書き戻す。
+const LOCK_MAIL_ENABLED = false;
 const LOCKMAIL_API = '/api/lockmail';
 const LOCK_EMAIL_RE = /^[^\s@<>()",;:]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
 const maskEmail = e => { const [u, d] = String(e).split('@'); return `${u.slice(0, 1)}${'*'.repeat(Math.max(2, Math.min(6, u.length - 1)))}@${d || ''}`; };
@@ -4934,7 +4937,7 @@ async function lockMailApi(body) {
 function useLockMailReady() {
   const [ready, setReady] = useState(null);
   useEffect(() => {
-    if (!CONTACT_API_ENABLED) { setReady(false); return; }
+    if (!LOCK_MAIL_ENABLED || !CONTACT_API_ENABLED) { setReady(false); return; }
     let alive = true;
     lockMailApi({ action: 'status' }).then(j => alive && setReady(!!j.ready)).catch(() => alive && setReady(false));
     return () => { alive = false; };
@@ -5050,7 +5053,7 @@ function LockScreen({ lock, onUnlock, onReset, inline }) {
   const [forgot, setForgot] = useState(0); // 0: なし 1: 説明と確認 2: 最終確認
   const [understood, setUnderstood] = useState(false);
   const mailReady = useLockMailReady();
-  const canMail = !!(lock.email && mailReady);
+  const canMail = !!(LOCK_MAIL_ENABLED && lock.email && mailReady);
   const [mailStep, setMailStep] = useState(0); // 0: なし 1: 確認コード 2: 新しいパスコード
   const saveNewPass = async (kind, pass) => {
     const salt = randomHex(16);
@@ -5104,10 +5107,10 @@ function LockScreen({ lock, onUnlock, onReset, inline }) {
           </div>
         </div>
       )}
-      {forgot === 0 && mailStep === 0 && <button type="button" className="lock-forgot" onClick={() => setForgot(1)}>{canMail ? 'メールも使えない場合（データをリセットして初期化）' : 'パスコードを忘れた場合（データをリセットして初期化）'}</button>}
+      {forgot === 0 && mailStep === 0 && <button type="button" className="lock-forgot" onClick={() => setForgot(1)}>{canMail ? 'メールも使えない場合（データを初期化してリセット）' : '🔑 パスコードを忘れた場合（データを初期化してリセット）'}</button>}
       {forgot >= 1 && (
         <div className="note" style={{ marginTop: 14, textAlign: 'left' }}>
-          <b>⚠️ {canMail ? 'メールが使えないときは、初期化するしかありません' : lock.email ? 'いまはメールでの再設定が使えません' : 'パスコードを解除する方法はありません'}</b>
+          <b>⚠️ {canMail ? 'メールが使えないときは、初期化するしかありません' : 'パスコードを解除する方法はありません'}</b>
           <p style={{ margin: '6px 0' }}>この端末に保存されている記録（パーツ・称号・フレンド・マイキャラ画像・Gemini APIキーなど）を<b>すべて消して</b>、最初からやり直します。バックアップファイルがあれば、初期化したあとに「⚙️ 設定」タブから復元できます。</p>
           <label className="row" style={{ fontWeight: 700, fontSize: 14 }}>
             <input type="checkbox" checked={understood} onChange={e => setUnderstood(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--danger)' }} />
@@ -5142,7 +5145,8 @@ function LockScreen({ lock, onUnlock, onReset, inline }) {
 function LockMailSettings({ lock, setLock, notify }) {
   const ready = useLockMailReady();
   const [editing, setEditing] = useState(false);
-  if (!CONTACT_API_ENABLED) return null;
+  // 使えないとき（機能オフ・準備中・サーバーなし）は、欄ごと出さない
+  if (!LOCK_MAIL_ENABLED || !CONTACT_API_ENABLED || ready !== true) return null;
   const update = email => { saveLock({ ...lock, email }); setLock(loadLock()); };
   return (
     <div className="lockmail">
@@ -5257,7 +5261,7 @@ function LockSettings({ lockCtl, notify }) {
       )}
       {err && <div className="err" role="alert">{err}</div>}
       <p className="hint" style={{ margin: '10px 0 0' }}>
-        パスコードはハッシュ値（元に戻せない値）でこの端末にだけ保存され、バックアップファイルには入りません。忘れた場合は、再設定用メールを登録していればメールで再設定できます。登録していないときは、ロック画面の「パスコードを忘れた場合」から、この端末の記録をすべて消して初期化することになります（バックアップがあれば復元できます）。
+        パスコードはハッシュ値（元に戻せない値）でこの端末にだけ保存され、バックアップファイルには入りません。忘れた場合は、ロック画面の「パスコードを忘れた場合」から、この端末の記録をすべて消して初期化することになります（バックアップがあれば復元できます）。
         ※ このロックは、のぞき見や書きかえを防ぐためのものです。ブラウザの開発者ツールなどを使える人から完全に守るものではありません。
       </p>
     </section>
