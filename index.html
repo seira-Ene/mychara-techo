@@ -43,6 +43,9 @@
   --shadow:0 4px 14px rgba(255,95,168,.15);
   --danger:#ff5d7d;
   --radius:18px;
+  /* パーツのSVGアイコン（線・はだ・カテゴリごとの丸い背景） */
+  --pi-line:#7d5a86; --pi-skin:#fff3ea;
+  --pi-hstyle:#ffe3f1; --pi-hcolor:#fff0dc; --pi-eye:#e3eeff; --pi-lens:#dcf6ee; --pi-acc:#eee8ff; --pi-face:#ffeaf3; --pi-other:#ffe8ef;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
@@ -178,6 +181,12 @@ h1,h2,h3,p{margin:0}
 .pv{flex:none;width:64px;height:64px;border-radius:14px;background:#fff;border:1.5px solid var(--border);display:grid;place-items:center;overflow:hidden}
 .pv img{width:100%;height:100%;object-fit:cover;display:block}
 .pv.small{width:42px;height:42px;border-radius:11px}
+.pv{position:relative}
+.pv.svg{background:var(--surface2);padding:2px}
+.pv svg{width:100%;height:100%;display:block;color:var(--pi-line)}
+.pv svg .pi-spark{fill:#fff;stroke:#ffc94d;stroke-width:.9;stroke-linejoin:round}
+.pv-chip{position:absolute;right:3px;bottom:3px;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(91,58,87,.35)}
+.pv.small .pv-chip{width:11px;height:11px;right:1px;bottom:1px;border-width:1.5px}
 .pv.emoji{background:var(--surface2)}
 .pv.emoji{font-size:25px}
 .pv.small.emoji{font-size:19px}
@@ -1079,7 +1088,7 @@ function splitDataUrl(u) {
   return m ? { mimeType: m[1], data: m[2] } : null;
 }
 
-// パーツの画像（任意）。ふつうは空で、カテゴリのアイコンを表示する
+// パーツの画像（任意）。ふつうは空で、オリジナルのSVGアイコン（PartIcon）を表示する
 const partImg = id => (window.PART_IMAGES || {})[id] || '';
 
 function buildTryOnPrompt(sel) {
@@ -1780,12 +1789,304 @@ function buildReview(data, parts, partsById) {
 /* =====================================================================
  * 3. 小さな部品
  * ===================================================================== */
-// パーツの見た目：カテゴリのアイコン（window.PART_IMAGES に画像があるときだけ画像）
+/* ---------- パーツのオリジナルアイコン（インラインSVGだけで描く。外部画像・公式素材は使わない） ----------
+ * パーツ名の言葉から「色」と「形」をおおまかに推定して、一般的な記号・シルエットのアイコンにする。
+ * 色：名前の中の色の言葉（いちばん後ろ＝メインの色、前にある言葉＝差し色）→ パステル〜キラキラのグラデーション。
+ * 形：かみがたは「ロング／ボブ／ツイン／ポニー／おだんご／ウェーブ／あみこみ／メッシュ…」、めは「タレ目／クール／キャット／ラブ…」。 */
+const PI_COLOR_WORDS = {
+  'ピンク': '#ff7eb6', 'ストロベリー': '#ff6f9a', 'ローズ': '#f08fb0', 'ベリー': '#d9558f', 'さくら': '#ffb1cc', 'ピーチ': '#ffb09a', 'チェリー': '#ff5f7e',
+  'レッド': '#ff5a6e', 'ルビー': '#e8456a', 'あか': '#ff5a6e',
+  'オレンジ': '#ff9a3d', 'アプリコット': '#ffb07a', 'マロン': '#b9784c', 'キャラメル': '#d0893c',
+  'イエロー': '#ffd23f', 'レモン': '#ffe066', 'ハニー': '#e8a93a', 'ゴールド': '#f0bf45', 'クリーム': '#fff0b5',
+  'グリーン': '#4cc98a', 'ライム': '#a6e34f', 'エメラルド': '#2fbf8f', 'オリーブ': '#9aa25a', 'ミント': '#7fe0c4', 'みどり': '#4cc98a',
+  'ブルー': '#5aa8ff', 'マリン': '#3d8fe0', 'ラムネ': '#7cc8f5', 'スカイ': '#8fd0ff', 'アクア': '#5fd3e0', 'サファイア': '#3f6fe0', 'みずいろ': '#8fd6ff',
+  'ネイビー': '#3b4f8f', 'ミッドナイト': '#30366a',
+  'パープル': '#a77bff', 'アメジスト': '#9b6bdc', 'ラベンダー': '#c4a8ff', 'バイオレット': '#8f5ad8', 'むらさき': '#a77bff',
+  'ブラック': '#3d3546', 'くろ': '#3d3546',
+  'グレー': '#a4a0ad', 'グレイ': '#a4a0ad', 'アッシュ': '#98a0ab', 'シルバー': '#c4c7d0',
+  'ホワイト': '#f6f2ec', 'きなり': '#f2e8d2', 'ミルキー': '#fbefe8', 'ミルク': '#fbefe8', 'パール': '#eceff8',
+  'ブラウン': '#a0673f', 'ヘーゼル': '#9a7a3c', 'ベージュ': '#d9bf98', 'ミルクティー': '#c9a382', 'チョコ': '#7a4a32', 'モカ': '#a07a5f', 'ココア': '#8a5a44',
+  'オパール': 'opal',
+};
+const PI_WORDS = Object.keys(PI_COLOR_WORDS).sort((a, b) => b.length - a.length);
+const piRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const piMix = (a, b, t) => { const x = piRgb(a), y = piRgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+function piColorsIn(name) {
+  const s = String(name || ''); const out = [];
+  for (let i = 0; i < s.length;) {
+    const w = PI_WORDS.find(x => s.startsWith(x, i));
+    if (w) { out.push(PI_COLOR_WORDS[w]); i += w.length; } else i++;
+  }
+  return out;
+}
+const PI_HAIR_DEFAULT = ['#e9dcff', '#c9adf0', '#ad8ee0'];
+const PI_CACHE = new Map();
+// パーツ名 → アイコンの設計図（色・形）。同じ名前は使い回す
+function partLook(p) {
+  const key = (p.cat || '') + '|' + (p.name || '');
+  if (PI_CACHE.has(key)) return PI_CACHE.get(key);
+  const name = String(p.name || '');
+  const has = re => re.test(name);
+  const cols = piColorsIn(name);
+  const opal = cols.includes('opal');
+  const hexes = cols.filter(c => c !== 'opal');
+  const main = hexes[hexes.length - 1] || null;
+  const accent = hexes.length > 1 && hexes[0] !== main ? hexes[0] : null;
+  const pastel = has(/パステル|ミルキー|ゆめかわ/);
+  const neon = has(/ネオン|ビビッド/);
+  let stops = null;
+  if (opal) stops = ['#ffe1f0', '#dfe6ff', '#d9f8ec', '#fff1c9'];
+  else if (main) {
+    const m = pastel ? piMix(main, '#ffffff', .35) : main;
+    stops = accent ? [piMix(accent, '#ffffff', .12), piMix(accent, m, .5), m] : [piMix(m, '#ffffff', .55), m, piMix(m, '#3a2540', .14)];
+  }
+  const look = {
+    stops, neon,
+    sparkle: opal || neon || has(/キラ|マジック|スフィア|グラス|パール|ラメ|スター|ほし|星|ピュア/),
+    gloss: has(/スフィア|グラス|ガラス|ビー玉/),
+  };
+  if (p.cat === 'hstyle') {
+    const tail = has(/ツイン/) ? 'twin' : has(/サイドテール/) ? 'side' : has(/ポニー/) ? 'pony' : null;
+    const bun = has(/サイドおだんご|サイドシニヨン/) ? 'side' : has(/ダウンシニヨン|ダウンおだんご|シニヨン/) ? 'low' : has(/おだんご|おだんごヘア|おまんじゅう/) ? 'top' : null;
+    const len = has(/ロング/) ? 'long' : has(/ミディ|ミディアム|セミロング/) ? 'medium' : has(/ボブ|マッシュ/) ? 'bob' : has(/ショート/) ? 'short' : 'medium';
+    look.hair = {
+      base: tail || bun ? 'tied' : len,
+      tail, bun, tailLong: has(/ロング/),
+      wave: has(/ウェーブ|まき|カール|くるり|パーマ|ふわくる|ゆるふわ|マカロン/),
+      braid: has(/あみこみ|フィッシュボーン|みつあみ|三つ編み/),
+      mesh: has(/メッシュ/), twotone: has(/ツートン/), cat: has(/ネコみみ|ねこみみ|猫耳|ネコミミ/), patsun: has(/ぱっつん|パッツン/),
+    };
+  }
+  if (p.cat === 'eye' || p.cat === 'lens') {
+    look.eye = {
+      tilt: has(/タレ目|たれ目|タレ|たれ/) ? 'tare' : has(/ツリ目|つり目|ツリ|クール|キャット|ネコ|ねこ/) ? 'tsuri' : 'round',
+      pupil: has(/ラブ|ハート/) ? 'heart' : has(/キャット|ネコ|ねこ/) ? 'slit' : has(/キラ|スター|ほし|星/) ? 'star' : has(/キューブ|ダイヤ/) ? 'diamond' : 'dot',
+      wing: has(/ウィング|まつげ/),
+    };
+  }
+  if (p.cat === 'acc' || p.cat === 'face' || p.cat === 'other') {
+    look.motif = has(/メガネ|めがね|眼鏡|グラス/) ? 'glasses' : has(/カチューシャ|ヘアバンド/) ? 'band' : has(/リボン/) ? 'ribbon' : has(/ピアス|イヤリング/) ? 'earring'
+      : has(/ハート/) ? 'heart' : has(/スター|ほし|星/) ? 'star' : has(/ほくろ|そばかす|チーク|なみだ|涙/) ? 'cheek'
+      : p.cat === 'acc' ? 'glasses' : p.cat === 'face' ? 'cheek' : 'ribbon';
+  }
+  PI_CACHE.set(key, look);
+  return look;
+}
+const piStar = (cx, cy, r) => `M${cx} ${cy - r}Q${cx} ${cy} ${cx + r} ${cy}Q${cx} ${cy} ${cx} ${cy + r}Q${cx} ${cy} ${cx - r} ${cy}Q${cx} ${cy} ${cx} ${cy - r}Z`;
+const piHeart = (cx, cy, s) => `M${cx} ${cy + s * .9}C${cx - s * 1.6} ${cy - s * .1} ${cx - s * .9} ${cy - s * 1.3} ${cx} ${cy - s * .45}C${cx + s * .9} ${cy - s * 1.3} ${cx + s * 1.6} ${cy - s * .1} ${cx} ${cy + s * .9}Z`;
+function PiSparkles({ big }) {
+  return (
+    <g className="pi-spark">
+      <path d={piStar(51, 14, big ? 5.5 : 4.5)} />
+      <path d={piStar(13, 50, 3.2)} />
+      <circle cx="54" cy="25" r="1.4" />
+    </g>
+  );
+}
+const PI_LINE = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' };
+const PI_HAIR_PATHS = {
+  tied: 'M19 34C18 21 24 15 32 15C40 15 46 21 45 34C44 30 43 28 42 27L22 27C21 28 20 30 19 34Z',
+  short: 'M18 37C16 22 23 14 32 14C41 14 48 22 46 37C45 41 43 42 42 40L22 40C21 42 19 41 18 37Z',
+  bob: 'M17 32C17 20 24 14 32 14C40 14 47 20 47 32L48 45C48 48 45 49 43 47L21 47C19 49 16 48 16 45Z',
+  medium: 'M17 32C17 20 24 14 32 14C40 14 47 20 47 32L49 51C49 54 46 55 44 53L40 45C36 43 28 43 24 45L20 53C18 55 15 54 15 51Z',
+  long: 'M17 32C17 20 24 14 32 14C40 14 47 20 47 32L50 56C50 59 47 60 45 58L40 45C36 43 28 43 24 45L19 58C17 60 14 59 14 56Z',
+  mediumWave: 'M17 32C17 20 24 14 32 14C40 14 47 20 47 32C51 37 45 42 49 47C51 51 47 54 44 52L40 45C36 43 28 43 24 45L20 52C17 54 13 51 15 47C19 42 13 37 17 32Z',
+  longWave: 'M17 32C17 20 24 14 32 14C40 14 47 20 47 32C51 37 45 42 49 47C53 52 47 55 50 58C47 61 44 58 42 57L40 45C36 43 28 43 24 45L22 57C20 58 17 61 14 58C17 55 11 52 15 47C19 42 13 37 17 32Z',
+};
+function PiHair({ h, fill, alt, gid }) {
+  const L = PI_LINE;
+  const backKey = h.wave && (h.base === 'long' || h.base === 'medium') ? h.base + 'Wave' : h.base;
+  const back = PI_HAIR_PATHS[backKey];
+  const tailEnd = h.tailLong ? 56 : 50;
+  const braidDots = pts => pts.map(([x, y], i) => <path key={i} d={`M${x - 2.4} ${y - 1.6}Q${x} ${y + 1.6} ${x + 2.4} ${y - 1.6}`} {...L} strokeWidth="1.3" />);
+  return (
+    <g>
+      {/* うしろ側（しっぽ・おだんご・ねこみみ） */}
+      {h.cat && <g fill={fill} {...{ stroke: L.stroke, strokeWidth: L.strokeWidth, strokeLinejoin: 'round' }}><path d="M18 24L20 8L29 16Z" /><path d="M46 24L44 8L35 16Z" /><path d="M21 19L21.5 12L26 16Z" fill="#ffc6df" stroke="none" /><path d="M43 19L42.5 12L38 16Z" fill="#ffc6df" stroke="none" /></g>}
+      {h.bun === 'top' && <circle cx="32" cy="11" r="7" fill={fill} stroke={L.stroke} strokeWidth={L.strokeWidth} />}
+      {h.bun === 'side' && <circle cx="47" cy="17" r="6.5" fill={fill} stroke={L.stroke} strokeWidth={L.strokeWidth} />}
+      {h.bun === 'low' && <circle cx="46" cy="45" r="6" fill={fill} stroke={L.stroke} strokeWidth={L.strokeWidth} />}
+      {h.tail === 'pony' && <path d={`M42 18C55 18 58 32 55 ${tailEnd - 4}C54 ${tailEnd} 49 ${tailEnd} 50 ${tailEnd - 4}C50 36 48 28 42 24Z`} fill={fill} stroke={L.stroke} strokeWidth={L.strokeWidth} strokeLinejoin="round" />}
+      {h.tail === 'twin' && <g fill={fill} stroke={L.stroke} strokeWidth={L.strokeWidth} strokeLinejoin="round">
+        <path d={`M20 22C10 24 8 38 11 ${tailEnd - 4}C12 ${tailEnd} 16 ${tailEnd} 16.5 ${tailEnd - 4}C16 40 18 32 22 27Z`} />
+        <path d={`M44 22C54 24 56 38 53 ${tailEnd - 4}C52 ${tailEnd} 48 ${tailEnd} 47.5 ${tailEnd - 4}C48 40 46 32 42 27Z`} />
+      </g>}
+      {/* うしろ髪 */}
+      <path d={back} fill={fill} stroke={L.stroke} strokeWidth={L.strokeWidth} strokeLinejoin="round" />
+      {h.twotone && <path d={back} fill={alt} clipPath={`url(#${gid}l)`} opacity=".9" />}
+      {/* かお */}
+      <ellipse cx="32" cy="36" rx="11" ry="11.5" style={{ fill: 'var(--pi-skin)' }} stroke={L.stroke} strokeWidth={L.strokeWidth} />
+      <path d="M26.8 37.2q1.6-2.2 3.2 0M34 37.2q1.6-2.2 3.2 0" {...L} strokeWidth="1.5" />
+      <ellipse cx="25.6" cy="40.6" rx="2.2" ry="1.3" fill="#ffb3c8" opacity=".85" />
+      <ellipse cx="38.4" cy="40.6" rx="2.2" ry="1.3" fill="#ffb3c8" opacity=".85" />
+      <path d="M30.6 42.2q1.4 1.3 2.8 0" {...L} strokeWidth="1.3" />
+      {/* まえ髪 */}
+      {h.patsun
+        ? <path d="M20.5 31C20.5 23 25 19 32 19C39 19 43.5 23 43.5 31Z" fill={fill} stroke={L.stroke} strokeWidth={L.strokeWidth} strokeLinejoin="round" />
+        : <path d="M21 33C20 24 25 19 32 19C39 19 44 24 43 33C41 28 38 26 35 27C33 29 29 30 26 28C24 29 22 31 21 33Z" fill={fill} stroke={L.stroke} strokeWidth={L.strokeWidth} strokeLinejoin="round" />}
+      {h.tail === 'side' && <path d={`M20 26C11 30 10 44 13 ${tailEnd}C14 ${tailEnd + 3} 18.5 ${tailEnd + 3} 18.5 ${tailEnd - 1}C18 44 19 36 23 31Z`} fill={fill} stroke={L.stroke} strokeWidth={L.strokeWidth} strokeLinejoin="round" />}
+      {/* ヘアゴム */}
+      {h.tail === 'twin' && <g fill="#ff8fc4"><circle cx="21" cy="24" r="2.3" /><circle cx="43" cy="24" r="2.3" /></g>}
+      {h.tail === 'pony' && <circle cx="43.5" cy="20" r="2.3" fill="#ff8fc4" />}
+      {h.tail === 'side' && <circle cx="21.5" cy="28" r="2.3" fill="#ff8fc4" />}
+      {/* あみこみ */}
+      {h.braid && h.tail === 'twin' && <>{braidDots([[13, 33], [12.5, 39], [13.5, 45]])}{braidDots([[51, 33], [51.5, 39], [50.5, 45]])}</>}
+      {h.braid && h.tail === 'pony' && braidDots([[53, 30], [53, 36], [52.5, 42]])}
+      {h.braid && !h.tail && braidDots([[24, 20.5], [28.5, 18], [33.5, 17.5], [38.5, 19]])}
+      {/* ウェーブ（短い髪はくるっと線で） */}
+      {h.wave && (h.base === 'short' || h.base === 'bob') && <path d={h.base === 'bob' ? 'M17.5 44q2.5 3 5 0M41.5 44q2.5 3 5 0' : 'M18.5 37q2 2.6 4 0M41.5 37q2 2.6 4 0'} {...L} strokeWidth="1.4" />}
+      {h.wave && h.base !== 'short' && h.base !== 'bob' && h.base !== 'tied' && <path d="M18 40q2.5 2 1 5M46 40q-2.5 2 -1 5" {...L} strokeWidth="1.3" opacity=".7" />}
+      {/* メッシュ */}
+      {h.mesh && <g stroke="#ff8fc4" strokeWidth="2.6" strokeLinecap="round" fill="none"><path d="M36.5 20C39 22.5 40 26 39.5 29.5" />{h.base !== 'tied' && h.base !== 'short' && <path d="M45.5 34L47 44" />}</g>}
+      {/* つや */}
+      <path d="M25 22.5C27.5 20.6 30 20 32.5 20" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity=".75" />
+    </g>
+  );
+}
+function PiEye({ e, fill, gloss, gid }) {
+  const L = PI_LINE;
+  const shape = e.tilt === 'tare' ? 'M10 30Q30 12 54 38Q30 52 10 30Z' : e.tilt === 'tsuri' ? 'M10 38Q30 16 54 28Q34 52 10 38Z' : 'M10 34Q32 12 54 34Q32 54 10 34Z';
+  const pupilColor = '#2b2233';
+  const pupil = e.pupil === 'heart' ? <path d={piHeart(32, 34.5, 4.4)} fill={pupilColor} opacity=".8" />
+    : e.pupil === 'slit' ? <ellipse cx="32" cy="34" rx="1.7" ry="6.8" fill={pupilColor} opacity=".85" />
+    : e.pupil === 'star' ? <path d={piStar(32, 34, 5.2)} fill="#fff8d6" opacity=".95" />
+    : e.pupil === 'diamond' ? <path d="M32 28.5L36.5 34L32 39.5L27.5 34Z" fill={pupilColor} opacity=".75" />
+    : <circle cx="32" cy="34" r="4.3" fill={pupilColor} opacity=".82" />;
+  const lash = e.tilt === 'tare' ? 'M50 33l5-1.5M47 28l4-4' : e.tilt === 'tsuri' ? 'M51 27l5-4.5M46 23.5l3-5' : 'M51 30l5-3M47 25.5l3.5-4.5';
+  return (
+    <g>
+      <path d={shape} fill="#fff" stroke="none" />
+      <g clipPath={`url(#${gid}c)`}>
+        <circle cx="32" cy="34" r="10.5" fill={fill} />
+        <circle cx="32" cy="34" r="10.5" fill="none" stroke="currentColor" strokeWidth="1.2" opacity=".55" />
+        {pupil}
+        <circle cx="35.8" cy="29.8" r={gloss ? 3.4 : 2.7} fill="#fff" />
+        <circle cx="28.4" cy="38.4" r="1.4" fill="#fff" opacity=".9" />
+        {gloss && <path d="M24.5 36a8 8 0 0 0 6 6.5" stroke="#fff" strokeWidth="1.4" fill="none" opacity=".8" strokeLinecap="round" />}
+      </g>
+      <path d={shape} {...L} strokeWidth="2" />
+      <path d={lash} {...L} strokeWidth="2" />
+      {e.wing && <path d={e.tilt === 'tsuri' ? 'M53 28l6-7' : 'M53 33l7-5'} {...L} strokeWidth="2.4" />}
+    </g>
+  );
+}
+function PiLens({ e, fill, gloss }) {
+  return (
+    <g>
+      <circle cx="32" cy="33" r="16" fill="#fff" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="32" cy="33" r="12" fill={fill} />
+      <circle cx="32" cy="33" r="8.5" fill="none" stroke="#fff" strokeWidth="1.3" strokeDasharray="2 2.2" opacity=".7" />
+      <circle cx="32" cy="33" r="4" fill="#2b2233" opacity=".3" />
+      <circle cx="36.5" cy="28.5" r={gloss ? 3.6 : 3} fill="#fff" opacity=".9" />
+    </g>
+  );
+}
+function PiMotif({ m, fill }) {
+  const L = PI_LINE;
+  if (m === 'glasses') return (
+    <g>
+      <path d="M8 31l6-3M56 31l-6-3" {...L} />
+      <rect x="12" y="26" width="17" height="14" rx="6" fill={fill} opacity=".55" />
+      <rect x="35" y="26" width="17" height="14" rx="6" fill={fill} opacity=".55" />
+      <rect x="12" y="26" width="17" height="14" rx="6" {...L} strokeWidth="2.2" />
+      <rect x="35" y="26" width="17" height="14" rx="6" {...L} strokeWidth="2.2" />
+      <path d="M29 31.5q3-2.5 6 0" {...L} strokeWidth="2" />
+      <path d="M15 29.5l3-2M38 29.5l3-2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+    </g>
+  );
+  if (m === 'ribbon') return (
+    <g fill={fill} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+      <path d="M32 32C24 22 14 22 13 30C12 38 22 40 32 32Z" />
+      <path d="M32 32C40 22 50 22 51 30C52 38 42 40 32 32Z" />
+      <path d="M30 34L24 47L29 45L31 49L33 35Z" />
+      <path d="M34 34L40 47L35 45L33 49L31 35Z" />
+      <circle cx="32" cy="32.5" r="4" />
+    </g>
+  );
+  if (m === 'heart') return <path d={piHeart(32, 33, 13)} fill={fill} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />;
+  if (m === 'star') return <path d="M32 13l5.6 11.8 12.9 1.6-9.5 8.9 2.4 12.8L32 41.8 20.6 48.1 23 35.3l-9.5-8.9 12.9-1.6Z" fill={fill} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />;
+  if (m === 'band') return (
+    <g>
+      <path d="M14 42C14 24 22 15 32 15C42 15 50 24 50 42" fill="none" stroke="currentColor" strokeWidth="7.5" strokeLinecap="round" />
+      <path d="M14 42C14 24 22 15 32 15C42 15 50 24 50 42" fill="none" stroke={fill} strokeWidth="4.6" strokeLinecap="round" />
+      <path d={piHeart(32, 15, 4.5)} fill="#ff8fc4" stroke="currentColor" strokeWidth="1.3" />
+    </g>
+  );
+  if (m === 'earring') return (
+    <g>
+      <path d="M32 12v10" {...L} strokeWidth="2" />
+      <circle cx="32" cy="11" r="2.6" fill="#fff" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M32 22L42 34L32 50L22 34Z" fill={fill} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M28 30l4-4" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+    </g>
+  );
+  // cheek：ほっぺのワンポイント
+  return (
+    <g>
+      <ellipse cx="32" cy="38" rx="15" ry="9" fill={fill} opacity=".55" />
+      <path d={piStar(26, 34, 5)} fill="#fff6c7" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d={piHeart(38.5, 39, 4)} fill="#ff8fc4" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+    </g>
+  );
+}
+// 色見本のCSSグラデーション（丸い色チップ用）。色の言葉がないときは null
+const partSwatch = p => { const s = partLook(p).stops; return s ? `radial-gradient(circle at 32% 28%, #fff 0 14%, transparent 15%), linear-gradient(135deg, ${s.join(', ')})` : null; };
+
+function PartIcon({ p }) {
+  const look = partLook(p);
+  const gid = 'pi' + React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const cat = CAT_BY_ID[p.cat] ? p.cat : 'other';
+  const defaults = {
+    hstyle: PI_HAIR_DEFAULT, hcolor: ['#ffe3f1', '#d9b8f5', '#b897ea'], eye: ['#cfe6ff', '#8bb8f5', '#6f8fe0'],
+    lens: ['#d4fbef', '#8fe0cc', '#5fc4b0'], acc: ['#f1eaff', '#cdb8ff', '#ae96f0'], face: ['#ffe8f2', '#ffb8d6', '#ff94c0'], other: ['#ffe8f2', '#ffa8cc', '#ff7fb4'],
+  };
+  const stops = look.stops || defaults[cat];
+  const fill = `url(#${gid}g)`;
+  const alt = `url(#${gid}a)`;
+  let body;
+  if (cat === 'hstyle') body = <PiHair h={look.hair} fill={fill} alt={alt} gid={gid} />;
+  else if (cat === 'eye') body = <PiEye e={look.eye} fill={fill} gloss={look.gloss} gid={gid} />;
+  else if (cat === 'lens') body = <PiLens e={look.eye} fill={fill} gloss={look.gloss} />;
+  else if (cat === 'hcolor') body = (
+    <g>
+      <path d="M44 15C52 25 51 39 45 47C47 37 47 27 44 15Z" fill={fill} opacity=".6" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M34 9C22 14 17 26 21 38C24 47 21 53 15 56C27 59 38 54 41 43C44 33 40 24 45 15C42 12 38 10 34 9Z" fill={fill} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M31 15.5C25.5 23 25 31 28 39" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" fill="none" opacity=".7" />
+      <path d="M36 22C35 27 35.5 31 37 35" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity=".5" />
+    </g>
+  );
+  else body = <PiMotif m={look.motif} fill={fill} />;
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={gid + 'g'} x1="0" y1="0" x2="1" y2="1">
+          {stops.map((c, i) => <stop key={i} offset={stops.length === 1 ? 0 : i / (stops.length - 1)} stopColor={c} />)}
+        </linearGradient>
+        <linearGradient id={gid + 'a'} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffd1e6" /><stop offset="1" stopColor="#ff8fc4" /></linearGradient>
+        <clipPath id={gid + 'c'}><path d={look.eye && look.eye.tilt === 'tare' ? 'M10 30Q30 12 54 38Q30 52 10 30Z' : look.eye && look.eye.tilt === 'tsuri' ? 'M10 38Q30 16 54 28Q34 52 10 38Z' : 'M10 34Q32 12 54 34Q32 54 10 34Z'} /></clipPath>
+        <clipPath id={gid + 'l'}><rect x="0" y="41" width="64" height="23" /></clipPath>
+      </defs>
+      <circle cx="32" cy="32" r="31" style={{ fill: `var(--pi-${cat})` }} />
+      {look.neon && <circle cx="32" cy="32" r="29" fill="none" stroke={stops[1] || stops[0]} strokeWidth="2" opacity=".45" />}
+      {body}
+      {(look.sparkle || cat === 'hcolor') && <PiSparkles big={look.sparkle} />}
+    </svg>
+  );
+}
+
+// パーツの見た目：アプリで描いたオリジナルのSVGアイコン（window.PART_IMAGES に画像があるときだけ画像）
+// 色のパーツ（かみのいろ・めのいろ・カラコン）は、右下に丸い色見本チップもつける
 function PartVisual({ p, small }) {
   const cls = "pv" + (small ? " small" : "");
   const src = partImg(p.id);
   if (src) return <span className={cls}><img src={src} alt="" width="104" height="104" loading="lazy" decoding="async" /></span>;
-  return <span className={cls + " emoji"} aria-hidden="true">{(CAT_BY_ID[p.cat] || CAT_BY_ID.other).icon}</span>;
+  const sw = (p.cat === 'hcolor' || p.cat === 'eye' || p.cat === 'lens') ? partSwatch(p) : null;
+  return (
+    <span className={cls + " svg"} aria-hidden="true">
+      <PartIcon p={p} />
+      {sw && <i className="pv-chip" style={{ background: sw }} />}
+    </span>
+  );
 }
 
 function SectionTitle({ icon, title, sub }) {
