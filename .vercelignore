@@ -1,4 +1,4 @@
-# Vercel には index.html・ogp-v2.png / ogp.png（SNS用の画像。ogp.png は古い投稿のキャッシュ用に残す）・robots.txt・api/（サーバー関数）だけを公開する
+# Vercel には index.html・ogp-v3.png / ogp-v2.png / ogp.png（SNS用の画像。古い版は前の投稿のキャッシュ用に残す）・robots.txt・api/（サーバー関数）だけを公開する
 mycharaparts.pdf
 CLAUDE.md
 *.md

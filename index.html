@@ -5,25 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>マイキャラパーツ手帳</title>
 <!-- SNS で URL を貼ったときのカード（X のカード／OGP）。<title> のすぐ下に置く（クローラーは先頭付近しか読まないことがある）。
-     画像は ogp-v2.png（1200×630・約60KB）。URL は必ず https:// からの完全な形。画像を作り直したらファイル名の版（-v3 …）を上げる（X のキャッシュよけ） -->
+     画像は ogp-v3.png（1200×630・約60KB）。URL は必ず https:// からの完全な形。画像を作り直したらファイル名の版（-v3 …）を上げる（X のキャッシュよけ） -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="マイキャラパーツ手帳｜アイカツ！アンコールのプレイ記録アプリ（非公式）">
-<meta name="twitter:description" content="所持パーツ・称号管理＆マイキャラコーデ試着・フレンド名刺作成がこれ1つで！非公式の個人制作ファンアプリです。">
-<meta name="twitter:image" content="https://mychara-techo.vercel.app/ogp-v2.png">
-<meta name="twitter:image:alt" content="マイキャラパーツ手帳 ― 所持パーツ・称号管理＆マイキャラコーデ試着・フレンド名刺作成がこれ1つで！">
+<meta name="twitter:description" content="所持パーツ・称号・キャラの記録＆フレンド名刺作成がこれ1つで！非公式の個人制作ファンアプリです。">
+<meta name="twitter:image" content="https://mychara-techo.vercel.app/ogp-v3.png">
+<meta name="twitter:image:alt" content="マイキャラパーツ手帳 ― 所持パーツ・称号・キャラの記録＆フレンド名刺作成がこれ1つで！">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="マイキャラパーツ手帳">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:url" content="https://mychara-techo.vercel.app/">
 <meta property="og:title" content="マイキャラパーツ手帳｜アイカツ！アンコールのプレイ記録アプリ（非公式）">
-<meta property="og:description" content="所持パーツ・称号管理＆マイキャラコーデ試着・フレンド名刺作成がこれ1つで！『アイカツ！アンコール』のマイキャラパーツ・イベント・キャラ解放を記録できる、非公式の個人制作ファンアプリです。">
-<meta property="og:image" content="https://mychara-techo.vercel.app/ogp-v2.png">
-<meta property="og:image:secure_url" content="https://mychara-techo.vercel.app/ogp-v2.png">
+<meta property="og:description" content="所持パーツ・称号・キャラの記録＆フレンド名刺作成がこれ1つで！『アイカツ！アンコール』のマイキャラパーツ・イベント・キャラ解放を記録できる、非公式の個人制作ファンアプリです。">
+<meta property="og:image" content="https://mychara-techo.vercel.app/ogp-v3.png">
+<meta property="og:image:secure_url" content="https://mychara-techo.vercel.app/ogp-v3.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="マイキャラパーツ手帳 ― 所持パーツ・称号管理＆マイキャラコーデ試着・フレンド名刺作成がこれ1つで！">
-<meta name="description" content="所持パーツ・称号管理＆マイキャラコーデ試着・フレンド名刺作成がこれ1つで！『アイカツ！アンコール』のマイキャラパーツ・イベント・キャラ解放を記録できる、非公式の個人制作ファンアプリです。">
+<meta property="og:image:alt" content="マイキャラパーツ手帳 ― 所持パーツ・称号・キャラの記録＆フレンド名刺作成がこれ1つで！">
+<meta name="description" content="所持パーツ・称号・キャラの記録＆フレンド名刺作成がこれ1つで！『アイカツ！アンコール』のマイキャラパーツ・イベント・キャラ解放を記録できる、非公式の個人制作ファンアプリです。">
 <link rel="canonical" href="https://mychara-techo.vercel.app/">
 <meta name="theme-color" content="#ff7eb9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -596,7 +596,10 @@ const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
 const APP_BUILD = '2026.12.07'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
-const APP_RELEASE = 'v1.0.0';   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
+const APP_RELEASE = 'v1.0.0';
+// 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
+// 2026-12-07 ユーザーの指定で止めた（false）。コードは残しているので、true に戻せばまた出る（同意のしくみもそのまま）
+const AI_FEATURES_ENABLED = false;   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
 const CREATOR_X_URL = '';       // 制作者の X（旧Twitter）のURL（例：'https://x.com/xxxx'）。空のあいだは制作者欄を出さない
 
 /* ---- お問い合わせの送り先（ここを書きかえるだけで差し替えできます） ----
@@ -634,8 +637,6 @@ const SITE_CONFIG = {
   faq: [
     { q: '記録はどこに保存されますか？', a: 'このアプリを開いている端末のブラウザの中だけに保存されます。サーバーには送られません。機種変更やブラウザのデータ消去の前に、「⚙️ 設定」タブの「📥 バックアップファイルを保存」でファイルを保存しておいてね（APIキーとアプリロックのパスコードは入らないので、新しい端末でもう一度設定してね）。' },
     { q: 'スマホとパソコンで記録を同じにできますか？', a: '記録は端末・ブラウザごとに別々です。片方の「⚙️ 設定」タブでバックアップファイルを保存して、もう片方の「📤 バックアップファイルから復元」で選ぶと同じにできます。' },
-    { q: 'スクショのAI読み取りにお金はかかりますか？', a: 'Google AI Studio の無料のGemini APIキーで使えます（1日に使える回数に上限があります）。キーは「とうろく」タブで設定してね。' },
-    { q: '試着（APIでの画像生成）が無料のキーで動きません', a: 'Gemini APIの画像生成モデルは無料枠では使えません。試着ルームの「🆓 APIキーなしで試着（Geminiアプリ用）」を使うと、無料のGeminiアプリで試着できます。' },
     { q: 'お問い合わせのお返事はどこで見られますか？', a: '「📨 送信する」で送ったお問い合わせへのお返事は、送ったときと同じ端末・ブラウザでアプリを開くと、上に「📬 お返事が届きました」と出て、「⚙️ 設定」タブの「お問い合わせの履歴・運営からのお返事」で読めます。' },
     { q: 'フレンドの画像をきれいに届けるには？', a: 'フレンドタブの「🪪 高画質フレンド名刺」を作って、LINEなどで画像として送ってね。相手はその画像を選ぶだけで、写真ごと登録できます。「🆔 フレンドID」は文字の情報（マイキャラ名・所持パーツなど）だけを送る方法で、画像は届きません。' },
   ],
@@ -2264,7 +2265,7 @@ function PartsView({ parts, owned, actions, notify, profile, goTab }) {
 
   return (
     <div>
-      <TryOnRoom parts={parts} owned={owned} profile={profile} actions={actions} goTab={goTab} notify={notify} />
+      {AI_FEATURES_ENABLED && <TryOnRoom parts={parts} owned={owned} profile={profile} actions={actions} goTab={goTab} notify={notify} />}
       <div className="scroll-x" role="tablist" aria-label="カテゴリ">
         {catTabs.map(c => (
           <button key={c.id} role="tab" aria-selected={curCat === c.id} className={'tab-chip' + (curCat === c.id ? ' on' : '')} onClick={() => setCat(c.id)}>
@@ -2631,10 +2632,14 @@ function PointInput({ parts, owned, actions, notify }) {
 function RegisterView(props) {
   return (
     <div>
-      <SectionTitle icon="📸" title="スクショ・写真からAIで読み取る" sub="画像からパーツを自動検出 → 確認してから一括登録" />
-      {aiAgreed(props.profile)
-        ? <AIScan {...props} />
-        : <section className="card pad"><AiConsentGate profile={props.profile} actions={props.actions} what="スクショのAI読み取り" /></section>}
+      {AI_FEATURES_ENABLED && (
+        <>
+          <SectionTitle icon="📸" title="スクショ・写真からAIで読み取る" sub="画像からパーツを自動検出 → 確認してから一括登録" />
+          {aiAgreed(props.profile)
+            ? <AIScan {...props} />
+            : <section className="card pad"><AiConsentGate profile={props.profile} actions={props.actions} what="スクショのAI読み取り" /></section>}
+        </>
+      )}
       <SectionTitle icon="⌨️" title="パーツ名でまとめて登録" sub="複数行・カンマ区切りOK" />
       <ManualText {...props} />
       <SectionTitle icon="📈" title="タイプレベルから登録" />
@@ -2920,7 +2925,7 @@ function ProfileCard({ profile, actions, notify }) {
         </div>
       </div>
       <p className="hint" style={{ marginTop: 10, marginBottom: 0 }}>
-        ゲームのマイキャラ画面のスクショを、マイキャラが大きく写るように切り抜いてから設定するのがおすすめ。パーツタブの「試着ルーム」で使います。画像はこの端末に保存され、バックアップにも入ります。
+        ゲームのマイキャラ画面のスクショを、マイキャラが大きく写るように切り抜いてから設定するのがおすすめ。フレンドカードや名刺に使います。画像はこの端末に保存され、バックアップにも入ります。
       </p>
       {err && <div className="err" role="alert">{err}</div>}
       {profile.image && (
@@ -2942,7 +2947,7 @@ function CharsView({ state, actions, notify }) {
   const existingNames = new Set(all.map(c => norm(c.name)));
   return (
     <div>
-      <SectionTitle icon="👤" title="わたしのマイキャラ" sub="試着ルームで使う画像とプロフィール" />
+      <SectionTitle icon="👤" title="わたしのマイキャラ" sub="フレンドカード・名刺に使う画像とプロフィール" />
       <ProfileCard profile={state.profile} actions={actions} notify={notify} />
       <SectionTitle icon="🌟" title="登場キャラクター" />
       <div className="card summary">
@@ -3213,7 +3218,7 @@ function myCardInfo(state) {
   return {
     id: state.profile.friendId, n: (state.profile.name || '').slice(0, 20) || 'マイキャラ',
     // 🤖 AIの使用に同意していて、フレンドのAI利用も許可しているときだけ ai:1（入っていなければ受け取った側は AI NG 扱い）
-    ai: state.profile.ai?.agreed && state.profile.ai?.friendOk ? 1 : undefined,
+    ai: AI_FEATURES_ENABLED && state.profile.ai?.agreed && state.profile.ai?.friendOk ? 1 : undefined,
     g: sh.greeting ? (state.profile.greeting || '').slice(0, 40) : undefined,
     pc: sh.parts ? BASE_PARTS.filter(p => state.owned[p.id]).length : undefined,
     pt: sh.parts ? BASE_PARTS.length : undefined,
@@ -3306,7 +3311,7 @@ function FriendCardView({ name, greeting, image, featuredTitle, pc, pt, tc, cu, 
             <span className="mini-chip">🌟 キャラ {hidden.chars ? '🔒 非公開' : cu}</span>
           </div>
         )}
-        {ai !== undefined && <span className={'ai-chip' + (ai ? ' ok' : ' ng')}>{ai ? '🤖 AIでの使用OK' : '🚫 AIでの使用NG'}</span>}
+        {AI_FEATURES_ENABLED && ai !== undefined && <span className={'ai-chip' + (ai ? ' ok' : ' ng')}>{ai ? '🤖 AIでの使用OK' : '🚫 AIでの使用NG'}</span>}
       </div>
     </div>
   );
@@ -3553,7 +3558,7 @@ function MyFriendCard({ state, actions, notify, goTab }) {
         hidden={Object.fromEntries(SHARE_KEYS.map(k => [k, info.hid.includes(k)]))} ai={info.ai === 1} />
       <p className="hint" style={{ margin: '6px 0 0', textAlign: 'center' }}>↑ フレンドにはこう見えます{info.image ? '（画像はこの画質で届きます）' : ''}</p>
       <ShareSettings share={state.profile.share} onChange={sh => actions.updateProfile({ share: sh })} />
-      <div className="share-settings" style={{ marginTop: 10 }}>
+      {AI_FEATURES_ENABLED && <div className="share-settings" style={{ marginTop: 10 }}>
         <label className={'switch-row' + (aiAgreed(state.profile) ? '' : ' disabled')}>
           <span><b>🤖 AIでの使用（2ショット）</b><small>{aiAgreed(state.profile) ? 'OFFのときは「🚫 AI NG」と表示され、フレンドはあなたの画像で2ショットを作れません' : '「⚙️ 設定」タブでAIの使用に同意していないので、いつも「🚫 AI NG」です'}</small></span>
           <input id="share-ai" type="checkbox" role="switch" className="switch-input" disabled={!aiAgreed(state.profile)} checked={info.ai === 1} aria-checked={info.ai === 1}
@@ -3561,7 +3566,7 @@ function MyFriendCard({ state, actions, notify, goTab }) {
           <span className={'switch' + (info.ai === 1 ? ' on' : '')} aria-hidden="true"><i /></span>
           <em className={'switch-state' + (info.ai === 1 ? '' : ' off')}>{info.ai === 1 ? '許可' : '🚫 NG'}</em>
         </label>
-      </div>
+      </div>}
       {info.hid.includes('image') ? (
         <div className="note" style={{ marginTop: 10 }}>🔒 マイキャラ画像は非公開です。フレンドコードと名刺には画像が入らず、シルエットで表示されます。</div>
       ) : !info.image ? (
@@ -3643,7 +3648,7 @@ function LocalFriendForm({ onAdd }) {
   };
   return (
     <form onSubmit={submit} style={{ marginTop: 10 }}>
-      <p className="hint">フレンドコードがなくても、名前とマイキャラ画像（スクショ）だけで登録できます。2ショット試着に使えます。</p>
+      <p className="hint">フレンドコードがなくても、名前とマイキャラ画像（スクショ）だけで登録できます。</p>
       <div className="profile-row">
         <label className={'profile-img' + (image ? ' has' : '')} aria-label="フレンドのマイキャラ画像をえらぶ" style={{ width: 96, height: 96 }}>
           {image ? <img src={image} alt="" /> : <span>📷<br />画像</span>}
@@ -3925,12 +3930,12 @@ function FriendDetail({ f, state, parts, actions, notify, goTab }) {
   return (
     <div className="fdetail">
       <div className="seg" role="group" aria-label="フレンドの詳細" style={{ marginBottom: 10 }}>
-        {[['compare', '📊 くらべる'], ['duo', '📸 2ショット'], ['memo', '✏️ メモ']].map(([id, label]) => (
+        {[['compare', '📊 くらべる'], ...(AI_FEATURES_ENABLED ? [['duo', '📸 2ショット']] : []), ['memo', '✏️ メモ']].map(([id, label]) => (
           <button key={id} className={view === id ? 'on' : ''} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>
         ))}
       </div>
       {view === 'compare' && <FriendCompare f={f} state={state} parts={parts} />}
-      {view === 'duo' && <DuoTryOn f={f} profile={state.profile} actions={actions} notify={notify} goTab={goTab} />}
+      {AI_FEATURES_ENABLED && view === 'duo' && <DuoTryOn f={f} profile={state.profile} actions={actions} notify={notify} goTab={goTab} />}
       {view === 'memo' && (
         <div>
           <div className="field">
@@ -3947,12 +3952,12 @@ function FriendDetail({ f, state, parts, actions, notify, goTab }) {
               </label>
             </div>
             <p className="hint" style={{ margin: '6px 0 0' }}>
-              フレンドから「高画質の画像」を送ってもらったら、ここで設定すると一覧や2ショットがくっきりします。
+              フレンドから「高画質の画像」を送ってもらったら、ここで設定すると一覧や名刺の表示がくっきりします。
               {f.customImage && !f.local && ' （自分で設定した画像なので、フレンドコードで更新しても変わりません）'}
             </p>
           </div>
           {f.local && <label className="field"><span>名前</span><input className="input" value={f.name} onChange={e => actions.updateFriend(f.id, { name: e.target.value })} /></label>}
-          {f.local && (
+          {AI_FEATURES_ENABLED && f.local && (
             <label className="row" style={{ fontWeight: 700, fontSize: 14, marginTop: 8 }}>
               <input type="checkbox" checked={!!f.aiOk} onChange={e => actions.updateFriend(f.id, { aiOk: e.target.checked })} style={{ width: 20, height: 20, accentColor: 'var(--pink)' }} />
               🤖 本人から、AI（2ショット）で使ってよいとOKをもらっている
@@ -4010,7 +4015,7 @@ function FriendsView({ state, parts, actions, notify, goTab, pendingCode, clearP
                     <span className="friend-main">
                       <b>{f.name}</b>
                       {f.featuredTitle && <span className="ftitle">🎖️ {f.featuredTitle}</span>}
-                      <small>{f.local ? 'ローカルフレンド' : `パーツ ${f.hidden?.parts ? '🔒非公開' : `${f.partsCount}/${f.partsTotal}`}・称号 ${f.hidden?.titles ? '🔒非公開' : f.titleCount}`}{f.aiOk ? '・🤖AI OK' : '・🚫AI NG'}</small>
+                      <small>{f.local ? 'ローカルフレンド' : `パーツ ${f.hidden?.parts ? '🔒非公開' : `${f.partsCount}/${f.partsTotal}`}・称号 ${f.hidden?.titles ? '🔒非公開' : f.titleCount}`}{AI_FEATURES_ENABLED ? (f.aiOk ? '・🤖AI OK' : '・🚫AI NG') : ''}</small>
                     </span>
                     <span className="chev" aria-hidden="true">{open ? '▲' : '▼'}</span>
                   </button>
@@ -5463,7 +5468,7 @@ function AboutSection({ onOpenGuide }) {
 
 const GUIDE_STEPS = [
   { icon: '🎀', title: 'マイキャラ＆所持パーツを登録しよう', text: 'まずはマイキャラのプロフィールと、持っているパーツ・称号をチェック！コンプ率もひと目でわかります。' },
-  { icon: '👗', title: 'コーデ試着＆フレンド名刺を作ろう', text: '手持ちパーツでコーデを試着したり、自分だけの可愛いフレンド名刺画像を保存できます。' },
+  { icon: '💌', title: 'フレンド名刺を作ろう', text: '自分のマイキャラ画像で、可愛いフレンド名刺画像を作って保存できます。' },
   { icon: '🆔', title: 'フレンドIDでかんたん交換！', text: '8文字のフレンドIDやQRコードを見せるだけで、かんたんにフレンド登録！データは端末に保存されるので安心です（機種変更時はバックアップ保存がおすすめ）。' },
 ];
 
@@ -5643,8 +5648,12 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
         )}
       </section>
 
-      <SectionTitle icon="🤖" title="AIの使用" sub="同意したときだけ、AIを使う機能が使えます" />
-      <AiSettings profile={state.profile} actions={actions} notify={notify} />
+      {AI_FEATURES_ENABLED && (
+        <>
+          <SectionTitle icon="🤖" title="AIの使用" sub="同意したときだけ、AIを使う機能が使えます" />
+          <AiSettings profile={state.profile} actions={actions} notify={notify} />
+        </>
+      )}
 
       <SectionTitle icon="🔐" title="アプリロック（パスコード設定）" sub="スマホを貸すときも安心" />
       <LockSettings lockCtl={lockCtl} notify={notify} />
