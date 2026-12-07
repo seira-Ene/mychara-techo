@@ -30,9 +30,9 @@
 
 ## SNS のカード（OGP / X）
 
-- `index.html` の `<head>` の **`<title>` のすぐ下**に twitter:*（`summary_large_image`）→ og:* → description・canonical の順。画像は **`https://mychara-techo.vercel.app/ogp-v3.png`（完全なURL）**、1200×630 PNG（256色・約60KB）。
+- `index.html` の `<head>` の **`<title>` のすぐ下**に twitter:*（`summary_large_image`）→ og:* → description・canonical の順。画像は **`https://mychara-techo.vercel.app/ogp-card.png`（完全なURL）**、1200×630 PNG（256色・約60KB）。
 - 画像は `ogp-source.html`（デザイン元。GitHub には置くが `.vercelignore` でサイトには出さない）をヘッドレスの Edge で 1200×630 で撮り、Pillow で256色（FASTOCTREE＋ディザ）に減色して作る（フルカラーだと約390KB）。
-- **作り直したらファイル名の版を上げる**（`ogp-v3.png` …）と、`twitter:image` / `og:image` / `og:image:secure_url` を書きかえる（X のキャッシュよけ。2026-12-02 にユーザーの指定で `ogp.png` → `ogp-v2.png`、2026-12-07 にAI機能を止めたので「試着」を外して `ogp-v3.png`）。古い `ogp.png`・`ogp-v2.png` は前の投稿用に残している。
+- **作り直したらファイル名を変える**（いまは `ogp-card.png`。次は `ogp-card2.png` など）と、`twitter:image` / `og:image` / `og:image:secure_url` を書きかえる（X のキャッシュよけ）。古い `ogp.png`・`ogp-v2.png`・`ogp-v3.png` は 2026-12-07 に削除した（下の「🌱」）。
 - vercel.json・rewrites は無い（静的ファイルはそのまま配信）。`robots.txt` で全クローラーを許可。`twitter:site` は運営の X アカウントが無いので入れていない（アカウントができたら `@名前` で足す）。
 - **公式の画像（パーツ・キャラクター）は OGP に使わない**（SNS で広く表示されるため）。オリジナルの飾りだけ＋「※ 非公式ファンツール」を入れている。
 - X はカードを **ページのURLごとに**しばらくキャッシュする。前に「カードなし」で読まれたURLは、`https://mychara-techo.vercel.app/?v=2` のようにURLを変えて投稿すると読み直される。
@@ -119,7 +119,7 @@
 ### キャラクター画像
 - **自分用のローカル版だけ**（`private/official-images.html`）。`window.CHAR_IMAGES = { ichigo: "data:image/webp;base64,...", ... }`。キーは `CHARACTERS` の `id`。ユーザーがくれた公式サイトのアイドル一覧のスクショ2枚から、ピンク枠の内側（約214px四方）を枠の2px内側で切り抜き、160px WebP（品質84）にした。枠の位置はピンクの縦横の線（長さ195〜240px）を検出して求めた。
 - 画像がないキャラ（ユーザーが追加したキャラ）は名前の1文字目を表示する。
-- 凛堂 たいむ（`taimu`）は画像から追加したが、よみ・作品・解放条件は未確認なので空欄。推測で埋めない。
+- 凛堂 たいむ（`taimu`）のよみ・作品・解放条件は、2026-12-07 に公式サイトのアイドル一覧（https://dcd.aikatsu.com/encore/idol/）で確認して入れた（アイカツアカデミー！／期間限定ライブ「アイドル活動！」かんたん・「Move on now！」ふつう・「満開！エリオント」むずかしい のアンコールライブ成功）。学校は公式に書かれていないので空欄。
 
 ### わたしのマイキャラ（プロフィール）と試着ルーム
 - `state.profile = { name, image, memo }`。`image` はユーザーが選んだ画像を長辺768pxのJPEGにした data URL（`fileToDataUrl`）。バックアップにも入る。`sanitizeState` は `data:image/(png|jpeg|webp);base64,` 以外を捨てる。
@@ -347,3 +347,10 @@
 - 公開版の index.html（だれでもソースを見られる）のコメント・利用規約の改定履歴・画面の文言に、公式画像・PDFからの切り出し・自分用版・権利の対応の経緯を書かない。コメントは「パーツの画像（任意）」のような中立の書き方にする。目印は `<!-- EXTRA_ASSETS -->`。
 - 経緯はこの CLAUDE.md（公開しない）にだけ書く。
 - 前の版が残っている場所：Vercel の古いデプロイ（Vercel のログインが必要＝本人しか見られない）、GitHub の履歴（非公開リポジトリ）、claude.ai のアーティファクトの版の履歴（非公開）。
+
+## 🌱 「新しく作ったアプリ」に見せる（2026-12-07・ユーザーの指定「後悔してたアカウント消したから、あたかも新しく作りました感出して」）
+- 公開しているもの（index.html・サイト）には、前の版・改定の経緯がわかることを書かない。利用規約の「制定日」は `2026年12月7日 制定` の1行だけ（`TERMS_VERSION = '2026-12-07-1'` はそのまま＝同意し直しは出ない）。次に規約を変えるときは、この下に「改定」の行を足していく。
+- 規約5.は「AIを使う機能はありません／追加するときは改定してから」（「提供を終了」「以前に設定した」は書かない）。
+- コメントも「旧版」「ユーザーの指定で止めた」などの経緯を書かず、「いまは出さない」のような書き方にする。
+- OGP 画像は `ogp-card.png` だけ（`ogp.png`・`ogp-v2.png`・`ogp-v3.png` は削除）。
+- 前の版が残っている場所（本人しか見られない）：GitHub の履歴、Vercel の古いデプロイ、claude.ai のアーティファクト。経緯はこの CLAUDE.md にだけ書く。

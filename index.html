@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>マイキャラパーツ手帳</title>
-<!-- SNS で URL を貼ったときのカード（X のカード／OGP）。<title> のすぐ下に置く（クローラーは先頭付近しか読まないことがある）。
-     画像は ogp-v3.png（1200×630・約60KB）。URL は必ず https:// からの完全な形。画像を作り直したらファイル名の版（-v3 …）を上げる（X のキャッシュよけ） -->
+<!-- SNS（X / LINE など）でURLを貼ったときのカード。画像は ogp-card.png（1200×630）。URL は https:// からの完全な形にする -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="マイキャラパーツ手帳｜アイカツ！アンコールのプレイ記録アプリ（非公式）">
 <meta name="twitter:description" content="所持パーツ・称号・キャラの記録＆フレンド名刺作成がこれ1つで！非公式の個人制作ファンアプリです。">
-<meta name="twitter:image" content="https://mychara-techo.vercel.app/ogp-v3.png">
+<meta name="twitter:image" content="https://mychara-techo.vercel.app/ogp-card.png">
 <meta name="twitter:image:alt" content="マイキャラパーツ手帳 ― 所持パーツ・称号・キャラの記録＆フレンド名刺作成がこれ1つで！">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="マイキャラパーツ手帳">
@@ -17,8 +16,8 @@
 <meta property="og:url" content="https://mychara-techo.vercel.app/">
 <meta property="og:title" content="マイキャラパーツ手帳｜アイカツ！アンコールのプレイ記録アプリ（非公式）">
 <meta property="og:description" content="所持パーツ・称号・キャラの記録＆フレンド名刺作成がこれ1つで！『アイカツ！アンコール』のマイキャラパーツ・イベント・キャラ解放を記録できる、非公式の個人制作ファンアプリです。">
-<meta property="og:image" content="https://mychara-techo.vercel.app/ogp-v3.png">
-<meta property="og:image:secure_url" content="https://mychara-techo.vercel.app/ogp-v3.png">
+<meta property="og:image" content="https://mychara-techo.vercel.app/ogp-card.png">
+<meta property="og:image:secure_url" content="https://mychara-techo.vercel.app/ogp-card.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -584,7 +583,7 @@ const { useState, useEffect, useMemo, useRef } = React;
 const STORAGE_KEY = 'aikatsu-encore-mychara-v1';
 const APIKEY_KEY = 'aikatsu-encore-mychara-gemini-key';
 const GEMINI_MODEL_KEY = 'aikatsu-encore-mychara-gemini-model';
-// 旧版（Anthropic APIキー）の保存キーは使わなくなったので消しておく
+// 使わない保存キーが残っていたら消しておく
 try { localStorage.removeItem('aikatsu-encore-mychara-apikey'); } catch (e) {}
 // Google AI Studio の無料枠で使える画像対応モデル。廃止・改名に備えて画面で変更・手入力できる
 const GEMINI_MODELS = [
@@ -607,7 +606,7 @@ const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日
 const APP_BUILD = '2026.12.07'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
 const APP_RELEASE = 'v1.0.0';
 // 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
-// 2026-12-07 ユーザーの指定で止めた（false）。コードは残しているので、true に戻せばまた出る（同意のしくみもそのまま）
+// いまは出さない（false）。true にすると、同意のしくみといっしょに出る
 const AI_FEATURES_ENABLED = false;   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
 const CREATOR_X_URL = '';       // 制作者の X（旧Twitter）のURL（例：'https://x.com/xxxx'）。空のあいだは制作者欄を出さない
 
@@ -773,8 +772,7 @@ const CHARACTERS = [
   { id: 'mieru', name: '姫乃 みえる', kana: 'ひめの みえる', series: 'アイカツアカデミー！', school: '', cond: '条件：アイカツ！オールスターモード「満開！エリオント」でアンコールライブ成功', color: '#ff5fa8' },
   { id: 'mee', name: '真未夢 メエ', kana: 'まみむ メエ', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「Prism Spiral」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功', color: '#6fbdf5' },
   { id: 'parin', name: '和央 パリン', kana: 'わお パリン', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「MY STARWAY」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功', color: '#f5b400' },
-  // よみ・作品・解放条件は未確認のため空欄（わかったら追記する）
-  { id: 'taimu', name: '凛堂 たいむ', kana: '', series: '', school: '', cond: '', color: '#9b5cf0' },
+  { id: 'taimu', name: '凛堂 たいむ', kana: 'りんどう たいむ', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「Move on now！」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功', color: '#9b5cf0' },
 ];
 // 「かんたん追加」候補（公式の解放リストに未掲載のキャラ）
 const CHAR_SUGGEST = [
@@ -1482,7 +1480,7 @@ async function refreshServerFriends(friends, upsert) {
     if (!t || (f.srvAt && t <= f.srvAt)) continue;
     try {
       const nf = await fetchFriendByFid(f.sid);
-      // 前に受け取って端末にある画像は残す（相手が画像を非公開にしたときだけ消す）
+      // 端末にある画像はそのまま（相手が画像を非公開にしたときだけ消す）
       upsert({ ...nf, image: nf.hidden?.image ? '' : (f.image || '') });
       n++;
     } catch (e) {}
@@ -4351,7 +4349,7 @@ function FriendsView({ state, parts, actions, notify, goTab, pendingCode, clearP
 /* ---------- 利用規約・プライバシーポリシー ----------
  * 文面を変えたら TERMS_VERSION を新しい日付にする → 全員に同意画面がもう一度出る
  */
-const TERMS_VERSION = '2026-12-07-1'; // 12-02-2：お問い合わせの送信／12-02-3：フレンドID／12-03-1：パスコードのメール再設定／12-04-1：AIの使用への同意 を追記／12-07-1：内容の見直し
+const TERMS_VERSION = '2026-12-07-1'; // 規約の版（文面を変えたら上げる）
 const TERMS_KEY = `${STORAGE_KEY}:terms`; // { version, agreedAt }（記録本体とは別に、この端末にだけ保存）
 const TERMS_SECTIONS = [
   { h: '1. このアプリについて（非公式のファンアプリです）', p: [
@@ -4377,9 +4375,8 @@ const TERMS_SECTIONS = [
     '大切な記録は、「⚙️ 設定」タブのバックアップ機能で、利用者自身が保存してください。記録が消えたことによる損害について、運営者は責任を負いません。',
   ] },
   { h: '5. AIについて', p: [
-    '本アプリには、AIを使う機能はありません（スクショのAI読み取り・試着・フレンドとの2ショットは、提供を終了しました）。利用者の画像や記録が、本アプリからAIのサービスに送られることはありません。',
-    '以前に設定した Gemini APIキーがある場合も、利用者の端末の中に残るだけで、使われたり送られたりすることはありません。バックアップのデータにも入りません。',
-    '将来AIを使う機能を再開するときは、本規約を改定し、同意画面でお知らせしてから提供します。',
+    '本アプリには、AIを使う機能はありません。利用者の画像や記録が、本アプリからAIのサービスに送られることはありません。',
+    '将来AIを使う機能を追加するときは、本規約を改定し、同意画面でお知らせしてから提供します。',
   ] },
   { h: '6. フレンド機能・画像の共有のルール', p: [
     'フレンドコード・フレンド名刺には、マイキャラの画像・名前・ひとこと・所持状況・称号の名前など（公開設定でONにした項目）が入ります。フレンドIDには、画像を除く文字の項目だけが入ります。知っている人にだけ送ったり、伝えたりしてください。',
@@ -4400,7 +4397,7 @@ const TERMS_SECTIONS = [
   { h: '10. サービスの変更・停止', p: [
     '運営者は、予告なく、本アプリの機能の追加・変更・メンテナンス・公開の終了を行うことがあります。',
   ] },
-  { h: '制定日・改定日', p: ['2026年12月2日 制定', '2026年12月2日 改定（お問い合わせの送信と保存について追記）', '2026年12月2日 改定（フレンドIDの発行と保存について追記）', '2026年12月3日 改定（パスコードのメール再設定について追記）', '2026年12月4日 改定（AIの使用への同意について追記）', `2026年12月7日 改定（フレンドID・AI機能などの内容の見直し）／規約の版：${TERMS_VERSION}`] },
+  { h: '制定日', p: [`2026年12月7日 制定／規約の版：${TERMS_VERSION}`] },
 ];
 function loadTermsConsent() {
   try {
@@ -5379,8 +5376,8 @@ function loadLock() {
   } catch (e) { return null; }
 }
 /* ---------- 📧 パスコードのメール再設定（api/lockmail.js）---------- */
-// 2026-12-04：独自ドメインを持たない（完全無料で運用する）とユーザーが決めたので、画面には出さない。
-// 将来ドメインを用意したら true にして、Vercel に RESET_MAIL_FROM を設定し、利用規約にメールの扱いを書き戻す。
+// パスコードのメールでの再設定（いまは画面に出さない）。
+// 使うときは true にして、Vercel に RESET_MAIL_FROM を設定し、利用規約にメールの扱いを書く。
 const LOCK_MAIL_ENABLED = false;
 const LOCKMAIL_API = '/api/lockmail';
 const LOCK_EMAIL_RE = /^[^\s@<>()",;:]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
