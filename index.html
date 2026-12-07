@@ -423,6 +423,7 @@ button.mini-chip:hover{border-color:var(--pink)}
 @keyframes guideFade{from{opacity:0}to{opacity:1}}
 @keyframes guideIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.guide-overlay,.guide-step{animation:none}}
+.use-note{font-size:12px;line-height:1.6;color:var(--muted);background:var(--surface2);border:1px dashed var(--border);border-radius:10px;padding:6px 10px;margin:8px 0 0}
 .admin-area{margin-top:6px;text-align:center}
 .app-info{border:none;background:none;color:var(--muted);font-size:12px;font-weight:700;padding:6px 8px;border-radius:10px}
 .app-info:hover{background:var(--surface2)}
@@ -608,7 +609,7 @@ const CONTACT_FORM_URL = '';
 const CONTACT_API = '/api/contact';
 const INBOX_API = '/api/inbox';
 const REPLIES_API = '/api/replies';
-// 🆔 フレンドID（api/card.js）：8文字のIDを伝えるだけで、SNSなしで高画質のフレンドカードを受け渡す
+// 🆔 フレンドID（api/card.js）：8文字のIDを伝えるだけで、SNSなしでフレンドカード（文字の情報だけ・画像なし）を受け渡す
 const CARD_API = '/api/card';
 const FID_RE = /^[2-9A-HJ-NP-Z]{8}$/; // 0/O・1/I など見まちがえやすい文字は使わない
 const normFid = v => String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
@@ -636,7 +637,7 @@ const SITE_CONFIG = {
     { q: 'スクショのAI読み取りにお金はかかりますか？', a: 'Google AI Studio の無料のGemini APIキーで使えます（1日に使える回数に上限があります）。キーは「とうろく」タブで設定してね。' },
     { q: '試着（APIでの画像生成）が無料のキーで動きません', a: 'Gemini APIの画像生成モデルは無料枠では使えません。試着ルームの「🆓 APIキーなしで試着（Geminiアプリ用）」を使うと、無料のGeminiアプリで試着できます。' },
     { q: 'お問い合わせのお返事はどこで見られますか？', a: '「📨 送信する」で送ったお問い合わせへのお返事は、送ったときと同じ端末・ブラウザでアプリを開くと、上に「📬 お返事が届きました」と出て、「⚙️ 設定」タブの「お問い合わせの履歴・運営からのお返事」で読めます。' },
-    { q: 'フレンドの画像をきれいに届けるには？', a: 'フレンドタブの「🆔 フレンドIDを発行する」がいちばんかんたんです。8文字のIDを伝えるだけで、SNSを使わずに高画質の写真ごと登録してもらえて、カードを変えると相手の画面も自動で新しくなります。LINEなどで送りたいときは「🪪 高画質フレンド名刺」を画像として送ってね。' },
+    { q: 'フレンドの画像をきれいに届けるには？', a: 'フレンドタブの「🪪 高画質フレンド名刺」を作って、LINEなどで画像として送ってね。相手はその画像を選ぶだけで、写真ごと登録できます。「🆔 フレンドID」は文字の情報（マイキャラ名・所持パーツなど）だけを送る方法で、画像は届きません。' },
   ],
 };
 /* SITE_CONFIG_END */
@@ -665,13 +666,13 @@ const TYPES = {
 const TYPE_KEYS = ['cute', 'cool', 'sexy', 'pop'];
 
 const CAMPAIGNS = [
-  { id: 'hajimaru', kind: 'event', name: 'はじまるよ♪アイカツ！アンコール', desc: 'イベントポイント達成＆アンコールステージクリアでもらえる' },
-  { id: 'mee', kind: 'event', name: 'メエちゃんとアイカツ！', desc: 'きかんげんていライブ／アンコールステージクリアでもらえる' },
-  { id: 'parin', kind: 'event', name: 'パリンちゃんとアイカツ！', desc: 'きかんげんていライブ／アンコールステージクリアでもらえる' },
-  { id: 'taimu', kind: 'event', name: 'たいむちゃんとアイカツ！', desc: 'きかんげんていライブ／アンコールステージクリアでもらえる' },
-  { id: '1dan', kind: 'stamp', name: '1弾アイカツ！スタンプ', desc: 'アイカツ！スタンプの報酬' },
-  { id: 'minarai', kind: 'stamp', name: 'みならいアイドルおうえん！アイカツ！スタンプ', desc: 'アイカツ！スタンプの報酬' },
-  { id: 'halloween', kind: 'stamp', name: 'ハロウィンアイカツ！スタンプ', desc: 'アイカツ！スタンプの報酬' },
+  { id: 'hajimaru', kind: 'event', name: 'はじまるよ♪アイカツ！アンコール', desc: '入手：イベントポイント達成・アンコールステージクリア' },
+  { id: 'mee', kind: 'event', name: 'メエちゃんとアイカツ！', desc: '入手：期間限定ライブ・アンコールステージクリア' },
+  { id: 'parin', kind: 'event', name: 'パリンちゃんとアイカツ！', desc: '入手：期間限定ライブ・アンコールステージクリア' },
+  { id: 'taimu', kind: 'event', name: 'たいむちゃんとアイカツ！', desc: '入手：期間限定ライブ・アンコールステージクリア' },
+  { id: '1dan', kind: 'stamp', name: '1弾アイカツ！スタンプ', desc: '入手：アイカツ！スタンプの報酬' },
+  { id: 'minarai', kind: 'stamp', name: 'みならいアイドルおうえん！アイカツ！スタンプ', desc: '入手：アイカツ！スタンプの報酬' },
+  { id: 'halloween', kind: 'stamp', name: 'ハロウィンアイカツ！スタンプ', desc: '入手：アイカツ！スタンプの報酬' },
 ];
 
 const L = (no, name, cat, type, level) => ({ id: 'p' + no, no, name, cat, method: 'level', type, level });
@@ -752,16 +753,16 @@ const BASE_PARTS = [
 
 // 公式サイト（dcd.aikatsu.com/encore/idol/）の登場キャラクター＆解放条件
 const CHARACTERS = [
-  { id: 'ichigo', name: '星宮 いちご', kana: 'ほしみや いちご', series: 'アイカツ！', school: 'スターライト学園', cond: '1弾からあそべるよ！（初期解放）', color: '#ff6fae', initial: true },
-  { id: 'aoi', name: '霧矢 あおい', kana: 'きりや あおい', series: 'アイカツ！', school: 'スターライト学園', cond: '1弾からあそべるよ！（初期解放）', color: '#4aa8ff', initial: true },
-  { id: 'ran', name: '紫吹 蘭', kana: 'しぶき らん', series: 'アイカツ！', school: 'スターライト学園', cond: 'テレビアニメ アイカツ！モードでアンコールライブが成功するとあそべるよ！', color: '#a46bff' },
-  { id: 'akari', name: '大空 あかり', kana: 'おおぞら あかり', series: 'アイカツ！', school: 'スターライト学園', cond: 'アイカツ！オールスターモードの「Du-Du-Wa DO IT!!」のアンコールライブが成功するとあそべるよ！', color: '#ff9a3d' },
-  { id: 'noel', name: '音城 ノエル', kana: 'おとしろ ノエル', series: 'アイカツ！', school: 'ドリームアカデミー', cond: 'アイカツ！オールスターモードの「トワイライトエトランゼ」のアンコールライブが成功するとあそべるよ！', color: '#e0a800' },
-  { id: 'raki', name: '姫石 らき', kana: 'きせき らき', series: 'アイカツオンパレード！', school: 'スターハーモニー学園', cond: 'アイカツ！オールスターモードの「君のEntrance」のアンコールライブが成功するとあそべるよ！', color: '#ff7a7a' },
-  { id: 'hana', name: 'ハナ', kana: 'はな', series: 'アイカツプラネット！', school: '', cond: 'アイカツ！オールスターモードの「HAPPY∞アイカツ！」のアンコールライブが成功して、スコアが40000以上とれるとあそべるよ！', color: '#ff7fd0' },
-  { id: 'mieru', name: '姫乃 みえる', kana: 'ひめの みえる', series: 'アイカツアカデミー！', school: '', cond: 'アイカツ！オールスターモードの「満開！エリオント」のアンコールライブが成功するとあそべるよ！', color: '#ff5fa8' },
-  { id: 'mee', name: '真未夢 メエ', kana: 'まみむ メエ', series: 'アイカツアカデミー！', school: '', cond: '「きかんげんていライブ」で アイドル活動！（かんたん）／Prism Spiral（ふつう）／満開！エリオント（むずかしい）のアンコールライブが成功するとあそべるよ！', color: '#6fbdf5' },
-  { id: 'parin', name: '和央 パリン', kana: 'わお パリン', series: 'アイカツアカデミー！', school: '', cond: '「きかんげんていライブ」で アイドル活動！（かんたん）／MY STARWAY（ふつう）／満開！エリオント（むずかしい）のアンコールライブが成功するとあそべるよ！', color: '#f5b400' },
+  { id: 'ichigo', name: '星宮 いちご', kana: 'ほしみや いちご', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：なし（初期解放）', color: '#ff6fae', initial: true },
+  { id: 'aoi', name: '霧矢 あおい', kana: 'きりや あおい', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：なし（初期解放）', color: '#4aa8ff', initial: true },
+  { id: 'ran', name: '紫吹 蘭', kana: 'しぶき らん', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：テレビアニメ アイカツ！モードでアンコールライブ成功', color: '#a46bff' },
+  { id: 'akari', name: '大空 あかり', kana: 'おおぞら あかり', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：アイカツ！オールスターモード「Du-Du-Wa DO IT!!」でアンコールライブ成功', color: '#ff9a3d' },
+  { id: 'noel', name: '音城 ノエル', kana: 'おとしろ ノエル', series: 'アイカツ！', school: 'ドリームアカデミー', cond: '条件：アイカツ！オールスターモード「トワイライトエトランゼ」でアンコールライブ成功', color: '#e0a800' },
+  { id: 'raki', name: '姫石 らき', kana: 'きせき らき', series: 'アイカツオンパレード！', school: 'スターハーモニー学園', cond: '条件：アイカツ！オールスターモード「君のEntrance」でアンコールライブ成功', color: '#ff7a7a' },
+  { id: 'hana', name: 'ハナ', kana: 'はな', series: 'アイカツプラネット！', school: '', cond: '条件：アイカツ！オールスターモード「HAPPY∞アイカツ！」でアンコールライブ成功＋スコア40000以上', color: '#ff7fd0' },
+  { id: 'mieru', name: '姫乃 みえる', kana: 'ひめの みえる', series: 'アイカツアカデミー！', school: '', cond: '条件：アイカツ！オールスターモード「満開！エリオント」でアンコールライブ成功', color: '#ff5fa8' },
+  { id: 'mee', name: '真未夢 メエ', kana: 'まみむ メエ', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「Prism Spiral」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功', color: '#6fbdf5' },
+  { id: 'parin', name: '和央 パリン', kana: 'わお パリン', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「MY STARWAY」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功', color: '#f5b400' },
   // 公式アイドル一覧の画像から追加。よみ・作品・解放条件は未確認のため空欄（わかったら追記する）
   { id: 'taimu', name: '凛堂 たいむ', kana: '', series: '', school: '', cond: '', color: '#9b5cf0' },
 ];
@@ -1418,7 +1419,7 @@ function friendFromMeta(json, image) {
   if (!f) throw new Error('フレンドデータの中身が正しくありません。');
   return f;
 }
-/* ---------- 🆔 フレンドID（サーバー経由・SNSなし・高画質） ---------- */
+/* ---------- 🆔 フレンドID（サーバー経由・SNSなし・文字の情報だけ。ゲーム画面の画像はサーバーに置かない） ---------- */
 async function cardApi(body) {
   let r;
   try { r = await fetch(CARD_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
@@ -1444,37 +1445,20 @@ function findFid(text) {
 }
 // 内容が変わったかを見分ける短い値（変わったときだけサーバーを更新する）
 function cardSig(info) {
-  const s = JSON.stringify({ ...info, image: info.image ? `${info.image.length}:${info.image.slice(-64)}` : '' });
+  const s = JSON.stringify({ ...info, image: '', crop: undefined }); // 画像は送らないので、画像が変わっても更新しない
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(36) + ':' + s.length;
 }
-// サーバーに置くカード：フレンドコードと同じ短いキーの JSON ＋ 768px の正方形画像（名刺から取りこむ写真と同じ大きさ）
+// サーバーに置くカード：フレンドコードと同じ短いキーの JSON だけ（2026-12-07〜 画像は入れない。
+// マイキャラ画像はゲーム画面なので、運営のサーバーに保存・配布しない。画像を送りたい人は名刺画像やコードで直接送る）
 async function buildCardUpload(info) {
   const meta = { v: 1, id: info.id, n: info.n, g: info.g, pc: info.pc, pt: info.pt, tc: info.tc, ft: info.ft, tl: info.tl, cu: info.cu, b: info.b, ai: info.ai, hid: info.hid && info.hid.length ? info.hid : undefined };
-  let image = '';
-  if (info.image) {
-    const src = await cropSquareCanvas(info.image, info.crop, FRIEND_PHOTO_PX);
-    const MAX = 290000;
-    outer: for (const size of [FRIEND_PHOTO_PX, 640, 512]) {
-      const cv = document.createElement('canvas');
-      cv.width = cv.height = Math.min(size, src.width);
-      const ctx = cv.getContext('2d');
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(src, 0, 0, cv.width, cv.height);
-      for (const q of [0.92, 0.86, 0.8, 0.7]) {
-        let url = cv.toDataURL('image/webp', q);
-        if (!url.startsWith('data:image/webp')) url = cv.toDataURL('image/jpeg', q); // WebP を作れないブラウザ（Safariなど）
-        if (url.length <= MAX) { image = url; break outer; }
-      }
-    }
-    if (!image) throw new Error('画像を小さくできませんでした。');
-  }
-  return { meta: JSON.parse(JSON.stringify(meta)), image };
+  return { meta: JSON.parse(JSON.stringify(meta)), image: '' };
 }
 async function fetchFriendByFid(fid) {
   const j = await cardApi({ action: 'get', fid });
-  const f = friendFromMeta(j.card.meta, j.card.image || '');
+  const f = friendFromMeta(j.card.meta, ''); // サーバーからは画像を受け取らない
   return { ...f, sid: j.fid, srvAt: j.card.updatedAt || '', customImage: false };
 }
 // フレンドIDで登録したフレンドのうち、相手が更新した人だけ新しいカードを取りにいく
@@ -1486,7 +1470,12 @@ async function refreshServerFriends(friends, upsert) {
   for (const f of list) {
     const t = stamps?.[f.sid];
     if (!t || (f.srvAt && t <= f.srvAt)) continue;
-    try { upsert(await fetchFriendByFid(f.sid)); n++; } catch (e) {}
+    try {
+      const nf = await fetchFriendByFid(f.sid);
+      // 前に受け取って端末にある画像は残す（相手が画像を非公開にしたときだけ消す）
+      upsert({ ...nf, image: nf.hidden?.image ? '' : (f.image || '') });
+      n++;
+    } catch (e) {}
   }
   return n;
 }
@@ -1924,7 +1913,7 @@ function Header({ parts, owned }) {
       <span className="spark s3" aria-hidden="true">✧</span>
       <div className="hero-top">
         <div className="logo">
-          <span className="logo-sub">アイカツ！アンコール</span>
+          <span className="logo-sub">アイカツ！アンコール 非公式ファンツール</span>
           <h1>マイキャラパーツ手帳</h1>
         </div>
         <div className="ring" style={{ '--p': pct }} role="img" aria-label={`コンプリート率 ${pct}%`}>
@@ -2070,6 +2059,7 @@ function GeminiSteps({ sheet, err, prompt, filePrefix, notify, imgAlt }) {
           <a className="btn primary sm" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">✨ Geminiを開く ↗</a>
           <a className="btn ghost sm" href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studioで開く ↗</a>
         </div>
+        <UseNote text={AI_IMAGE_NOTE} />
       </li>
     </ol>
   );
@@ -2221,6 +2211,7 @@ function TryOnRoom({ parts, owned, profile, actions, goTab, notify }) {
                   <button className="btn ghost sm" onClick={save}>💾 画像を保存</button>
                 </div>
               )}
+              <UseNote text={AI_IMAGE_NOTE} />
 
               <details className="howto">
                 <summary>画像生成の設定・注意</summary>
@@ -3428,11 +3419,12 @@ function FriendIdBox({ info, pub, actions, notify }) {
   const doCopy = async (text, label) => notify((await copyText(text)) ? `${label}をコピーしました 📋` : 'コピーできませんでした');
   return (
     <div className="fid-box">
-      <div className="meishi-head">🆔 フレンドIDで送る（SNSいらず・高画質）</div>
+      <div className="meishi-head">🆔 フレンドIDで送る（SNSいらず・文字の情報だけ）</div>
       {!pub ? (
         <>
           <p className="hint" style={{ margin: '2px 0 8px' }}>
-            8文字のIDを相手に伝えるだけで、<b>マイキャラ写真（{FRIEND_PHOTO_PX}px）ごと高画質で</b>フレンド登録してもらえます。口で伝えても、ゲーム内やメモに書いても、QRコードを見せてもOK。
+            8文字のIDを相手に伝えるだけで、<b>マイキャラ名・ひとこと・称号・所持パーツなどの文字の情報</b>でフレンド登録してもらえます。口で伝えても、ゲーム内やメモに書いても、QRコードを見せてもOK。
+            <b>画像は送りません</b>（画像も送りたいときは、下の「🪪 フレンド名刺」や文字のコードを使ってね）。
             カードを変えると、登録してくれたフレンドの画面も<b>自動で新しくなります</b>。
           </p>
           <LimitedNote feature="friendcard" />
@@ -3440,7 +3432,7 @@ function FriendIdBox({ info, pub, actions, notify }) {
             {busy ? '発行中…' : '🆔 フレンドIDを発行する'}
           </button>
           <p className="hint" style={{ margin: '6px 0 0' }}>
-            発行すると、マイキャラ名と公開設定でONにした項目（{SHARE_ITEMS.filter(x => !info.hid.includes(x.k)).map(x => x.label).join('・') || 'なし'}）が運営のサーバーに保存され、IDを知っている人なら見られるようになります。いつでも削除できます。
+            発行すると、マイキャラ名と公開設定でONにした項目（{SHARE_ITEMS.filter(x => x.k !== 'image' && !info.hid.includes(x.k)).map(x => x.label).join('・') || 'なし'}）が運営のサーバーに保存され、IDを知っている人なら見られるようになります。マイキャラ画像は保存しません。いつでも削除できます。
           </p>
         </>
       ) : (
@@ -3500,6 +3492,7 @@ function FriendCardMaker({ info, notify }) {
   return (
     <div className="meishi">
       <div className="meishi-head">🪪 高画質フレンド名刺（画像1枚で送る）</div>
+      <UseNote text={SHARE_IMAGE_NOTE} />
       <p className="hint" style={{ margin: '2px 0 8px' }}>マイキャラ写真（1000px）とQRコードを1枚にまとめた画像です。相手はこの画像を選ぶだけで、<b>最初から高画質のまま</b>フレンド登録できます。</p>
       <LimitedNote feature="friendcard" />
       <button className="btn primary block" style={{ marginTop: 0 }} disabled={busy || isLimited('friendcard')} onClick={make}>
@@ -3600,6 +3593,7 @@ function MyFriendCard({ state, actions, notify, goTab }) {
         {CONTACT_API_ENABLED && <div className="meishi-head" style={{ marginTop: 14 }}>📷 画像やコードで送る（LINEなどで送りたいとき）</div>}
         <FriendCardMaker info={info} notify={notify} />
         <div className="meishi-head" style={{ marginTop: 14 }}>💬 文字のコードで送る（サッと送りたいとき）</div>
+        <UseNote text={SHARE_IMAGE_NOTE} />
         {info.image && (
           <div className="seg" role="group" aria-label="画像の画質" style={{ marginTop: 8 }}>
             <button className={quality === 'line' ? 'on' : ''} aria-pressed={quality === 'line'} onClick={() => actions.updateProfile({ cardQuality: 'line' })}>💬 LINE向け（標準）</button>
@@ -3731,7 +3725,7 @@ function AddFriendPanel({ state, actions, notify, pendingCode, clearPending }) {
               </div>
             </label>
           </form>
-          <p className="hint" style={{ margin: '6px 0 0' }}>フレンドに教えてもらった8文字のIDを入れるだけで、高画質の写真ごと登録できます。相手がカードを変えると、自動で新しくなります。</p>
+          <p className="hint" style={{ margin: '6px 0 0' }}>フレンドに教えてもらった8文字のIDを入れるだけで、マイキャラ名や所持パーツなどの文字の情報を登録できます（画像は届きません）。相手がカードを変えると、自動で新しくなります。</p>
           <div className="or-line"><span>または、名刺画像・リンク・コードから</span></div>
         </>
       )}
@@ -3756,7 +3750,7 @@ function AddFriendPanel({ state, actions, notify, pendingCode, clearPending }) {
             pc={preview.f.partsCount} pt={preview.f.partsTotal} tc={preview.f.titleCount} cu={preview.f.charsUnlocked} hidden={preview.f.hidden} ai={!!preview.f.aiOk} />
           {preview.fromServer && (
             <p className="hint" style={{ margin: '8px 0 0' }}>
-              🆔 フレンドID {fmtFid(preview.f.sid)} から受け取りました{preview.f.image ? `（写真 ${FRIEND_PHOTO_PX}px の高画質）` : preview.f.hidden?.image ? '（このフレンドは画像を非公開にしています）' : ''}。相手がカードを変えると、自動で新しくなります。
+              🆔 フレンドID {fmtFid(preview.f.sid)} から受け取りました（文字の情報だけ。画像はフレンドから名刺画像をもらうか、「✏️ メモ」の「📷 画像を変更」で設定できます）。相手がカードを変えると、自動で新しくなります。
             </p>
           )}
           {preview.fromCard && (
@@ -4127,7 +4121,7 @@ function TermsGate({ prev, onAgree }) {
       <header className="hero gate-hero">
         <span className="spark s1" aria-hidden="true">✦</span>
         <span className="spark s2" aria-hidden="true">♡</span>
-        <span className="logo-sub">アイカツ！アンコール</span>
+        <span className="logo-sub">アイカツ！アンコール 非公式ファンツール</span>
         <h1 className="gate-title">ようこそ！<br />マイキャラパーツ手帳へ</h1>
         <p className="gate-sub">はじめる前に、利用規約の確認をお願いします</p>
       </header>
@@ -5290,7 +5284,7 @@ function LockScreen({ lock, onUnlock, onReset, inline }) {
       <header className="hero gate-hero">
         <span className="spark s1" aria-hidden="true">✦</span>
         <span className="spark s2" aria-hidden="true">♡</span>
-        <span className="logo-sub">アイカツ！アンコール</span>
+        <span className="logo-sub">アイカツ！アンコール 非公式ファンツール</span>
         <h1 className="gate-title">マイキャラパーツ手帳</h1>
       </header>
       <main className="main">{body}</main>
@@ -5447,6 +5441,11 @@ function inspectBackup(text) {
   };
 }
 
+/* ---------- 画像を作る・送る機能の注意書き ---------- */
+const AI_IMAGE_NOTE = '※作成した画像は個人で楽しむ範囲でご利用ください。SNSへの投稿はお控えください';
+const SHARE_IMAGE_NOTE = '※SNS等に載せる際は各ゲームのガイドラインをご確認ください';
+function UseNote({ text }) { return <p className="use-note">{text}</p>; }
+
 /* ---------- ℹ️ このアプリについて・📖 かんたん使い方ガイド ---------- */
 function AboutSection({ onOpenGuide }) {
   return (
@@ -5465,7 +5464,7 @@ function AboutSection({ onOpenGuide }) {
 const GUIDE_STEPS = [
   { icon: '🎀', title: 'マイキャラ＆所持パーツを登録しよう', text: 'まずはマイキャラのプロフィールと、持っているパーツ・称号をチェック！コンプ率もひと目でわかります。' },
   { icon: '👗', title: 'コーデ試着＆フレンド名刺を作ろう', text: '手持ちパーツでコーデを試着したり、自分だけの可愛いフレンド名刺画像を保存できます。' },
-  { icon: '🆔', title: 'フレンドIDでかんたん交換！', text: '8文字のフレンドIDやQRコードを見せるだけで、高画質のままフレンド登録！データは端末に保存されるので安心です（機種変更時はバックアップ保存がおすすめ）。' },
+  { icon: '🆔', title: 'フレンドIDでかんたん交換！', text: '8文字のフレンドIDやQRコードを見せるだけで、かんたんにフレンド登録！データは端末に保存されるので安心です（機種変更時はバックアップ保存がおすすめ）。' },
 ];
 
 function GuideModal({ onClose }) {
