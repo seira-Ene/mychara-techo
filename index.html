@@ -441,7 +441,8 @@ button.mini-chip:hover{border-color:var(--pink)}
 .acct-status.bad{color:var(--danger)}
 .pass-wrap{position:relative;display:block}
 .pass-wrap .input{padding-right:46px}
-.pass-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;background:none;font-size:18px;cursor:pointer;border-radius:10px}
+.pass-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;background:none;cursor:pointer;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.pass-eye:hover,.pass-eye[aria-pressed=true]{color:var(--pink-deep)}
 .acct-rec-code{font-size:22px;letter-spacing:.06em;word-break:break-all}
 .guide-dots{display:flex;justify-content:center;gap:7px;margin-bottom:14px}
 .guide-dots span{width:8px;height:8px;border-radius:999px;background:var(--border);transition:width .2s}
@@ -6380,7 +6381,13 @@ function PassInput({ value, onChange, label, autoComplete, placeholder }) {
       <span>{label}</span>
       <span className="pass-wrap">
         <input className="input" type={show ? 'text' : 'password'} value={value} onChange={e => onChange(e.target.value)} autoComplete={autoComplete} placeholder={placeholder} maxLength={64} />
-        <button type="button" className="pass-eye" onClick={() => setShow(v => !v)} aria-label={show ? 'パスワードをかくす' : 'パスワードを表示'}>{show ? '🙈' : '👁️'}</button>
+        <button type="button" className="pass-eye" onClick={() => setShow(v => !v)} aria-label={show ? 'パスワードをかくす' : 'パスワードを表示'} aria-pressed={show}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2.5 12C4.6 7.8 8 5.5 12 5.5S19.4 7.8 21.5 12C19.4 16.2 16 18.5 12 18.5S4.6 16.2 2.5 12Z" />
+            <circle cx="12" cy="12" r="3" />
+            {show && <path d="M4 4L20 20" />}
+          </svg>
+        </button>
       </span>
     </label>
   );
