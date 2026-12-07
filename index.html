@@ -563,7 +563,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
 <!-- フレンド名刺画像：QRコードの作成（qrcode-generator）と読み取り（jsQR） -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-<!-- OFFICIAL_IMAGES：公式の画像（パーツ・キャラクター）は公開版に入れない。自分用のローカル版だけ private/official-images.html をここに差し込む（CLAUDE.md 参照） -->
+<!-- EXTRA_ASSETS -->
 <script>window.PART_IMAGES = window.PART_IMAGES || {}; window.CHAR_IMAGES = window.CHAR_IMAGES || {};</script>
 <script type="text/babel" data-presets="react">
 const { useState, useEffect, useMemo, useRef } = React;
@@ -764,7 +764,7 @@ const CHARACTERS = [
   { id: 'mieru', name: '姫乃 みえる', kana: 'ひめの みえる', series: 'アイカツアカデミー！', school: '', cond: '条件：アイカツ！オールスターモード「満開！エリオント」でアンコールライブ成功', color: '#ff5fa8' },
   { id: 'mee', name: '真未夢 メエ', kana: 'まみむ メエ', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「Prism Spiral」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功', color: '#6fbdf5' },
   { id: 'parin', name: '和央 パリン', kana: 'わお パリン', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「MY STARWAY」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功', color: '#f5b400' },
-  // 公式アイドル一覧の画像から追加。よみ・作品・解放条件は未確認のため空欄（わかったら追記する）
+  // よみ・作品・解放条件は未確認のため空欄（わかったら追記する）
   { id: 'taimu', name: '凛堂 たいむ', kana: '', series: '', school: '', cond: '', color: '#9b5cf0' },
 ];
 // 「かんたん追加」候補（公式の解放リストに未掲載のキャラ）
@@ -1079,11 +1079,11 @@ function splitDataUrl(u) {
   return m ? { mimeType: m[1], data: m[2] } : null;
 }
 
-// パーツの公式画像（PDFから切り出し）。公開版には入れていないので、ふつうは空。自分用のローカル版だけにある
+// パーツの画像（任意）。ふつうは空で、カテゴリのアイコンを表示する
 const partImg = id => (window.PART_IMAGES || {})[id] || '';
 
 function buildTryOnPrompt(sel) {
-  // 画像1＝マイキャラ、以降＝選んだパーツの参考画像（自分用のローカル版だけ）。画像がないパーツは名前で伝える
+  // 画像1＝マイキャラ、以降＝選んだパーツの参考画像（あるときだけ）。画像がないパーツは名前で伝える
   let n = 1;
   const lines = [];
   const byName = [];
@@ -1451,8 +1451,8 @@ function cardSig(info) {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(36) + ':' + s.length;
 }
-// サーバーに置くカード：フレンドコードと同じ短いキーの JSON だけ（2026-12-07〜 画像は入れない。
-// マイキャラ画像はゲーム画面なので、運営のサーバーに保存・配布しない。画像を送りたい人は名刺画像やコードで直接送る）
+// サーバーに置くカード：フレンドコードと同じ短いキーの JSON だけ（画像は入れない。
+// 画像を送りたい人は名刺画像やコードで直接送る）
 async function buildCardUpload(info) {
   const meta = { v: 1, id: info.id, n: info.n, g: info.g, pc: info.pc, pt: info.pt, tc: info.tc, ft: info.ft, tl: info.tl, cu: info.cu, b: info.b, ai: info.ai, hid: info.hid && info.hid.length ? info.hid : undefined };
   return { meta: JSON.parse(JSON.stringify(meta)), image: '' };
@@ -1780,7 +1780,7 @@ function buildReview(data, parts, partsById) {
 /* =====================================================================
  * 3. 小さな部品
  * ===================================================================== */
-// パーツの見た目：公開版はカテゴリのアイコン。自分用のローカル版だけ、PDFから切り出した画像（window.PART_IMAGES）
+// パーツの見た目：カテゴリのアイコン（window.PART_IMAGES に画像があるときだけ画像）
 function PartVisual({ p, small }) {
   const cls = "pv" + (small ? " small" : "");
   const src = partImg(p.id);
@@ -4036,7 +4036,7 @@ function FriendsView({ state, parts, actions, notify, goTab, pendingCode, clearP
 /* ---------- 利用規約・プライバシーポリシー ----------
  * 文面を変えたら TERMS_VERSION を新しい日付にする → 全員に同意画面がもう一度出る
  */
-const TERMS_VERSION = '2026-12-07-1'; // 12-02-2：お問い合わせの送信／12-02-3：フレンドID／12-03-1：パスコードのメール再設定／12-04-1：AIの使用への同意 を追記／12-07-1：公式画像なし・フレンドIDは文字だけ・AIとメール再設定の終了に合わせて見直し
+const TERMS_VERSION = '2026-12-07-1'; // 12-02-2：お問い合わせの送信／12-02-3：フレンドID／12-03-1：パスコードのメール再設定／12-04-1：AIの使用への同意 を追記／12-07-1：内容の見直し
 const TERMS_KEY = `${STORAGE_KEY}:terms`; // { version, agreedAt }（記録本体とは別に、この端末にだけ保存）
 const TERMS_SECTIONS = [
   { h: '1. このアプリについて（非公式のファンアプリです）', p: [
@@ -4085,7 +4085,7 @@ const TERMS_SECTIONS = [
   { h: '10. サービスの変更・停止', p: [
     '運営者は、予告なく、本アプリの機能の追加・変更・メンテナンス・公開の終了を行うことがあります。',
   ] },
-  { h: '制定日・改定日', p: ['2026年12月2日 制定', '2026年12月2日 改定（お問い合わせの送信と保存について追記）', '2026年12月2日 改定（フレンドIDの発行と保存について追記）', '2026年12月3日 改定（パスコードのメール再設定について追記）', '2026年12月4日 改定（AIの使用への同意について追記）', `2026年12月7日 改定（公式画像を使わないこと、フレンドIDに画像を保存しないこと、AI機能とパスコードのメール再設定の提供終了に合わせて見直し）／規約の版：${TERMS_VERSION}`] },
+  { h: '制定日・改定日', p: ['2026年12月2日 制定', '2026年12月2日 改定（お問い合わせの送信と保存について追記）', '2026年12月2日 改定（フレンドIDの発行と保存について追記）', '2026年12月3日 改定（パスコードのメール再設定について追記）', '2026年12月4日 改定（AIの使用への同意について追記）', `2026年12月7日 改定（フレンドID・AI機能などの内容の見直し）／規約の版：${TERMS_VERSION}`] },
 ];
 function loadTermsConsent() {
   try {
