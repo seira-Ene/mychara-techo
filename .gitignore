@@ -28,3 +28,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# 公式の画像（パーツ・キャラクター）。自分用のローカル版を作るときだけ使う
+private/
