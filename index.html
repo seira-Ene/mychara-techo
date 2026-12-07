@@ -423,6 +423,26 @@ button.mini-chip:hover{border-color:var(--pink)}
 .guide-num{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);margin:0 0 4px}
 .guide-title{font-size:17px;color:var(--pink-deep);margin:0 0 10px;line-height:1.45}
 .guide-text{font-size:14px;line-height:1.75;margin:0 0 14px;text-align:left}
+/* ☁️ アカウント */
+.sync-box{max-width:420px;text-align:left}
+.sync-box .guide-kicker,.sync-box .guide-title{text-align:center}
+.sync-table{width:100%;font-size:13px;margin:4px 0 10px}
+.sync-table th,.sync-table td{text-align:center}
+.sync-table tbody th{text-align:left;white-space:nowrap}
+.sync-opts{display:grid;gap:10px}
+.sync-opt .btn.block{margin-top:0}
+.sync-opt .confirm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.sync-opt small{display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6}
+.acct-head{display:flex;align-items:center;gap:10px}
+.acct-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--lav-soft);border:2px solid var(--border)}
+.acct-head small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.acct-head b{font-size:18px;color:var(--pink-deep);word-break:break-all}
+.acct-status{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--pink-deep)}
+.acct-status.bad{color:var(--danger)}
+.pass-wrap{position:relative;display:block}
+.pass-wrap .input{padding-right:46px}
+.pass-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;background:none;font-size:18px;cursor:pointer;border-radius:10px}
+.acct-rec-code{font-size:22px;letter-spacing:.06em;word-break:break-all}
 .guide-dots{display:flex;justify-content:center;gap:7px;margin-bottom:14px}
 .guide-dots span{width:8px;height:8px;border-radius:999px;background:var(--border);transition:width .2s}
 .guide-dots span.on{width:22px;background:var(--pink)}
@@ -604,7 +624,7 @@ const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
 const APP_BUILD = '2026.12.07'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
-const APP_RELEASE = 'v1.0.0';
+const APP_RELEASE = 'v1.1.0';
 // 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
 // いまは出さない（false）。true にすると、同意のしくみといっしょに出る
 const AI_FEATURES_ENABLED = false;   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
@@ -4349,7 +4369,7 @@ function FriendsView({ state, parts, actions, notify, goTab, pendingCode, clearP
 /* ---------- 利用規約・プライバシーポリシー ----------
  * 文面を変えたら TERMS_VERSION を新しい日付にする → 全員に同意画面がもう一度出る
  */
-const TERMS_VERSION = '2026-12-07-1'; // 規約の版（文面を変えたら上げる）
+const TERMS_VERSION = '2026-12-07-2'; // 規約の版（文面を変えたら上げる）
 const TERMS_KEY = `${STORAGE_KEY}:terms`; // { version, agreedAt }（記録本体とは別に、この端末にだけ保存）
 const TERMS_SECTIONS = [
   { h: '1. このアプリについて（非公式のファンアプリです）', p: [
@@ -4363,8 +4383,11 @@ const TERMS_SECTIONS = [
     '本アプリの制作者（以下「運営者」）は、本規約を変えることがあります。変えたときは、本アプリを開いたときに同意画面をもう一度表示します。',
   ] },
   { h: '3. データの保存場所（プライバシーポリシー）', p: [
-    '本アプリに記録した内容（所持パーツ、イベント、キャラクター、称号、マイキャラの画像や名前、フレンド、メモなど）は、すべて利用者の端末のブラウザの中（localStorage）だけに保存されます。',
-    '本アプリには、記録を保存する運営者のサーバーはありません。記録した内容が運営者に送られたり、運営者のサーバーに保存されたりすることはありません。運営者が利用者の記録を見たり、元に戻したりすることもできません（例外は、次の「お問い合わせの送信」「フレンドIDの発行」だけです）。',
+    '本アプリに記録した内容（所持パーツ、イベント、キャラクター、称号、マイキャラの画像や名前、フレンド、メモなど）は、利用者の端末のブラウザの中（localStorage）に保存されます。',
+    '記録した内容が運営者のサーバーに送られるのは、次の「アカウント」「お問い合わせの送信」「フレンドIDの発行」を利用者が使ったときだけです。それ以外の記録が運営者に送られたり、保存されたりすることはありません。',
+    'アカウント（任意）を作ってログインしたときだけ、記録の文字の内容（所持パーツ、イベント、キャラクター、称号、マイキャラの名前・メモ・ひとことなどの設定、フレンドの一覧とメモ、公開設定）が、Vercel 上のプログラムを通して、運営者が使うデータベース（Upstash）に保存されます。ログイン中は、記録を変えると自動で保存され、1日に1回、ひとつ前の記録の控えも保存されます。マイキャラ画像・フレンドの画像は保存しません。',
+    'アカウントのパスワードと復旧コードは、元に戻せない形に変えて保存するため、運営者も知ることはできません。保存した記録は、利用者が別の端末などで記録を戻すためだけに使い、運営者は不具合の調査などやむをえないとき以外は見ません。ほかの人に見せたり売ったりしません。',
+    'アカウントは「⚙️ 設定」タブからいつでも削除でき、削除すると保存した記録も消えます。使われないまま約13か月たったアカウントは、保存した記録とともに自動で消えます。パスワードと復旧コードの両方をなくしたときは、運営者もアカウントを元に戻せません。',
     'お問い合わせ欄の「📨 送信する」を使ったときだけ、入力した内容（お問い合わせの種類・内容・連絡先・簡易診断情報）が、Vercel 上のプログラムを通して、運営者が使うデータベース（Upstash）に保存されます。保存した内容は、お返事と本アプリの改善のためだけに運営者が使い、ほかの人に見せたり売ったりしません。保存は最大180日で、それより古いものや件数の上限（500件）をこえた古いものは自動で消えます。',
     'フレンドタブで「🆔 フレンドIDを発行する」を使ったときだけ、フレンドカードの文字の内容（マイキャラ名と、公開設定でONにした項目：ひとこと・称号・所持パーツ・解放キャラ数）が、同じデータベースに保存されます。マイキャラ画像は保存しません。保存した内容は、そのフレンドIDを知っている人なら誰でも見られます。カードを変えると、保存されている内容も自動で新しくなります。フレンドIDはいつでも削除でき、更新も受け取りもないまま180日たつと自動で消えます。運営者は、不適切な内容の報告があったときなどに、フレンドIDを削除することがあります。',
     'いたずらや連続送信を防ぐため、送信元のIPアドレスを、元に戻せない形に変えて一時的に回数の数えに使うことがあります（IPアドレスそのものは保存しません）。簡易診断情報には、APIキー・名前・メモ・フレンドや称号の名前は入りません。',
@@ -4372,7 +4395,7 @@ const TERMS_SECTIONS = [
   ] },
   { h: '4. バックアップは利用者の自己責任です', p: [
     'ブラウザのデータを消したとき、プライベートブラウズで使ったとき、機種変更をしたときなどは、記録が消えることがあります。',
-    '大切な記録は、「⚙️ 設定」タブのバックアップ機能で、利用者自身が保存してください。記録が消えたことによる損害について、運営者は責任を負いません。',
+    '大切な記録は、「⚙️ 設定」タブのバックアップ機能で、利用者自身が保存してください。アカウントに保存した記録も、障害などで失われることがあり、運営者はその保存を保証しません（アカウントには画像も入りません）。記録が消えたことによる損害について、運営者は責任を負いません。',
   ] },
   { h: '5. AIについて', p: [
     '本アプリには、AIを使う機能はありません。利用者の画像や記録が、本アプリからAIのサービスに送られることはありません。',
@@ -4385,7 +4408,7 @@ const TERMS_SECTIONS = [
     'フレンド機能やお問い合わせなど、利用者どうし・利用者と第三者のあいだで起きたトラブルについて、運営者は責任を負いません。当事者どうしで解決してください。',
   ] },
   { h: '7. 禁止事項', p: [
-    '法令や公序良俗に反すること、他人の権利（著作権・肖像権・プライバシーなど）を侵害すること、本アプリやほかのサービスの動作をじゃますること、本アプリを改ざんして公開することはしないでください。',
+    '法令や公序良俗に反すること、他人の権利（著作権・肖像権・プライバシーなど）を侵害すること、本アプリやほかのサービスの動作をじゃますること、ほかの人のアカウントに無断でログインすること、本アプリを改ざんして公開することはしないでください。',
   ] },
   { h: '8. お問い合わせ', p: [
     'お問い合わせは、「⚙️ 設定」タブのお問い合わせ欄から、「📨 送信する」（運営者のデータベースに保存されます。3. を参照）、またはコピー・メールで送れます。いただいた内容は、お返事と本アプリの改善のためだけに使います。連絡先には、返信してほしいときだけ、自分の連絡先を書いてください。',
@@ -4397,7 +4420,7 @@ const TERMS_SECTIONS = [
   { h: '10. サービスの変更・停止', p: [
     '運営者は、予告なく、本アプリの機能の追加・変更・メンテナンス・公開の終了を行うことがあります。',
   ] },
-  { h: '制定日', p: [`2026年12月7日 制定／規約の版：${TERMS_VERSION}`] },
+  { h: '制定日・改定日', p: ['2026年12月7日 制定', '2026年12月7日 改定（アカウント機能の追加）', `規約の版：${TERMS_VERSION}`] },
 ];
 function loadTermsConsent() {
   try {
@@ -4778,6 +4801,7 @@ function buildDiagnostics(state, parts) {
     `端末・ブラウザ：${deviceSummary()}`,
     `画面：${scr} / テーマ：${dark} / 言語：${(navigator.language || '?')}`,
     `登録状況：パーツ ${base.filter(p => state.owned[p.id]).length}/${base.length}（自分で追加 ${custom.length}）・イベント参加 ${Object.keys(state.events).length}・解放キャラ ${unlocked}/${allChars.length}・称号 ${titleOwned}/${state.titles.length}・フレンド ${state.friends.length}`,
+    `アカウント：${loadAccount() ? 'ログイン中' : 'なし'}`,
     `マイキャラ画像：${state.profile.image ? 'あり' : 'なし'} / Gemini APIキー：${ls(APIKEY_KEY) ? '設定あり' : '未設定'}（読み取りモデル：${ls(GEMINI_MODEL_KEY) || DEFAULT_GEMINI_MODEL}・試着モデル：${ls(GEMINI_IMAGE_MODEL_KEY) || DEFAULT_GEMINI_IMAGE_MODEL}）`,
     `記録日時：${fmtDate(new Date().toISOString())}`,
   ].join('\n');
@@ -5577,7 +5601,7 @@ function LockScreen({ lock, onUnlock, onReset, inline }) {
       {forgot >= 1 && (
         <div className="note" style={{ marginTop: 14, textAlign: 'left' }}>
           <b>⚠️ {canMail ? 'メールが使えないときは、初期化するしかありません' : 'パスコードを解除する方法はありません'}</b>
-          <p style={{ margin: '6px 0' }}>この端末に保存されている記録（パーツ・称号・フレンド・マイキャラ画像・Gemini APIキーなど）を<b>すべて消して</b>、最初からやり直します。バックアップファイルがあれば、初期化したあとに「⚙️ 設定」タブから復元できます。</p>
+          <p style={{ margin: '6px 0' }}>この端末に保存されている記録（パーツ・称号・フレンド・マイキャラ画像・Gemini APIキーなど）を<b>すべて消して</b>、最初からやり直します。バックアップファイルがあれば、初期化したあとに「⚙️ 設定」タブから復元できます。{ACCOUNT_ENABLED && 'アカウントにログインしていた場合は、初期化したあとにログインし直すと、預けた記録（画像はのぞく）が戻ります。'}</p>
           <label className="row" style={{ fontWeight: 700, fontSize: 14 }}>
             <input type="checkbox" checked={understood} onChange={e => setUnderstood(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--danger)' }} />
             記録がすべて消えることを理解しました
@@ -5825,7 +5849,7 @@ function GuideModal({ onClose }) {
   );
 }
 
-function BackupView({ state, parts, actions, notify, theme, setTheme, termsConsent, lockCtl, onRepliesSeen, replyVer, onOpenGuide }) {
+function BackupView({ state, parts, actions, notify, theme, setTheme, termsConsent, lockCtl, onRepliesSeen, replyVer, onOpenGuide, sync }) {
   const [inqVer, setInqVer] = useState(0);
   // バックアップの中身：記録本体（マイキャラ設定・画像・フレンド・公開設定を含む）＋利用規約の同意記録。
   // Gemini APIキーとアプリロックは別の保存場所なので入らない（下で念のため確認もする）
@@ -5903,8 +5927,15 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
           <div className="stat"><b>{Object.keys(state.titlesOwned).filter(id => state.titles.some(t => t.id === id)).length}</b><span>所持称号</span></div>
           <div className="stat"><b>{state.friends.length}</b><span>フレンド</span></div>
         </div>
-        <p className="hint" style={{ marginTop: 10, marginBottom: 0 }}>最終更新：{fmtDate(state.updatedAt)}（この端末のブラウザに自動保存）</p>
+        <p className="hint" style={{ marginTop: 10, marginBottom: 0 }}>最終更新：{fmtDate(state.updatedAt)}（この端末のブラウザに自動保存{sync?.active ? '・アカウントにも自動で預けています' : ''}）</p>
       </div>
+
+      {ACCOUNT_ENABLED && (
+        <>
+          <SectionTitle icon="☁️" title="アカウント（ログイン）" sub="任意。機種変更やスマホをなくしたときも、記録を戻せます" />
+          <AccountSection sync={sync} state={state} actions={actions} notify={notify} />
+        </>
+      )}
 
       <SectionTitle icon="💾" title="データのバックアップ・復元（機種変更用）" sub="ブラウザのデータ消去や機種変更にそなえて、ファイルで保存しておこう" />
       <section className="card pad">
@@ -5917,6 +5948,7 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
         <p className="hint" style={{ margin: '8px 0 0' }}>
           入るもの：所持パーツ・イベント・解放キャラ・称号・マイキャラ設定（画像も）・フレンド一覧・公開設定・利用規約の同意記録。<br />
           <b>※ 安全のため、Gemini APIキーとアプリロックのパスコードは含まれません。</b>（新しい端末で、もう一度設定してね）
+          {ACCOUNT_ENABLED && <><br />アカウントには画像を預けないので、マイキャラ画像やフレンドの画像も移すときは、このファイルを使ってね。</>}
         </p>
         <details className="howto" open={copyOpen} onToggle={e => setCopyOpen(e.target.open)}>
           <summary>ファイルを保存できないとき（テキストでコピー）</summary>
@@ -5999,7 +6031,7 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
 
       <SectionTitle icon="🧹" title="データをリセット" />
       <div className="card pad">
-        <p className="hint">パーツ・イベント・キャラの記録をすべて消します。先にバックアップをとってね。</p>
+        <p className="hint">パーツ・イベント・キャラの記録をすべて消します。先にバックアップをとってね。{sync?.active && 'ログイン中のときは、アカウントに預けた記録も空にするかどうか、消したあとに確認します。'}</p>
         <ConfirmButton label="すべてのデータを消す" className="btn danger sm" question="元に戻せません。ほんとうに消す？" confirmLabel="消す"
           onConfirm={() => { actions.replaceAll(defaultState()); notify('データをリセットしました'); }} />
       </div>
@@ -6009,6 +6041,547 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
     </div>
   );
 }
+
+/* ---------- ☁️ アカウント（ログイン・任意） ----------
+ * ユーザー名＋パスワードでログインすると、記録の文字の内容をサーバー（api/account.js）に預けて、
+ * 機種変更やスマホをなくしたときに戻せる。画像（マイキャラ画像・フレンドの画像）は預けない（端末の中だけ）。
+ * ログインしていない人は、今までどおり端末の中だけで使える。記録を勝手に上書きしないこと：
+ *  - 端末とアカウントの両方に記録があってちがうときは、本人にえらんでもらう（SyncChoice）
+ *  - アカウントの記録に切りかえる前の端末の記録は ACCOUNT_BEFORE_KEY に残して、元に戻せる
+ *  - 端末の記録が空になったときは、アカウントを自動で空にしない（本人に確かめる）
+ *  - サーバーは1日1回、書きかえる前の記録を控えに残す（「前の日の記録に戻す」）
+ */
+const ACCOUNT_API = '/api/account';
+const ACCOUNT_KEY = `${STORAGE_KEY}:account`;               // { user, token, at, sig, has, expired }（この端末だけ。バックアップには入らない）
+const ACCOUNT_BEFORE_KEY = `${STORAGE_KEY}:account:before`; // { at, user, state }：アカウントの記録に切りかえる前の、この端末の記録
+const ACCOUNT_EVENT = 'mct-account';
+const ACCOUNT_ENABLED = CONTACT_API_ENABLED;
+const ACCT_USER_RE = /^[a-z0-9_]{3,20}$/;
+const normAcctUser = v => String(v || '').normalize('NFKC').trim().toLowerCase();
+
+function loadAccount() {
+  try {
+    const a = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null');
+    return a && typeof a.user === 'string' && typeof a.token === 'string' && /^[0-9a-f]{64}$/.test(a.token) ? a : null;
+  } catch (e) { return null; }
+}
+function saveAccount(a) {
+  try { if (a) localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a)); else localStorage.removeItem(ACCOUNT_KEY); } catch (e) {}
+  window.dispatchEvent(new Event(ACCOUNT_EVENT));
+}
+function loadBeforeCopy() {
+  try { const b = JSON.parse(localStorage.getItem(ACCOUNT_BEFORE_KEY) || 'null'); return b && b.state && typeof b.at === 'string' ? b : null; } catch (e) { return null; }
+}
+// アカウントの記録に切りかえる前に、いまの端末の記録を残す（入りきらないときは画像なしで）
+function keepBeforeCopy(local, user) {
+  const put = st => { localStorage.setItem(ACCOUNT_BEFORE_KEY, JSON.stringify({ at: new Date().toISOString(), user, state: st })); };
+  try { put(local); return 'full'; } catch (e) {}
+  try { put(cloudData(local)); return 'text'; } catch (e) { return ''; }
+}
+function dropBeforeCopy() { try { localStorage.removeItem(ACCOUNT_BEFORE_KEY); } catch (e) {} window.dispatchEvent(new Event(ACCOUNT_EVENT)); }
+
+// サーバーに預ける形：画像を取りのぞいた記録
+function cloudData(s) {
+  return {
+    ...s,
+    profile: { ...s.profile, image: '' },
+    friends: (s.friends || []).map(f => ({ ...f, image: '', customImage: false })),
+  };
+}
+function strHash(str) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+// 預ける中身の目印（画像と更新日時は見ない。sanitizeState で形をそろえてから比べる）
+function cloudSig(s) {
+  const { updatedAt, ...d } = sanitizeState(cloudData(sanitizeState(s)));
+  return strHash(JSON.stringify(d));
+}
+function hasAnyRecord(s) {
+  return Object.keys(s.owned).length > 0 || Object.keys(s.events).length > 0 || Object.keys(s.chars).length > 0
+    || s.titles.length > 0 || s.friends.length > 0 || s.customParts.length > 0 || s.customEvents.length > 0 || s.customChars.length > 0
+    || !!s.profile.name;
+}
+function recSummary(s) {
+  return {
+    name: s.profile.name || '（未設定）',
+    parts: BASE_PARTS.filter(p => s.owned[p.id]).length,
+    titles: s.titles.filter(t => s.titlesOwned[t.id]).length,
+    friends: s.friends.length,
+    updatedAt: s.updatedAt,
+  };
+}
+// 預けた記録をこの端末に入れる形にする（画像は、この端末にあるものをそのまま使う）
+function mergeFromCloud(local, data) {
+  const c = sanitizeState(data);
+  const byId = new Map(local.friends.map(f => [f.id, f]));
+  return {
+    ...c,
+    profile: { ...c.profile, image: local.profile.image },
+    friends: c.friends.map(f => { const o = byId.get(f.id); return o && o.image ? { ...f, image: o.image, customImage: o.customImage } : f; }),
+    updatedAt: c.updatedAt || new Date().toISOString(),
+  };
+}
+
+async function accountApi(body) {
+  let r;
+  try { r = await fetch(ACCOUNT_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch (e) { throw Object.assign(new Error('サーバーにつながりませんでした。インターネット接続を確認してね。'), { status: 0 }); }
+  const j = await r.json().catch(() => ({}));
+  if (r.ok && j.ok) return j;
+  const msg = {
+    bad_login: 'ユーザー名かパスワードがちがいます。',
+    unauthorized: 'ログインの期限が切れました。もう一度ログインしてね。',
+    taken: 'そのユーザー名は、もう使われています。ほかの名前にしてね。',
+    bad_user: 'ユーザー名は、半角の英小文字・数字・「_」で3〜20文字にしてね。',
+    bad_pass: 'パスワードは8〜64文字にしてね。',
+    bad_recovery: 'ユーザー名か復旧コードがちがいます。',
+    too_many_attempts: 'まちがいが続いたため、しばらくお休み中です。1時間ほど待ってからためしてね。',
+    rate_limited: '短い時間に何度も使われたため、少しお休み中です。しばらく待ってからためしてね。',
+    too_large: '記録が大きすぎて、アカウントに預けられませんでした。バックアップファイルで保存してね。',
+    image_not_allowed: '画像の入った記録は預けられません。',
+    full: 'いまはアカウントを作れる人数がいっぱいです。バックアップファイルで保存してね。',
+    not_configured: 'アカウント機能の準備ができていません。',
+  }[j.error] || (r.status === 503 ? 'アカウント機能の準備ができていません。' : 'サーバーでエラーが起きました。少し時間をおいてためしてね。');
+  throw Object.assign(new Error(msg), { status: r.status, code: j.error });
+}
+
+// ログイン中の自動の預け入れ・読みこみ（App で1つだけ使う）
+function useCloudSync(state, setState, notify) {
+  const [acct, setAcct] = useState(loadAccount);
+  const [before, setBefore] = useState(loadBeforeCopy);
+  const [status, setStatus] = useState('');       // '' | saving | saved | offline | error
+  const [statusMsg, setStatusMsg] = useState('');
+  const [choice, setChoice] = useState(null);     // { reason: login | conflict | empty, remote: { at, data } }
+  const [choiceOpen, setChoiceOpen] = useState(false);
+  const [linking, setLinking] = useState(false);
+  const stateRef = useRef(state); stateRef.current = state;
+  const choiceRef = useRef(null); choiceRef.current = choice;
+  const busy = useRef(false);
+  const lastCheck = useRef(0);
+  useEffect(() => {
+    const on = () => { setAcct(loadAccount()); setBefore(loadBeforeCopy()); };
+    window.addEventListener(ACCOUNT_EVENT, on);
+    return () => window.removeEventListener(ACCOUNT_EVENT, on);
+  }, []);
+  const active = ACCOUNT_ENABLED && !!acct && !acct.expired;
+  const sig = useMemo(() => (active ? cloudSig(state) : ''), [state, active]);
+
+  const handleErr = e => {
+    if (e.status === 401) {
+      const a = loadAccount(); if (a) saveAccount({ ...a, expired: true });
+      setStatus(''); notify('☁️ ログインの期限が切れました。設定タブでログインし直してね');
+      return;
+    }
+    if (e.status === 0) { setStatus('offline'); return; }
+    setStatus('error'); setStatusMsg(e.message);
+  };
+  const ask = (reason, remote) => { setChoice({ reason, remote }); setChoiceOpen(true); };
+  // 預けた記録をこの端末に入れる（keep：いまの端末の記録を「元に戻す」用に残す）
+  const applyRemote = (remote, keep) => {
+    const local = stateRef.current;
+    const a = loadAccount();
+    if (keep && hasAnyRecord(local)) keepBeforeCopy(local, a?.user || '');
+    const merged = mergeFromCloud(local, remote.data);
+    saveAccount({ ...a, at: remote.at, sig: cloudSig(merged), has: hasAnyRecord(merged), expired: false });
+    setState(merged);
+    setStatus('saved'); setStatusMsg('');
+  };
+  // ほかの端末がアカウントの記録を更新していたとき
+  const onRemoteChanged = async () => {
+    const a = loadAccount(); if (!a) return;
+    const r = await accountApi({ action: 'pull', token: a.token });
+    const local = stateRef.current;
+    if (!r.data) { saveAccount({ ...a, at: r.at, sig: '' }); return; } // 預けた記録がない → この端末の記録を預け直す
+    if (cloudSig(r.data) === cloudSig(local)) { saveAccount({ ...a, at: r.at, sig: cloudSig(local), has: hasAnyRecord(local) }); setStatus('saved'); return; }
+    if (cloudSig(local) === a.sig) { applyRemote(r, false); notify('☁️ ほかの端末で更新された記録を読みこみました'); return; }
+    ask('conflict', r); // どちらも変わっている → 本人にえらんでもらう
+  };
+  const push = async force => {
+    const a = loadAccount(); if (!a || a.expired || busy.current) return;
+    const s = stateRef.current;
+    busy.current = true; setStatus('saving');
+    try {
+      const j = await accountApi({ action: 'push', token: a.token, data: cloudData(s), base: a.at, force: !!force });
+      saveAccount({ ...loadAccount(), at: j.at, sig: cloudSig(s), has: hasAnyRecord(s) });
+      setStatus('saved'); setStatusMsg('');
+    } catch (e) {
+      if (e.status === 409) { try { await onRemoteChanged(); } catch (e2) { handleErr(e2); } }
+      else handleErr(e);
+    } finally { busy.current = false; }
+  };
+  const check = async (forceNow) => {
+    const a = loadAccount();
+    if (!ACCOUNT_ENABLED || !a || a.expired || busy.current || choiceRef.current) return;
+    if (!forceNow && Date.now() - lastCheck.current < 15000) return;
+    lastCheck.current = Date.now();
+    try {
+      const j = await accountApi({ action: 'stamp', token: a.token });
+      if (j.at !== a.at) await onRemoteChanged();
+    } catch (e) { handleErr(e); }
+  };
+
+  // 記録が変わったら、少し待ってから自動で預ける
+  useEffect(() => {
+    if (!active || choice || linking || sig === acct.sig) return;
+    let alive = true;
+    if (acct.has && !hasAnyRecord(state)) {
+      // 端末の記録が空になった（リセットなど）→ アカウントは自動で空にしない
+      accountApi({ action: 'pull', token: acct.token })
+        .then(r => { if (alive) { if (r.data && hasAnyRecord(sanitizeState(r.data))) ask('empty', r); else saveAccount({ ...loadAccount(), has: false }); } })
+        .catch(handleErr);
+      return () => { alive = false; };
+    }
+    const t = setTimeout(() => push(false), 2500);
+    return () => { alive = false; clearTimeout(t); };
+  }, [sig, active, acct?.sig, acct?.at, acct?.has, !!choice, linking]);
+
+  // 開いたとき・アプリに戻ってきたとき・ネットにつながったときに、ほかの端末の更新を確かめる
+  useEffect(() => {
+    if (!ACCOUNT_ENABLED) return;
+    const onVis = () => { if (document.visibilityState === 'visible') check(); };
+    const onOnline = () => { check(true); };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('online', onOnline);
+    check(true);
+    return () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('online', onOnline); };
+  }, [acct?.user, acct?.expired]);
+
+  // ログイン・パスワード再設定のあと：記録を勝手に上書きしないように、両方を見てから決める
+  const link = async j => {
+    const prev = loadAccount();
+    setLinking(true);
+    try {
+      const r = await accountApi({ action: 'pull', token: j.token });
+      const local = stateRef.current;
+      const base = { user: j.user, token: j.token, expired: false };
+      const remoteHas = !!r.data && hasAnyRecord(sanitizeState(r.data));
+      if (!remoteHas) {
+        saveAccount({ ...base, at: r.at, sig: '', has: false }); // アカウントは空 → この端末の記録を預ける
+      } else if (cloudSig(r.data) === cloudSig(local)) {
+        saveAccount({ ...base, at: r.at, sig: cloudSig(local), has: true });
+      } else if (!hasAnyRecord(local)) {
+        saveAccount({ ...base, at: r.at, sig: '', has: true });
+        applyRemote(r, false);
+        notify('☁️ アカウントの記録を読みこみました');
+      } else if (prev && prev.user === j.user && prev.at === r.at) {
+        // ログインし直し（そのあいだアカウントはだれも更新していない）→ この端末で変えた分をそのまま預ける
+        saveAccount({ ...base, at: r.at, sig: prev.sig, has: prev.has });
+      } else {
+        saveAccount({ ...base, at: r.at, sig: cloudSig(local), has: true });
+        ask('login', r);
+      }
+    } finally { setLinking(false); }
+  };
+  // アカウントを作ったとき：いまの端末の記録は、作るときにいっしょに預けてある
+  const linkNew = (j, s) => saveAccount({ user: j.user, token: j.token, at: j.at, sig: j.at ? cloudSig(s) : '', has: hasAnyRecord(s), expired: false });
+  const logout = async () => {
+    const a = loadAccount();
+    saveAccount(null); setChoice(null); setChoiceOpen(false); setStatus(''); setStatusMsg('');
+    if (a) accountApi({ action: 'logout', token: a.token }).catch(() => {});
+  };
+  const useLocal = () => { setChoice(null); setChoiceOpen(false); push(true); notify('☁️ この端末の記録をアカウントに預けました'); };
+  const useRemote = () => {
+    const c = choiceRef.current; if (!c) return;
+    applyRemote(c.remote, true);
+    setChoice(null); setChoiceOpen(false);
+    notify('☁️ アカウントの記録を読みこみました');
+  };
+  return { acct, active, before, status, statusMsg, choice, choiceOpen, setChoiceOpen, link, linkNew, logout, push, check, useLocal, useRemote, applyRemote };
+}
+
+// 端末とアカウントの記録がちがうとき、どちらを使うかえらぶ画面
+function SyncChoice({ sync, local }) {
+  const c = sync.choice;
+  const boxRef = useRef(null);
+  useEffect(() => { boxRef.current?.focus(); }, []);
+  if (!c) return null;
+  const l = recSummary(local);
+  const r = recSummary(sanitizeState(c.remote?.data));
+  const user = sync.acct?.user || '';
+  const later = c.reason === 'login' ? null : () => sync.setChoiceOpen(false);
+  const lead = {
+    login: <>この端末と、アカウント「<b>{user}</b>」の<b>両方に記録があります</b>。どちらか一方の記録を使います（まぜることはできません）。</>,
+    conflict: <>ほかの端末で、アカウントの記録が更新されました。この端末の記録ともちがうので、<b>どちらを使うか</b>えらんでね。</>,
+    empty: <>この端末の記録が<b>空になりました</b>。アカウントに預けている記録も、空にしますか？</>,
+  }[c.reason];
+  return (
+    <div className="guide-overlay" onClick={e => { if (e.target === e.currentTarget && later) later(); }}>
+      <div className="guide-box sync-box" role="dialog" aria-modal="true" aria-labelledby="sync-title" tabIndex={-1} ref={boxRef}>
+        {later && <button type="button" className="guide-skip" onClick={later} aria-label="あとでえらぶ">×</button>}
+        <p className="guide-kicker">☁️ アカウント</p>
+        <h2 id="sync-title" className="guide-title">{c.reason === 'empty' ? 'アカウントの記録も空にする？' : 'どちらの記録を使う？'}</h2>
+        <p className="guide-text">{lead}</p>
+        <table className="inq-table sync-table">
+          <thead><tr><th></th><th>📱 この端末</th><th>☁️ アカウント</th></tr></thead>
+          <tbody>
+            <tr><th>マイキャラ名</th><td>{l.name}</td><td>{r.name}</td></tr>
+            <tr><th>所持パーツ</th><td>{l.parts}</td><td>{r.parts}</td></tr>
+            <tr><th>所持称号</th><td>{l.titles}</td><td>{r.titles}</td></tr>
+            <tr><th>フレンド</th><td>{l.friends}人</td><td>{r.friends}人</td></tr>
+            <tr><th>最終更新</th><td>{fmtDate(l.updatedAt)}</td><td>{fmtDate(r.updatedAt)}</td></tr>
+          </tbody>
+        </table>
+        <div className="sync-opts">
+          <div className="sync-opt">
+            <ConfirmButton className="btn primary block" label={c.reason === 'empty' ? '☁️ アカウントの記録をこの端末に戻す' : '☁️ アカウントの記録を使う'}
+              question="この端末の記録を置きかえるね" confirmLabel="置きかえる" onConfirm={sync.useRemote} />
+            <small>{c.reason === 'empty' ? 'アカウントに預けている記録を、この端末に入れます。' : 'この端末の記録が、アカウントの記録に置きかわります。いまの記録は「元に戻す」用に、この端末に残します。'}画像は、この端末にあるものをそのまま使います。</small>
+          </div>
+          <div className="sync-opt">
+            <ConfirmButton className={'btn block ' + (c.reason === 'empty' ? 'danger' : 'ghost')} label={c.reason === 'empty' ? '🧹 アカウントの記録も空にする' : '📱 この端末の記録を使う'}
+              question="アカウントの記録を置きかえるね" confirmLabel="置きかえる" onConfirm={sync.useLocal} />
+            <small>アカウントの記録が、この端末の記録に置きかわります（1日前の記録には、設定タブから戻せます）。</small>
+          </div>
+        </div>
+        <div className="row" style={{ justifyContent: 'center', marginTop: 10 }}>
+          {c.reason === 'login'
+            ? <button type="button" className="btn ghost sm" onClick={sync.logout}>ログインをやめる</button>
+            : <button type="button" className="btn ghost sm" onClick={later}>あとでえらぶ</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 復旧コード（パスワードを忘れたときに使う）を1回だけ見せる
+function RecoveryCodeBox({ code, user, notify, onDone }) {
+  const [ok, setOk] = useState(false);
+  const text = `マイキャラパーツ手帳 アカウントの復旧コード\nユーザー名：${user}\n復旧コード：${code}\n（パスワードを忘れたときに使います。ほかの人に見せないでね）\n`;
+  const save = async () => {
+    try { await saveBlobFile(new Blob([text], { type: 'text/plain' }), `mychara_recovery_${user}.txt`); notify('復旧コードを保存しました'); }
+    catch (e) { if (e?.code !== 'declined') notify('保存できませんでした。コピーかスクショで残してね'); }
+  };
+  return (
+    <div className="review acct-rec" role="alert">
+      <div className="review-head"><b>🧾 復旧コード（いまだけ表示されます）</b><span>パスワードを忘れたとき、これがあれば新しいパスワードにできます。<b>なくすと、だれも元に戻せません。</b></span></div>
+      <div className="fid-code acct-rec-code">{code}</div>
+      <div className="row" style={{ justifyContent: 'center', marginTop: 8 }}>
+        <button type="button" className="btn ghost sm" onClick={async () => notify((await copyText(code)) ? '復旧コードをコピーしました 📋' : 'コピーできませんでした')}>📋 コピー</button>
+        <button type="button" className="btn ghost sm" onClick={save}>📥 ファイルに保存</button>
+      </div>
+      <p className="hint" style={{ margin: '8px 0 0' }}>スクショ・メモアプリ・紙など、なくさない場所に残してね。ほかの人には見せないでね。</p>
+      <label className="row" style={{ fontWeight: 700, fontSize: 14, marginTop: 6 }}>
+        <input type="checkbox" checked={ok} onChange={e => setOk(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--pink)' }} />
+        復旧コードを保存しました
+      </label>
+      <button type="button" className="btn primary block" disabled={!ok} onClick={onDone}>OK</button>
+    </div>
+  );
+}
+
+function PassInput({ value, onChange, label, autoComplete, placeholder }) {
+  const [show, setShow] = useState(false);
+  return (
+    <label className="field">
+      <span>{label}</span>
+      <span className="pass-wrap">
+        <input className="input" type={show ? 'text' : 'password'} value={value} onChange={e => onChange(e.target.value)} autoComplete={autoComplete} placeholder={placeholder} maxLength={64} />
+        <button type="button" className="pass-eye" onClick={() => setShow(v => !v)} aria-label={show ? 'パスワードをかくす' : 'パスワードを表示'}>{show ? '🙈' : '👁️'}</button>
+      </span>
+    </label>
+  );
+}
+
+// 設定タブの「☁️ アカウント」
+function AccountSection({ sync, state, actions, notify }) {
+  const acct = sync.acct;
+  const [mode, setMode] = useState('login'); // login | register | recover
+  const [user, setUser] = useState(acct?.user || '');
+  const [pass, setPass] = useState('');
+  const [pass2, setPass2] = useState('');
+  const [recov, setRecov] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [rec, setRec] = useState(null); // { code, user }：いまだけ見せる復旧コード
+  const [cur, setCur] = useState('');   // パスワード変更・削除などで使う、いまのパスワード
+  const [snap, setSnap] = useState(null);
+  const u = normAcctUser(user);
+  const userOk = ACCT_USER_RE.test(u);
+  const passOk = pass.length >= 8 && pass.length <= 64;
+  const run = async fn => {
+    setBusy(true); setErr('');
+    try { await fn(); } catch (e) { setErr(e.message || 'うまくいきませんでした'); }
+    finally { setBusy(false); }
+  };
+  const reset = () => { setPass(''); setPass2(''); setRecov(''); setCur(''); setErr(''); };
+  if (!ACCOUNT_ENABLED) return null;
+  const local = recSummary(state);
+
+  const register = () => run(async () => {
+    const s = state;
+    const j = await accountApi({ action: 'register', user: u, pass, data: cloudData(s) });
+    sync.linkNew(j, s);
+    setRec({ code: j.recovery, user: j.user }); reset();
+    notify('☁️ アカウントを作りました！いまの記録を預けました');
+  });
+  const login = () => run(async () => {
+    const j = await accountApi({ action: 'login', user: u, pass });
+    await sync.link(j); reset();
+    notify(`☁️ ${j.user} でログインしました`);
+  });
+  const recover = () => run(async () => {
+    const j = await accountApi({ action: 'recover', user: u, recovery: recov, newPass: pass });
+    await sync.link(j);
+    setRec({ code: j.recovery, user: j.user }); reset();
+    notify('🔑 新しいパスワードにしました');
+  });
+
+  if (rec) return <section className="card pad"><RecoveryCodeBox code={rec.code} user={rec.user} notify={notify} onDone={() => setRec(null)} /></section>;
+
+  // ---- ログイン中 ----
+  if (acct && !acct.expired) {
+    const st = sync.status === 'saving' ? '☁️ 預けています…'
+      : sync.status === 'offline' ? '📴 インターネットにつながっていません。つながったら自動で預けます'
+      : sync.status === 'error' ? `⚠️ 預けられませんでした：${sync.statusMsg}`
+      : acct.at ? `☁️ ${fmtDate(acct.at)} にアカウントへ預けました` : '☁️ まだ預けていません';
+    const changePass = () => run(async () => {
+      const j = await accountApi({ action: 'passwd', token: acct.token, pass: cur, newPass: pass });
+      saveAccount({ ...loadAccount(), token: j.token }); reset();
+      notify('🔑 パスワードを変更しました（ほかの端末はログアウトになりました）');
+    });
+    const newRec = () => run(async () => {
+      const j = await accountApi({ action: 'newrec', token: acct.token, pass: cur });
+      setRec({ code: j.recovery, user: acct.user }); reset();
+    });
+    const del = () => run(async () => {
+      await accountApi({ action: 'delete', token: acct.token, pass: cur });
+      saveAccount(null); reset();
+      notify('アカウントと、預けた記録を削除しました（この端末の記録はそのままです）');
+    });
+    const loadSnap = () => run(async () => {
+      const j = await accountApi({ action: 'snap', token: acct.token });
+      setSnap(j.data ? { at: j.at, data: j.data, sum: recSummary(sanitizeState(j.data)) } : { none: true });
+    });
+    const before = sync.before && sync.before.user === acct.user ? sync.before : null;
+    return (
+      <section className="card pad">
+        <div className="acct-head">
+          <span className="acct-avatar" aria-hidden="true">☁️</span>
+          <span><small>ログイン中</small><b>{acct.user}</b></span>
+        </div>
+        <p className={'acct-status' + (sync.status === 'error' ? ' bad' : '')} role="status">{st}</p>
+        <p className="hint" style={{ margin: '6px 0 0' }}>記録を変えると、自動でアカウントに預けます。新しい端末では、同じユーザー名でログインすると記録が戻ります。<b>画像（マイキャラ画像・フレンドの画像）は預けません</b>（画像も移すときはバックアップファイルを使ってね）。</p>
+        <div className="row" style={{ marginTop: 10 }}>
+          <button type="button" className="btn ghost sm" disabled={sync.status === 'saving'} onClick={() => sync.push(false)}>☁️ いますぐ預ける</button>
+          <button type="button" className="btn ghost sm" onClick={() => { sync.check(true); notify('アカウントの記録を確認しました'); }}>🔄 ほかの端末の更新を確認</button>
+        </div>
+        {err && <div className="err" role="alert">⚠️ {err}</div>}
+
+        {before && (
+          <div className="note" style={{ marginTop: 12 }}>
+            <b>↩️ アカウントの記録に切りかえる前の、この端末の記録が残っています（{fmtDate(before.at)}）</b>
+            <p style={{ margin: '4px 0 6px' }}>マイキャラ名：{recSummary(sanitizeState(before.state)).name}・所持パーツ {recSummary(sanitizeState(before.state)).parts}・フレンド {recSummary(sanitizeState(before.state)).friends}人</p>
+            <div className="row">
+              <ConfirmButton label="↩️ この記録に戻す" className="btn ghost sm" question="いまの記録が置きかわるよ。いい？" confirmLabel="戻す"
+                onConfirm={() => {
+                  // 画像まで残せたコピーはそのまま、画像なしのコピーはいまの画像を使って戻す
+                  const b = sanitizeState(before.state);
+                  actions.replaceAll(b.profile.image || b.friends.some(f => f.image) ? b : mergeFromCloud(state, b));
+                  dropBeforeCopy();
+                  notify('切りかえる前の記録に戻しました（アカウントにも預けます）');
+                }} />
+              <ConfirmButton label="このコピーを消す" className="btn ghost sm" question="消していい？" confirmLabel="消す" onConfirm={() => { dropBeforeCopy(); notify('コピーを消しました'); }} />
+            </div>
+          </div>
+        )}
+
+        <details className="howto" onToggle={e => { if (e.target.open && !snap) loadSnap(); }}>
+          <summary>🕘 前の日の記録に戻す（まちがえて消したとき）</summary>
+          {snap?.none && <p className="hint" style={{ margin: '8px 0 0' }}>まだ前の日の記録はありません（記録を預けた次の日から使えます）。</p>}
+          {snap?.data && (
+            <div style={{ marginTop: 8 }}>
+              <table className="inq-table"><tbody>
+                <tr><th>記録の日時</th><td>{fmtDate(snap.at)}</td></tr>
+                <tr><th>マイキャラ名</th><td>{snap.sum.name}</td></tr>
+                <tr><th>所持パーツ</th><td>{snap.sum.parts}（いま {local.parts}）</td></tr>
+                <tr><th>所持称号</th><td>{snap.sum.titles}（いま {local.titles}）</td></tr>
+                <tr><th>フレンド</th><td>{snap.sum.friends}人（いま {local.friends}人）</td></tr>
+              </tbody></table>
+              <ConfirmButton label="🕘 この記録に戻す" className="btn ghost sm" question="いまの記録が置きかわるよ。いい？" confirmLabel="戻す"
+                onConfirm={() => { actions.replaceAll(mergeFromCloud(state, snap.data)); setSnap(null); notify('前の日の記録に戻しました'); }} />
+            </div>
+          )}
+        </details>
+        <details className="howto" onToggle={reset}>
+          <summary>🔑 パスワードを変更する</summary>
+          <PassInput label="いまのパスワード" value={cur} onChange={setCur} autoComplete="current-password" />
+          <PassInput label="新しいパスワード（8文字以上）" value={pass} onChange={setPass} autoComplete="new-password" />
+          <PassInput label="新しいパスワード（もう一度）" value={pass2} onChange={setPass2} autoComplete="new-password" />
+          {pass2 && pass !== pass2 && <p className="hint" style={{ color: 'var(--danger)', margin: '4px 0 0' }}>新しいパスワードが一致しません</p>}
+          <button type="button" className="btn primary sm" style={{ marginTop: 8 }} disabled={busy || !cur || !passOk || pass !== pass2} onClick={changePass}>変更する</button>
+        </details>
+        <details className="howto" onToggle={reset}>
+          <summary>🧾 復旧コードを作り直す（なくしたとき）</summary>
+          <p className="hint" style={{ margin: '8px 0 0' }}>新しい復旧コードを作ると、前の復旧コードは使えなくなります。</p>
+          <PassInput label="いまのパスワード" value={cur} onChange={setCur} autoComplete="current-password" />
+          <button type="button" className="btn primary sm" style={{ marginTop: 8 }} disabled={busy || !cur} onClick={newRec}>作り直す</button>
+        </details>
+        <div className="row" style={{ marginTop: 12 }}>
+          <ConfirmButton label="ログアウト" className="btn ghost sm" question="ログアウトする？（この端末の記録はそのまま残ります）" confirmLabel="ログアウト"
+            onConfirm={() => { sync.logout(); notify('ログアウトしました（この端末の記録はそのままです）'); }} />
+        </div>
+        <details className="howto" onToggle={reset}>
+          <summary>🗑️ アカウントを削除する</summary>
+          <p className="hint" style={{ margin: '8px 0 0' }}>アカウントと、サーバーに預けた記録を消します。<b>この端末の記録はそのまま残ります。</b></p>
+          <PassInput label="いまのパスワード" value={cur} onChange={setCur} autoComplete="current-password" />
+          <div style={{ marginTop: 8 }}>
+            <ConfirmButton label="アカウントを削除する" className="btn danger sm" disabled={busy || !cur} question="元に戻せません。削除する？" confirmLabel="削除する" onConfirm={del} />
+          </div>
+        </details>
+      </section>
+    );
+  }
+
+  // ---- ログインしていない（または期限切れ） ----
+  const expired = acct && acct.expired;
+  return (
+    <section className="card pad">
+      {expired
+        ? <div className="warn-bar" style={{ marginTop: 0, marginBottom: 10 }}>☁️ ログインの期限が切れました。もう一度ログインすると、この端末で変えた記録もアカウントに預けます。</div>
+        : <p className="hint" style={{ marginTop: 0 }}>
+            アカウントを作ると、記録をサーバーに預けて、<b>機種変更やスマホをなくしたとき</b>も、ログインするだけで記録を戻せます。<b>使うかどうかは自由</b>で、ログインしなくても今までどおり使えます。
+          </p>}
+      <div className="seg" role="group" aria-label="アカウント">
+        {[['login', 'ログイン'], ['register', '新しく作る'], ['recover', 'パスワードを忘れた']].map(([id, label]) => (
+          <button key={id} type="button" className={mode === id ? 'on' : ''} aria-pressed={mode === id} onClick={() => { setMode(id); reset(); }}>{label}</button>
+        ))}
+      </div>
+      <form onSubmit={e => { e.preventDefault(); if (busy) return; if (mode === 'login') login(); else if (mode === 'register') register(); else recover(); }} style={{ marginTop: 10 }}>
+        <label className="field">
+          <span>ユーザー名</span>
+          <input className="input" value={user} onChange={e => setUser(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={20} placeholder="例：mychara_ichigo" />
+        </label>
+        {mode === 'register' && <p className="hint" style={{ margin: '4px 0 0' }}>半角の英小文字・数字・「_」で3〜20文字。フレンドには表示されません。</p>}
+        {mode === 'recover' && (
+          <label className="field">
+            <span>復旧コード（アカウントを作ったときに保存したもの）</span>
+            <input className="input mono" value={recov} onChange={e => setRecov(e.target.value)} autoCapitalize="characters" spellCheck={false} placeholder="XXXX-XXXX-XXXX-XXXX" />
+          </label>
+        )}
+        <PassInput label={mode === 'login' ? 'パスワード' : '新しいパスワード（8文字以上）'} value={pass} onChange={setPass} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
+        {mode !== 'login' && <PassInput label="パスワード（もう一度）" value={pass2} onChange={setPass2} autoComplete="new-password" />}
+        {mode !== 'login' && pass2 && pass !== pass2 && <p className="hint" style={{ color: 'var(--danger)', margin: '4px 0 0' }}>パスワードが一致しません</p>}
+        {mode === 'register' && (
+          <p className="hint" style={{ margin: '8px 0 0' }}>
+            いまこの端末にある記録（マイキャラ名：{local.name}・所持パーツ {local.parts}・称号 {local.titles}・フレンド {local.friends}人）を、<b>そのままアカウントに預けます</b>。画像は預けません。
+            作ったあとに表示される<b>「復旧コード」</b>は、パスワードを忘れたときに必要なので、かならず保存してね。
+          </p>
+        )}
+        {mode === 'login' && <p className="hint" style={{ margin: '8px 0 0' }}>この端末にも記録があるときは、どちらの記録を使うか、ログインのあとにえらべます（勝手に上書きはしません）。</p>}
+        {err && <div className="err" role="alert">⚠️ {err}</div>}
+        <button type="submit" className="btn primary block"
+          disabled={busy || !userOk || !passOk || (mode !== 'login' && pass !== pass2) || (mode === 'recover' && normRec(recov).length !== 16)}>
+          {busy ? 'お待ちください…' : mode === 'login' ? '☁️ ログイン' : mode === 'register' ? '☁️ アカウントを作る' : '🔑 新しいパスワードにする'}
+        </button>
+      </form>
+    </section>
+  );
+}
+const normRec = v => String(v || '').normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g, '');
 
 /* =====================================================================
  * 10. アプリ本体
@@ -6110,6 +6683,8 @@ function App({ termsConsent, lockCtl, firstGuide }) {
     toastTimer.current = setTimeout(() => setToast(null), 2600);
   };
   notifyRef.current = notify;
+  // ☁️ アカウント（ログイン中だけ、記録の文字の内容を自動で預ける）
+  const sync = useCloudSync(state, setState, notify);
   const update = fn => setState(s => ({ ...fn(s), updatedAt: new Date().toISOString() }));
 
   const campaigns = useMemo(() => [...CAMPAIGNS, ...state.customEvents.map(e => ({ ...e, kind: e.kind === 'stamp' ? 'stamp' : 'event', custom: true }))], [state.customEvents]);
@@ -6181,6 +6756,18 @@ function App({ termsConsent, lockCtl, firstGuide }) {
           <b>見る ›</b>
         </button>
       )}
+      {sync.acct?.expired && (
+        <button type="button" className="reply-banner" onClick={() => setTab('backup')}>
+          <span>☁️ ログインの期限が切れました。もう一度ログインしてね（それまでは、この端末だけに保存します）</span>
+          <b>設定 ›</b>
+        </button>
+      )}
+      {sync.choice && !sync.choiceOpen && (
+        <button type="button" className="reply-banner" onClick={() => sync.setChoiceOpen(true)}>
+          <span>☁️ この端末とアカウントの記録がちがいます。どちらを使うかえらんでね</span>
+          <b>えらぶ ›</b>
+        </button>
+      )}
       <Header parts={parts} owned={state.owned} />
       {saveError && <div className="warn-bar" role="alert">⚠️ ブラウザに保存できませんでした（プライベートブラウズや容量不足の可能性）。バックアップタブでテキストを保存しておいてね。</div>}
       <main className="main">
@@ -6192,9 +6779,10 @@ function App({ termsConsent, lockCtl, firstGuide }) {
         {curTab === 'friends' && <FriendsView state={state} parts={parts} actions={actions} notify={notify} goTab={setTab} pendingCode={pendingCode} clearPending={() => setPendingCode(null)} />}
         {curTab === 'backup' && (lockCtl.lock?.mode === 'settings' && !lockCtl.unlocked
           ? <LockScreen inline lock={lockCtl.lock} onUnlock={() => lockCtl.setUnlocked(true)} onReset={lockCtl.setLock} />
-          : <BackupView state={state} parts={parts} actions={actions} notify={notify} theme={theme} setTheme={setTheme} termsConsent={termsConsent} lockCtl={lockCtl} onRepliesSeen={() => setUnseenReplies(0)} replyVer={replyVer} onOpenGuide={() => setGuideOpen(true)} />)}
+          : <BackupView state={state} parts={parts} actions={actions} notify={notify} theme={theme} setTheme={setTheme} termsConsent={termsConsent} lockCtl={lockCtl} onRepliesSeen={() => setUnseenReplies(0)} replyVer={replyVer} onOpenGuide={() => setGuideOpen(true)} sync={sync} />)}
       </main>
       {guideOpen && <GuideModal onClose={() => setGuideOpen(false)} />}
+      {sync.choice && sync.choiceOpen && <SyncChoice sync={sync} local={state} />}
       <nav className="bnav" aria-label="メニュー">
         <div className="bnav-inner">
           {TABS.map(t => (
