@@ -444,6 +444,24 @@ button.mini-chip:hover{border-color:var(--pink)}
 .pass-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;background:none;cursor:pointer;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .pass-eye:hover,.pass-eye[aria-pressed=true]{color:var(--pink-deep)}
 .acct-rec-code{font-size:22px;letter-spacing:.06em;word-break:break-all}
+/* 📣 SNSでシェア */
+.share-open{margin-left:auto;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.35);color:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:4px 12px;cursor:pointer;white-space:nowrap}
+.share-open:hover{background:rgba(255,255,255,.55)}
+.share-box{max-width:440px;text-align:left}
+.share-box .guide-kicker,.share-box .guide-title{text-align:center}
+.share-preview{border-radius:14px;overflow:hidden;border:2px solid var(--border);background:var(--surface2);aspect-ratio:16/9}
+.share-preview img{display:block;width:100%;height:100%;object-fit:cover}
+.share-loading{display:flex;align-items:center;justify-content:center;height:100%;font-size:13px;color:var(--muted);font-weight:700}
+.share-opts{display:grid;gap:4px;margin-top:10px;font-size:14px;font-weight:700}
+.share-opts label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.share-opts input{width:18px;height:18px;accent-color:var(--pink)}
+.share-opts small{color:var(--muted);font-weight:500}
+.share-btns{display:grid;gap:8px;margin-top:10px}
+.share-btns .btn.block{margin-top:0}
+.share-row{display:flex;gap:8px;flex-wrap:wrap}
+.share-row>*{flex:1 1 0;justify-content:center;text-align:center;text-decoration:none}
+.btn.share-x{background:#111;color:#fff;display:inline-flex;align-items:center;gap:6px}
+.btn.share-line{background:#06c755;color:#fff;display:inline-flex;align-items:center}
 .guide-dots{display:flex;justify-content:center;gap:7px;margin-bottom:14px}
 .guide-dots span{width:8px;height:8px;border-radius:999px;background:var(--border);transition:width .2s}
 .guide-dots span.on{width:22px;background:var(--pink)}
@@ -2233,7 +2251,7 @@ function ReviewList({ title, items, setItems, partsById, parts, owned, onConfirm
 /* =====================================================================
  * 4. ヘッダー（コンプリート率）
  * ===================================================================== */
-function Header({ parts, owned }) {
+function Header({ parts, owned, onShare }) {
   const total = parts.length;
   const have = parts.filter(p => owned[p.id]).length;
   const pct = total ? Math.round((have / total) * 1000) / 10 : 0;
@@ -2258,6 +2276,7 @@ function Header({ parts, owned }) {
       <div className="total-line">
         <span>コンプリート</span><b>{have}</b><span>/ {total} パーツ</span>
         {total > 0 && have === total && <span>🎉 ぜんぶそろったよ！</span>}
+        {onShare && <button type="button" className="share-open" onClick={onShare}>📣 シェア</button>}
       </div>
       <div className="bar big"><i style={{ width: pct + '%' }} /></div>
       <div className="cat-bars">
@@ -6590,6 +6609,204 @@ function AccountSection({ sync, state, actions, notify }) {
 }
 const normRec = v => String(v || '').normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g, '');
 
+/* ---------- 📣 SNSでシェア（コンプリート率のカード画像＋投稿文） ----------
+ * 画像はアプリが canvas で描くオリジナルのデザインだけ（マイキャラ画像・ゲームの画像は入れない）。
+ * 投稿は利用者が X / LINE / 共有メニューで行う。アプリから自動で送ることはない。
+ */
+const SHARE_W = 1200, SHARE_H = 675;
+function shareStats(state, parts) {
+  const total = parts.length;
+  const have = parts.filter(p => state.owned[p.id]).length;
+  const pct = total ? Math.round((have / total) * 1000) / 10 : 0;
+  const cats = CATEGORIES.map(c => {
+    const ps = parts.filter(p => p.cat === c.id);
+    return { id: c.id, label: c.label, total: ps.length, have: ps.filter(p => state.owned[p.id]).length };
+  }).filter(c => c.total > 0);
+  const chars = [...CHARACTERS, ...state.customChars].filter(c => {
+    const r = state.chars[c.id]; return r && typeof r.unlocked === 'boolean' ? r.unlocked : !!c.initial;
+  }).length;
+  const titles = state.titles.filter(t => state.titlesOwned[t.id]).length;
+  const events = Object.keys(state.events).length;
+  return { total, have, pct, cats, chars, titles, events };
+}
+function buildShareText(st, { name, extra }) {
+  const who = name ? `${name}のマイキャラパーツ` : 'マイキャラパーツ';
+  return [
+    st.total > 0 && st.have === st.total ? `🎉 ${who}、ぜんぶそろったよ！（${st.have}/${st.total}）` : `🎀 ${who}、${st.have}/${st.total}（${st.pct}%）そろったよ！`,
+    st.cats.map(c => `${c.label} ${c.have}/${c.total}`).join('・'),
+    ...(extra ? [`称号 ${st.titles}・解放キャラ ${st.chars}・イベント ${st.events}`] : []),
+    '',
+    '#マイキャラパーツ手帳 #アイカツアンコール',
+    `非公式ファンツールで記録中 ▶ ${APP_URL}`,
+  ].join('\n');
+}
+async function loadShareFonts() {
+  try {
+    await Promise.race([
+      Promise.all(['800 64px "M PLUS Rounded 1c"', '700 30px "M PLUS Rounded 1c"', '500 24px "M PLUS Rounded 1c"'].map(f => document.fonts.load(f, 'マイキャラパーツ手帳0123456789%'))),
+      new Promise(r => setTimeout(r, 2500)),
+    ]);
+  } catch (e) {}
+}
+// カード画像（1200×675 の PNG）
+async function buildShareCard(st, { name, extra }) {
+  await loadShareFonts();
+  const W = SHARE_W, H = SHARE_H;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  const F = (w, px) => `${w} ${px}px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif`;
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const fitText = (t, w, max, min, weight) => { let s = max; g.font = F(weight, s); while (s > min && g.measureText(t).width > w) { s -= 2; g.font = F(weight, s); } return s; };
+  // 背景：パステルのグラデーション＋水玉
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#ffe1f0'); bg.addColorStop(0.55, '#fff0f7'); bg.addColorStop(1, '#e8e0ff');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,.55)';
+  for (let y = 18; y < H; y += 36) for (let x = (y / 36) % 2 ? 18 : 36; x < W; x += 36) { g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill(); }
+  // キラキラ（文字ではなく図形で描く）
+  const star = (cx, cy, r, color) => {
+    g.fillStyle = color; g.beginPath();
+    for (let i = 0; i < 8; i++) { const a = (Math.PI / 4) * i - Math.PI / 2; const rad = i % 2 ? r * 0.32 : r; g.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); }
+    g.closePath(); g.fill();
+  };
+  const heart = (cx, cy, s, color) => {
+    g.fillStyle = color; g.beginPath(); g.moveTo(cx, cy + s * 0.9);
+    g.bezierCurveTo(cx - s * 1.4, cy - s * 0.1, cx - s * 0.6, cy - s * 1.1, cx, cy - s * 0.35);
+    g.bezierCurveTo(cx + s * 0.6, cy - s * 1.1, cx + s * 1.4, cy - s * 0.1, cx, cy + s * 0.9); g.fill();
+  };
+  star(70, 70, 26, '#ffc94d'); star(1135, 600, 22, '#ffb3d6'); star(1150, 80, 16, '#c9b6ff'); heart(60, 610, 18, '#ff8ac4'); heart(1120, 130, 12, '#ffb3d6');
+  // 白いパネル
+  g.save(); g.shadowColor = 'rgba(229,56,138,.18)'; g.shadowBlur = 30; g.shadowOffsetY = 8;
+  rr(48, 40, W - 96, H - 80, 36); g.fillStyle = 'rgba(255,255,255,.92)'; g.fill(); g.restore();
+  g.lineWidth = 3; g.strokeStyle = '#ffc6e0'; rr(48, 40, W - 96, H - 80, 36); g.stroke();
+  // 見出し
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  g.font = F(700, 20); const subT = 'アイカツ！アンコール 非公式ファンツール'; const subW = g.measureText(subT).width + 32;
+  rr(92, 74, subW, 36, 18); g.fillStyle = '#efe8ff'; g.fill(); g.fillStyle = '#7d5a86'; g.fillText(subT, 108, 99);
+  g.fillStyle = '#e5388a'; g.font = F(800, 52); g.fillText('マイキャラパーツ手帳', 90, 170);
+  const who = name ? `${name} のマイキャラパーツ` : 'わたしのマイキャラパーツ';
+  fitText(who, 560, 30, 18, 700); g.fillStyle = '#5b3a57'; g.fillText(who, 92, 216);
+  // 左：コンプリート率のリング
+  const cx = 290, cy = 392, R = 118;
+  g.lineCap = 'round'; g.lineWidth = 34; g.strokeStyle = '#ffe3f1'; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+  if (st.pct > 0) {
+    const rg = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R); rg.addColorStop(0, '#ff5fa8'); rg.addColorStop(1, '#b48cff');
+    g.strokeStyle = rg; g.beginPath(); g.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, st.pct / 100)); g.stroke();
+  }
+  g.textAlign = 'center'; g.fillStyle = '#e5388a';
+  const pctT = String(st.pct); g.font = F(800, 72); const pw = g.measureText(pctT).width; g.font = F(800, 34); const sw = g.measureText('%').width;
+  g.font = F(800, 72); g.textAlign = 'left'; g.fillText(pctT, cx - (pw + sw + 4) / 2, cy + 30);
+  g.font = F(800, 34); g.fillText('%', cx - (pw + sw + 4) / 2 + pw + 4, cy + 30);
+  g.textAlign = 'center'; g.fillStyle = '#9a7896'; g.font = F(700, 22); g.fillText('コンプリート率', cx, cy - 38);
+  g.fillStyle = '#5b3a57'; g.font = F(800, 28); g.fillText(`${st.have} / ${st.total} パーツ`, cx, cy + R + 52);
+  if (st.total > 0 && st.have === st.total) {
+    // 右上に「ぜんぶそろった！」
+    g.font = F(800, 26); const cw = g.measureText('ぜんぶそろった！').width + 48;
+    rr(W - 92 - cw, 92, cw, 52, 26); g.fillStyle = '#ffc94d'; g.fill();
+    g.fillStyle = '#fff'; g.fillText('ぜんぶそろった！', W - 92 - cw / 2, 127);
+  }
+  // 右：カテゴリごとのバー
+  const bx = 520, bw = 580; let by = extra ? 280 : 300;
+  const colors = { hstyle: ['#ff8ac4', '#ff5fa8'], hcolor: ['#ffc46b', '#ff9a5c'], eye: ['#8ec5ff', '#8a7dff'] };
+  g.textAlign = 'left';
+  st.cats.slice(0, 5).forEach(c => {
+    g.fillStyle = '#5b3a57'; g.font = F(700, 26); g.fillText(c.label, bx, by);
+    g.textAlign = 'right'; g.fillStyle = '#e5388a'; g.font = F(800, 26); g.fillText(`${c.have} / ${c.total}`, bx + bw, by); g.textAlign = 'left';
+    rr(bx, by + 14, bw, 20, 10); g.fillStyle = '#f6eaf3'; g.fill();
+    const w = c.total ? Math.max(c.have ? 20 : 0, (bw * c.have) / c.total) : 0;
+    if (w > 0) { const lg = g.createLinearGradient(bx, 0, bx + bw, 0); const cc = colors[c.id] || ['#c9b6ff', '#a78bfa']; lg.addColorStop(0, cc[0]); lg.addColorStop(1, cc[1]); rr(bx, by + 14, w, 20, 10); g.fillStyle = lg; g.fill(); }
+    by += 84;
+  });
+  // 称号・キャラ・イベント
+  if (extra) {
+    let x = bx; const y = by - 22;
+    [['称号', st.titles], ['解放キャラ', st.chars], ['イベント', st.events]].forEach(([k, v]) => {
+      g.font = F(700, 22); const t = `${k} ${v}`; const w = g.measureText(t).width + 40;
+      rr(x, y, w, 44, 22); g.fillStyle = '#fff0f7'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#ffc6e0'; g.stroke();
+      g.fillStyle = '#7d5a86'; g.fillText(t, x + 20, y + 30); x += w + 12;
+    });
+  }
+  // フッター
+  g.textAlign = 'left'; g.fillStyle = '#9a7896'; g.font = F(500, 20);
+  g.fillText(`${fmtDate(new Date().toISOString()).split(' ')[0]} 時点`, 92, H - 66);
+  g.textAlign = 'right'; g.fillText('mychara-techo.vercel.app ・ 非公式ファンツール', W - 92, H - 66);
+  return new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('画像を作れませんでした'))), 'image/png'));
+}
+
+function ShareModal({ state, parts, notify, onClose }) {
+  const st = useMemo(() => shareStats(state, parts), [state, parts]);
+  const hasName = !!state.profile.name.trim();
+  const [withName, setWithName] = useState(hasName);
+  const [extra, setExtra] = useState(true);
+  const opts = { name: withName ? state.profile.name.trim().slice(0, 20) : '', extra };
+  const [text, setText] = useState(() => buildShareText(st, opts));
+  const [blob, setBlob] = useState(null);
+  const [url, setUrl] = useState('');
+  const boxRef = useRef(null);
+  useEffect(() => { setText(buildShareText(st, opts)); }, [withName, extra]);
+  useEffect(() => {
+    let alive = true; let u = '';
+    setBlob(null);
+    buildShareCard(st, opts).then(b => { if (!alive) return; u = URL.createObjectURL(b); setBlob(b); setUrl(u); }).catch(() => {});
+    return () => { alive = false; if (u) URL.revokeObjectURL(u); };
+  }, [withName, extra]);
+  useEffect(() => {
+    const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    boxRef.current?.focus();
+    const onKey = e => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, []);
+  const file = blob ? new File([blob], 'mychara_parts.png', { type: 'image/png' }) : null;
+  const canShareFile = (() => { try { return !!file && !!navigator.canShare?.({ files: [file] }); } catch (e) { return false; } })();
+  const shareWithImage = async () => {
+    try { await navigator.share({ files: [file], text }); }
+    catch (e) { if (e?.name !== 'AbortError') notify('共有できませんでした。画像を保存して、投稿にそえてね'); }
+  };
+  const save = async () => {
+    try { await saveBlobFile(blob, 'mychara_parts.png'); notify('画像を保存しました 📥'); }
+    catch (e) { if (e?.code !== 'declined') notify('保存できませんでした。画像を長押しして保存してね'); }
+  };
+  const enc = encodeURIComponent(text);
+  return (
+    <div className="guide-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="guide-box share-box" role="dialog" aria-modal="true" aria-labelledby="share-title" tabIndex={-1} ref={boxRef}>
+        <button type="button" className="guide-skip" onClick={onClose} aria-label="閉じる">×</button>
+        <p className="guide-kicker">📣 SNSでシェア</p>
+        <h2 id="share-title" className="guide-title">コンプリート率をシェアしよう</h2>
+        <div className="share-preview">
+          {url ? <img src={url} alt="シェアする画像のプレビュー" /> : <div className="share-loading">画像を作っています…</div>}
+        </div>
+        <div className="share-opts">
+          <label><input type="checkbox" checked={withName} disabled={!hasName} onChange={e => setWithName(e.target.checked)} /> マイキャラ名を入れる{!hasName && <small>（未設定）</small>}</label>
+          <label><input type="checkbox" checked={extra} onChange={e => setExtra(e.target.checked)} /> 称号・キャラ・イベントの数も入れる</label>
+        </div>
+        <label className="field" style={{ marginTop: 8 }}>
+          <span>投稿する文章（書きかえてOK）</span>
+          <textarea className="textarea" value={text} onChange={e => setText(e.target.value)} rows={6} style={{ fontSize: 13 }} />
+        </label>
+        <div className="share-btns">
+          {canShareFile && <button type="button" className="btn primary block" onClick={shareWithImage}>📱 画像つきでシェア（X・LINE・Instagram など）</button>}
+          <div className="share-row">
+            <a className="btn share-x" href={`https://x.com/intent/post?text=${enc}`} target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z" /></svg>
+              Xでポスト
+            </a>
+            <a className="btn share-line" href={`https://line.me/R/share?text=${enc}`} target="_blank" rel="noopener noreferrer">LINEで送る</a>
+          </div>
+          <div className="share-row">
+            <button type="button" className="btn ghost sm" disabled={!blob} onClick={save}>📥 画像を保存</button>
+            <button type="button" className="btn ghost sm" onClick={async () => notify((await copyText(text)) ? '文章をコピーしました 📋' : 'コピーできませんでした')}>📋 文章をコピー</button>
+          </div>
+        </div>
+        <p className="hint" style={{ margin: '10px 0 0', textAlign: 'left' }}>
+          「Xでポスト」「LINEで送る」は文章だけが入ります。画像もつけたいときは「画像を保存」して、投稿にそえてね。
+          画像はこのアプリが作ったオリジナルのデザインで、マイキャラ画像やゲームの画像は入りません。投稿するまで、どこにも送られません。
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /* =====================================================================
  * 10. アプリ本体
  * ===================================================================== */
@@ -6607,6 +6824,7 @@ function App({ termsConsent, lockCtl, firstGuide }) {
   const [state, setState] = useState(loadState);
   // 📖 かんたん使い方ガイド：はじめて利用規約に同意した直後に1回だけ開く（あとは設定タブのボタンから）
   const [guideOpen, setGuideOpen] = useState(!!firstGuide);
+  const [shareOpen, setShareOpen] = useState(false); // 📣 SNSでシェア
   const [tab, setTab] = usePersist('tab', 'parts');
   const [theme, setTheme] = usePersist('theme', 'auto');
   const [toast, setToast] = useState(null);
@@ -6775,7 +6993,7 @@ function App({ termsConsent, lockCtl, firstGuide }) {
           <b>えらぶ ›</b>
         </button>
       )}
-      <Header parts={parts} owned={state.owned} />
+      <Header parts={parts} owned={state.owned} onShare={() => setShareOpen(true)} />
       {saveError && <div className="warn-bar" role="alert">⚠️ ブラウザに保存できませんでした（プライベートブラウズや容量不足の可能性）。バックアップタブでテキストを保存しておいてね。</div>}
       <main className="main">
         {curTab === 'parts' && <PartsView {...common} profile={state.profile} goTab={setTab} />}
@@ -6789,6 +7007,7 @@ function App({ termsConsent, lockCtl, firstGuide }) {
           : <BackupView state={state} parts={parts} actions={actions} notify={notify} theme={theme} setTheme={setTheme} termsConsent={termsConsent} lockCtl={lockCtl} onRepliesSeen={() => setUnseenReplies(0)} replyVer={replyVer} onOpenGuide={() => setGuideOpen(true)} sync={sync} />)}
       </main>
       {guideOpen && <GuideModal onClose={() => setGuideOpen(false)} />}
+      {shareOpen && <ShareModal state={state} parts={parts} notify={notify} onClose={() => setShareOpen(false)} />}
       {sync.choice && sync.choiceOpen && <SyncChoice sync={sync} local={state} />}
       <nav className="bnav" aria-label="メニュー">
         <div className="bnav-inner">
