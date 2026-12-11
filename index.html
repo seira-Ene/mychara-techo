@@ -462,6 +462,17 @@ button.mini-chip:hover{border-color:var(--pink)}
 .share-row>*{flex:1 1 0;justify-content:center;text-align:center;text-decoration:none}
 .btn.share-x{background:#111;color:#fff;display:inline-flex;align-items:center;gap:6px}
 .btn.share-line{background:#06c755;color:#fff;display:inline-flex;align-items:center}
+/* 🖼️ 画像だけ取りこむ */
+.imp-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--border)}
+.imp-row:first-of-type{border-top:none}
+.imp-row.col{flex-direction:column;align-items:stretch}
+.imp-row b{font-size:14px;color:var(--pink-deep)}
+.imp-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.imp-thumb{display:inline-flex;flex-direction:column;align-items:center;gap:2px;width:56px;flex:none}
+.imp-thumb img{width:52px;height:52px;border-radius:14px;object-fit:cover;border:2px solid var(--border)}
+.imp-thumb small{font-size:10px;color:var(--muted);max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp-check{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-top:4px}
+.imp-check input{width:18px;height:18px;accent-color:var(--pink);flex:none}
 .guide-dots{display:flex;justify-content:center;gap:7px;margin-bottom:14px}
 .guide-dots span{width:8px;height:8px;border-radius:999px;background:var(--border);transition:width .2s}
 .guide-dots span.on{width:22px;background:var(--pink)}
@@ -642,8 +653,8 @@ const DEFAULT_GEMINI_IMAGE_MODEL = GEMINI_IMAGE_MODELS[0].id;
 const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
-const APP_BUILD = '2026.12.07'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
-const APP_RELEASE = 'v1.1.0';
+const APP_BUILD = '2026.12.11'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
+const APP_RELEASE = 'v1.2.0';
 // 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
 // いまは出さない（false）。true にすると、同意のしくみといっしょに出る
 const AI_FEATURES_ENABLED = false;   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
@@ -5869,6 +5880,124 @@ function GuideModal({ onClose }) {
   );
 }
 
+/* ---------- 🖼️ バックアップから画像だけ取りこむ ----------
+ * アカウントには文字の記録だけを預けるので、機種変更のあとに画像（マイキャラ画像・フレンドの画像）を
+ * 前のバックアップファイルから戻すための機能。記録の中身（パーツ・称号・フレンド一覧など）は変えない。
+ * フレンドは、いまの一覧にいる人（同じID）にだけ画像を入れる（フレンドを増やさない）。端末の中だけで完結する。
+ */
+function planImageImport(cur, bk) {
+  const p = bk.profile.image;
+  const profile = p ? { img: p, mode: !cur.profile.image ? 'add' : cur.profile.image === p ? 'same' : 'replace' } : null;
+  const byId = new Map(cur.friends.map(f => [f.id, f]));
+  const friends = [];
+  let missing = 0;
+  bk.friends.forEach(f => {
+    if (!f.image) return;
+    const c = byId.get(f.id);
+    if (!c) { missing++; return; }
+    friends.push({ id: f.id, name: c.name, img: f.image, custom: !!f.customImage, mode: !c.image ? 'add' : c.image === f.image ? 'same' : 'replace' });
+  });
+  return { profile, friends, missing };
+}
+function applyImageImport(s, { profileImage, friends }) {
+  const m = new Map(friends.map(f => [f.id, f]));
+  return {
+    ...s,
+    profile: profileImage ? { ...s.profile, image: profileImage } : s.profile,
+    friends: s.friends.map(f => (m.has(f.id) ? { ...f, image: m.get(f.id).img, customImage: m.get(f.id).custom } : f)),
+  };
+}
+
+function ImageImport({ state, actions, notify }) {
+  const [plan, setPlan] = useState(null);
+  const [err, setErr] = useState('');
+  const [useProfile, setUseProfile] = useState(true);
+  const [replaceFriends, setReplaceFriends] = useState(false);
+  const readFile = file => {
+    setErr(''); setPlan(null);
+    if (!file) return;
+    if (file.size > 20 * 1024 * 1024) { setErr('ファイルが大きすぎます（20MBまで）。'); return; }
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const info = inspectBackup(String(r.result || ''));
+        const pl = planImageImport(state, info.state);
+        setPlan({ ...pl, exportedAt: info.exportedAt });
+        setUseProfile(!!pl.profile && pl.profile.mode === 'add');
+        setReplaceFriends(false);
+      } catch (e) { setErr(e.message); }
+    };
+    r.onerror = () => setErr('ファイルを読み込めませんでした。');
+    r.readAsText(file);
+  };
+  const addF = plan ? plan.friends.filter(f => f.mode === 'add') : [];
+  const repF = plan ? plan.friends.filter(f => f.mode === 'replace') : [];
+  const takeProfile = !!plan?.profile && plan.profile.mode !== 'same' && useProfile;
+  const takeFriends = [...addF, ...(replaceFriends ? repF : [])];
+  const replacing = (takeProfile && plan.profile.mode === 'replace') || (replaceFriends && repF.length > 0);
+  const nothing = plan && !plan.profile && plan.friends.length === 0;
+  const run = () => {
+    actions.importImages({ profileImage: takeProfile ? plan.profile.img : '', friends: takeFriends });
+    notify(`画像を取りこみました 🖼️（${[takeProfile ? 'マイキャラ画像' : '', takeFriends.length ? `フレンド ${takeFriends.length}人` : ''].filter(Boolean).join('・')}）`);
+    setPlan(null);
+  };
+  const Thumb = ({ src, label }) => <span className="imp-thumb"><img src={src} alt={label} /><small>{label}</small></span>;
+  return (
+    <div className="img-import">
+      <div className="meishi-head">🖼️ バックアップから画像だけ取りこむ（記録はそのまま）</div>
+      <p className="hint" style={{ margin: '2px 0 8px' }}>
+        バックアップファイルから、<b>マイキャラ画像とフレンドの画像だけ</b>を入れます。所持パーツ・称号・フレンド一覧などの記録は変わりません。
+        アカウントで記録を戻したあと、画像も元にもどしたいときに使ってね。
+      </p>
+      <label className="btn ghost block" style={{ marginTop: 0, cursor: 'pointer' }}>
+        📂 バックアップファイルをえらぶ
+        <input type="file" accept=".json,application/json,text/plain" style={{ display: 'none' }} onChange={e => { readFile(e.target.files?.[0]); e.target.value = ''; }} />
+      </label>
+      {err && <div className="err" role="alert">⚠️ {err}<br /><small>いまのデータはそのまま残っています。</small></div>}
+      {nothing && <div className="note" style={{ marginTop: 10 }}>このバックアップには、取りこめる画像が入っていません（いまのフレンド一覧にいる人の画像も、マイキャラ画像もありません）。</div>}
+      {plan && !nothing && (
+        <div className="review" style={{ marginTop: 10 }}>
+          <div className="review-head"><b>取りこむ画像</b><span>バックアップの作成日時：{fmtDate(plan.exportedAt)}</span></div>
+          {plan.profile && (
+            <div className="imp-row">
+              <Thumb src={plan.profile.img} label="マイキャラ" />
+              <div>
+                <b>マイキャラ画像</b>
+                {plan.profile.mode === 'same' ? <p className="hint" style={{ margin: 0 }}>いまの画像と同じなので、そのままにします。</p>
+                  : plan.profile.mode === 'add' ? <label className="imp-check"><input type="checkbox" checked={useProfile} onChange={e => setUseProfile(e.target.checked)} /> 入れる（いまは画像なし）</label>
+                  : <label className="imp-check"><input type="checkbox" checked={useProfile} onChange={e => setUseProfile(e.target.checked)} /> いまの画像を、この画像に置きかえる</label>}
+              </div>
+            </div>
+          )}
+          {plan.friends.length > 0 && (
+            <div className="imp-row col">
+              <b>フレンドの画像</b>
+              {addF.length > 0 && <p className="hint" style={{ margin: '2px 0 6px' }}>画像がないフレンド <b>{addF.length}人</b>に、画像を入れます。</p>}
+              {(addF.length > 0 || replaceFriends) && (
+                <div className="imp-thumbs">
+                  {takeFriends.slice(0, 12).map(f => <Thumb key={f.id} src={f.img} label={f.name} />)}
+                  {takeFriends.length > 12 && <span className="hint">ほか {takeFriends.length - 12}人</span>}
+                </div>
+              )}
+              {repF.length > 0 && (
+                <label className="imp-check"><input type="checkbox" checked={replaceFriends} onChange={e => setReplaceFriends(e.target.checked)} /> いま画像があるフレンド {repF.length}人も、バックアップの画像に置きかえる</label>
+              )}
+              {addF.length === 0 && repF.length === 0 && <p className="hint" style={{ margin: 0 }}>フレンドの画像は、いまと同じなのでそのままにします。</p>}
+            </div>
+          )}
+          {plan.missing > 0 && <p className="hint" style={{ margin: '6px 0 0' }}>いまのフレンド一覧にいない {plan.missing}人の画像は取りこみません（フレンドは追加しません）。</p>}
+          <div className="review-actions">
+            <button type="button" className="btn ghost" onClick={() => setPlan(null)}>やめる</button>
+            {replacing
+              ? <ConfirmButton label="🖼️ 画像を取りこむ" className="btn primary" question="いまの画像が置きかわるよ。いい？" confirmLabel="取りこむ" disabled={!takeProfile && !takeFriends.length} onConfirm={run} />
+              : <button type="button" className="btn primary" disabled={!takeProfile && !takeFriends.length} onClick={run}>🖼️ 画像を取りこむ</button>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function BackupView({ state, parts, actions, notify, theme, setTheme, termsConsent, lockCtl, onRepliesSeen, replyVer, onOpenGuide, sync }) {
   const [inqVer, setInqVer] = useState(0);
   // バックアップの中身：記録本体（マイキャラ設定・画像・フレンド・公開設定を含む）＋利用規約の同意記録。
@@ -5968,7 +6097,7 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
         <p className="hint" style={{ margin: '8px 0 0' }}>
           入るもの：所持パーツ・イベント・解放キャラ・称号・マイキャラ設定（画像も）・フレンド一覧・公開設定・利用規約の同意記録。<br />
           <b>※ 安全のため、Gemini APIキーとアプリロックのパスコードは含まれません。</b>（新しい端末で、もう一度設定してね）
-          {ACCOUNT_ENABLED && <><br />アカウントには画像を預けないので、マイキャラ画像やフレンドの画像も移すときは、このファイルを使ってね。</>}
+          {ACCOUNT_ENABLED && <><br />アカウントには画像を預けないので、マイキャラ画像やフレンドの画像も移すときは、このファイルを使ってね（記録はアカウントから戻して、画像だけを下の「🖼️ 画像だけ取りこむ」で入れることもできます）。</>}
         </p>
         <details className="howto" open={copyOpen} onToggle={e => setCopyOpen(e.target.open)}>
           <summary>ファイルを保存できないとき（テキストでコピー）</summary>
@@ -6008,6 +6137,10 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
             </div>
           </div>
         )}
+      </section>
+
+      <section className="card pad" style={{ marginTop: 12 }}>
+        <ImageImport state={state} actions={actions} notify={notify} />
       </section>
 
       {AI_FEATURES_ENABLED && (
@@ -6286,7 +6419,7 @@ function useCloudSync(state, setState, notify) {
       } else if (!hasAnyRecord(local)) {
         saveAccount({ ...base, at: r.at, sig: '', has: true });
         applyRemote(r, false);
-        notify('☁️ アカウントの記録を読みこみました');
+        notify('☁️ アカウントの記録を読みこみました（画像は、設定タブの「🖼️ 画像だけ取りこむ」で戻せます）');
       } else if (prev && prev.user === j.user && prev.at === r.at) {
         // ログインし直し（そのあいだアカウントはだれも更新していない）→ この端末で変えた分をそのまま預ける
         saveAccount({ ...base, at: r.at, sig: prev.sig, has: prev.has });
@@ -6490,7 +6623,7 @@ function AccountSection({ sync, state, actions, notify }) {
           <span><small>ログイン中</small><b>{acct.user}</b></span>
         </div>
         <p className={'acct-status' + (sync.status === 'error' ? ' bad' : '')} role="status">{st}</p>
-        <p className="hint" style={{ margin: '6px 0 0' }}>記録を変えると、自動でアカウントに預けます。新しい端末では、同じユーザー名でログインすると記録が戻ります。<b>画像（マイキャラ画像・フレンドの画像）は預けません</b>（画像も移すときはバックアップファイルを使ってね）。</p>
+        <p className="hint" style={{ margin: '6px 0 0' }}>記録を変えると、自動でアカウントに預けます。新しい端末では、同じユーザー名でログインすると記録が戻ります。<b>画像（マイキャラ画像・フレンドの画像）は預けません</b>（新しい端末では、下の「🖼️ バックアップから画像だけ取りこむ」で、前のバックアップファイルから画像を戻せます）。</p>
         <div className="row" style={{ marginTop: 10 }}>
           <button type="button" className="btn ghost sm" disabled={sync.status === 'saving'} onClick={() => sync.push(false)}>☁️ いますぐ預ける</button>
           <button type="button" className="btn ghost sm" onClick={() => { sync.check(true); notify('アカウントの記録を確認しました'); }}>🔄 ほかの端末の更新を確認</button>
@@ -6963,6 +7096,8 @@ function App({ termsConsent, lockCtl, firstGuide }) {
     addTitles: (list, ownIds = []) => update(s => { const t = { ...s.titlesOwned }; ownIds.forEach(id => { t[id] = true; }); return { ...s, titles: [...s.titles, ...list], titlesOwned: t }; }),
     updateTitle: (id, patch) => update(s => ({ ...s, titles: s.titles.map(t => (t.id === id ? { ...t, ...patch } : t)) })),
     deleteTitle: id => update(s => { const t = { ...s.titlesOwned }; delete t[id]; return { ...s, titlesOwned: t, titles: s.titles.filter(x => x.id !== id) }; }),
+    // 🖼️ 画像だけ取りこむ（記録の中身は変えない）
+    importImages: plan => update(s => applyImageImport(s, plan)),
     replaceAll: next => setState({ ...sanitizeState(next), updatedAt: new Date().toISOString() }),
   };
 
