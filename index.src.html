@@ -447,8 +447,11 @@ button.mini-chip:hover{border-color:var(--pink)}
 /* 📣 SNSでシェア */
 .share-open{margin-left:auto;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.35);color:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:4px 12px;cursor:pointer;white-space:nowrap}
 .share-open:hover{background:rgba(255,255,255,.55)}
-.share-box{max-width:440px;text-align:left}
-.share-box .guide-kicker,.share-box .guide-title{text-align:center}
+.sns-box{max-width:440px;text-align:left}
+.sns-box .guide-kicker,.sns-box .guide-title{text-align:center}
+.sns-warn{margin:0 0 10px;font-size:12.5px;line-height:1.6}
+.fid-sns{margin-top:10px}
+.fid-back{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--surface2);border:2px dashed var(--border-strong);font-size:13px}
 .share-preview{border-radius:14px;overflow:hidden;border:2px solid var(--border);background:var(--surface2);aspect-ratio:16/9}
 .share-preview img{display:block;width:100%;height:100%;object-fit:cover}
 .share-loading{display:flex;align-items:center;justify-content:center;height:100%;font-size:13px;color:var(--muted);font-weight:700}
@@ -654,7 +657,7 @@ const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
 const APP_BUILD = '2026.12.11'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
-const APP_RELEASE = 'v1.2.0';
+const APP_RELEASE = 'v1.3.0';
 // 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
 // いまは出さない（false）。true にすると、同意のしくみといっしょに出る
 const AI_FEATURES_ENABLED = false;   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
@@ -670,7 +673,7 @@ const CONTACT_FORM_URL = '';
 const CONTACT_API = '/api/contact';
 const INBOX_API = '/api/inbox';
 const REPLIES_API = '/api/replies';
-// 🆔 フレンドID（api/card.js）：8文字のIDを伝えるだけで、SNSなしでフレンドカード（文字の情報だけ・画像なし）を受け渡す
+// 🆔 フレンドID（api/card.js）：8文字のIDを伝えるだけで、フレンドカード（文字の情報だけ・画像なし）を受け渡す
 const CARD_API = '/api/card';
 const FID_RE = /^[2-9A-HJ-NP-Z]{8}$/; // 0/O・1/I など見まちがえやすい文字は使わない
 const normFid = v => String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
@@ -3743,6 +3746,7 @@ function FriendIdBox({ info, pub, actions, notify }) {
   const [syncing, setSyncing] = useState(false);
   const [err, setErr] = useState('');
   const [qr, setQr] = useState('');
+  const [snsOpen, setSnsOpen] = useState(false);
   const sig = cardSig(info);
   const link = pub ? `${APP_URL}#fid=${pub.fid}` : '';
   const lost = e => {
@@ -3788,13 +3792,14 @@ function FriendIdBox({ info, pub, actions, notify }) {
   const doCopy = async (text, label) => notify((await copyText(text)) ? `${label}をコピーしました 📋` : 'コピーできませんでした');
   return (
     <div className="fid-box">
-      <div className="meishi-head">🆔 フレンドIDで送る（SNSいらず・文字の情報だけ）</div>
+      <div className="meishi-head">🆔 フレンドIDで送る（文字の情報だけ）</div>
       {!pub ? (
         <>
           <p className="hint" style={{ margin: '2px 0 8px' }}>
             8文字のIDを相手に伝えるだけで、<b>マイキャラ名・ひとこと・称号・所持パーツなどの文字の情報</b>でフレンド登録してもらえます。口で伝えても、ゲーム内やメモに書いても、QRコードを見せてもOK。
             <b>画像は送りません</b>（画像も送りたいときは、下の「🪪 フレンド名刺」や文字のコードを使ってね）。
             カードを変えると、登録してくれたフレンドの画面も<b>自動で新しくなります</b>。
+            発行すると、X や LINE で<b>フレンドぼしゅう</b>の投稿もできます。
           </p>
           <LimitedNote feature="friendcard" />
           <button className="btn primary block" style={{ marginTop: 0 }} disabled={busy || !info.id || isLimited('friendcard')} onClick={issue}>
@@ -3818,6 +3823,8 @@ function FriendIdBox({ info, pub, actions, notify }) {
               <p className="hint" style={{ margin: '4px 0 0' }}>相手のスマホのカメラで読みとると、アプリが開いてフレンド追加の画面になります。</p>
             </div>
           )}
+          <button className="btn primary block fid-sns" onClick={() => setSnsOpen(true)}>📣 SNSでフレンドぼしゅうする（X・LINE など）</button>
+          {snsOpen && <FriendShareModal info={info} fid={pub.fid} notify={notify} onClose={() => setSnsOpen(false)} />}
           <p className="hint" style={{ margin: '8px 0 0', textAlign: 'center' }}>
             {syncing ? '🔄 最新の内容に更新中…' : err ? '' : `✅ 最新のカードが届きます（${pub.at ? fmtDate(pub.at) : '—'} 更新）`}
           </p>
@@ -4035,6 +4042,7 @@ function AddFriendPanel({ state, actions, notify, pendingCode, clearPending }) {
   const [err, setErr] = useState('');
   const [fidText, setFidText] = useState('');
   const [looking, setLooking] = useState(false);
+  const [thanks, setThanks] = useState(''); // フレンドIDで追加したあと「お返しにIDを送ろう」を出す（相手の名前）
   // 🆔 フレンドIDでさがす（リンクの #fid=… や、貼り付けた文章の中のIDでも）
   const lookup = async raw => {
     const fid = findFid(raw);
@@ -4134,9 +4142,21 @@ function AddFriendPanel({ state, actions, notify, pendingCode, clearPending }) {
             <button className="btn ghost" onClick={() => setPreview(null)}>やめる</button>
             <button className="btn primary" onClick={() => {
               actions.upsertFriend(preview.f, { forceImage: !!(preview.fromCard || preview.fromServer) });
+              setThanks(preview.fromServer && !preview.exists ? preview.f.name : '');
               notify(preview.exists ? `「${preview.f.name}」の情報を更新しました` : `「${preview.f.name}」とフレンドになりました 💖`);
               setPreview(null); setText(''); setFidText('');
             }}>{preview.exists ? '🔄 更新する' : '💖 フレンドに追加'}</button>
+          </div>
+        </div>
+      )}
+      {thanks && !preview && (
+        <div className="fid-back" role="status">
+          💌 「{thanks}」とフレンドになりました！お返しに、<b>あなたのフレンドID</b>も送ってあげよう。
+          <div className="row" style={{ marginTop: 6 }}>
+            <button className="btn primary sm" onClick={() => { setThanks(''); document.querySelector('.fid-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>
+              🆔 {state.profile.cardPub ? 'わたしのフレンドIDを見る' : 'わたしのフレンドIDを発行する'}
+            </button>
+            <button className="btn ghost sm" onClick={() => setThanks('')}>あとで</button>
           </div>
         </div>
       )}
@@ -6773,17 +6793,18 @@ function buildShareText(st, { name, extra }) {
     `非公式ファンツールで記録中 ▶ ${APP_URL}`,
   ].join('\n');
 }
-async function loadShareFonts() {
+// text：カードに書く文字（日本語のフォントは文字ごとに分かれて読みこまれるので、使う文字を渡す）
+async function loadShareFonts(text = '') {
   try {
+    const t = 'マイキャラパーツ手帳アイカツ！アンコール非公式ファンツール0123456789%/ABCDEFGHJKLMNPQRSTUVWXYZ-' + text;
     await Promise.race([
-      Promise.all(['800 64px "M PLUS Rounded 1c"', '700 30px "M PLUS Rounded 1c"', '500 24px "M PLUS Rounded 1c"'].map(f => document.fonts.load(f, 'マイキャラパーツ手帳0123456789%'))),
+      Promise.all(['800 64px "M PLUS Rounded 1c"', '700 30px "M PLUS Rounded 1c"', '500 24px "M PLUS Rounded 1c"'].map(f => document.fonts.load(f, t))),
       new Promise(r => setTimeout(r, 2500)),
     ]);
   } catch (e) {}
 }
-// カード画像（1200×675 の PNG）
-async function buildShareCard(st, { name, extra }) {
-  await loadShareFonts();
+// SNS用のカード（1200×675）の土台：背景・キラキラ・白いパネル・上の「非公式ファンツール」まで描いて、描く道具を返す
+function shareCanvasBase() {
   const W = SHARE_W, H = SHARE_H;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d');
@@ -6815,6 +6836,13 @@ async function buildShareCard(st, { name, extra }) {
   g.textBaseline = 'alphabetic'; g.textAlign = 'left';
   g.font = F(700, 20); const subT = 'アイカツ！アンコール 非公式ファンツール'; const subW = g.measureText(subT).width + 32;
   rr(92, 74, subW, 36, 18); g.fillStyle = '#efe8ff'; g.fill(); g.fillStyle = '#7d5a86'; g.fillText(subT, 108, 99);
+  const toPng = () => new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('画像を作れませんでした'))), 'image/png'));
+  return { cv, g, W, H, F, rr, fitText, star, heart, toPng };
+}
+// カード画像（1200×675 の PNG）
+async function buildShareCard(st, { name, extra }) {
+  await loadShareFonts(`${name || ''}のわたしコンプリート率ぜんぶそろった！かみがたいろめ称号解放キャライベント時点`);
+  const { g, W, H, F, rr, fitText, toPng } = shareCanvasBase();
   g.fillStyle = '#e5388a'; g.font = F(800, 52); g.fillText('マイキャラパーツ手帳', 90, 170);
   const who = name ? `${name} のマイキャラパーツ` : 'わたしのマイキャラパーツ';
   fitText(who, 560, 30, 18, 700); g.fillStyle = '#5b3a57'; g.fillText(who, 92, 216);
@@ -6862,26 +6890,108 @@ async function buildShareCard(st, { name, extra }) {
   g.textAlign = 'left'; g.fillStyle = '#9a7896'; g.font = F(500, 20);
   g.fillText(`${fmtDate(new Date().toISOString()).split(' ')[0]} 時点`, 92, H - 66);
   g.textAlign = 'right'; g.fillText('mychara-techo.vercel.app ・ 非公式ファンツール', W - 92, H - 66);
-  return new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('画像を作れませんでした'))), 'image/png'));
+  return toPng();
 }
 
-function ShareModal({ state, parts, notify, onClose }) {
-  const st = useMemo(() => shareStats(state, parts), [state, parts]);
-  const hasName = !!state.profile.name.trim();
-  const [withName, setWithName] = useState(hasName);
-  const [extra, setExtra] = useState(true);
-  const opts = { name: withName ? state.profile.name.trim().slice(0, 20) : '', extra };
-  const [text, setText] = useState(() => buildShareText(st, opts));
-  const [blob, setBlob] = useState(null);
-  const [url, setUrl] = useState('');
+/* ---------- 📣 フレンドぼしゅう（フレンドIDをSNSで広める） ----------
+ * カード画像はオリジナルのデザインだけ（マイキャラ画像・ゲームの画像は入れない）。
+ * 入れるのは、フレンドIDを知っている人ならもともと見られる文字の情報だけ（公開設定で OFF の項目は入れない）。
+ */
+function friendShareLink(fid) { return `${APP_URL}#fid=${fid}`; }
+function buildFriendShareText(info, fid, { greeting, stats }) {
+  const lines = ['💌 マイキャラパーツ手帳で、フレンドぼしゅう中！', `マイキャラ：${info.n}`, `フレンドID：${fmtFid(fid)}`];
+  if (greeting && info.g) lines.push(`「${info.g}」`);
+  if (stats) {
+    const s = [info.pc != null && `パーツ ${info.pc}/${info.pt}`, info.tc != null && `称号 ${info.tc}`, info.cu != null && `解放キャラ ${info.cu}`].filter(Boolean);
+    if (s.length) lines.push(s.join('・'));
+  }
+  lines.push('', 'リンクを開くと、すぐフレンド登録できるよ', '#マイキャラパーツ手帳 #アイカツアンコール', friendShareLink(fid));
+  return lines.join('\n');
+}
+// 長い文を、決まった幅で行に分ける（最大 maxLines 行。はみ出したら…）
+function wrapCanvasText(g, text, width, maxLines) {
+  const out = []; let cur = '';
+  for (const ch of Array.from(text)) {
+    if (g.measureText(cur + ch).width > width && cur) { out.push(cur); cur = ch; if (out.length === maxLines) break; }
+    else cur += ch;
+  }
+  if (out.length < maxLines && cur) out.push(cur);
+  else if (out.length === maxLines && cur) { let last = out[maxLines - 1]; while (last && g.measureText(last + '…').width > width) last = last.slice(0, -1); out[maxLines - 1] = last + '…'; }
+  return out;
+}
+async function buildFriendShareCard(info, fid, { greeting, stats, qr }) {
+  const g0 = greeting && info.g ? info.g : '';
+  const title = stats && info.ft ? info.ft : '';
+  await loadShareFonts(`フレンドぼしゅう中！ID${info.n}${g0}${title}パーツ称号解放キャラカメラで読みとって登録してね「」アプリのフレンドを追加で、このIDを入れてね`);
+  const { g, W, H, F, rr, fitText, star, toPng } = shareCanvasBase();
+  const left = 92, cw = qr ? 640 : W - 184;
+  // 見出し
+  g.textAlign = 'left'; g.fillStyle = '#e5388a'; g.font = F(800, 54); g.fillText('フレンドぼしゅう中！', 90, 172);
+  star(90 + g.measureText('フレンドぼしゅう中！').width + 26, 150, 16, '#ffc94d');
+  fitText(`マイキャラ：${info.n}`, cw, 32, 20, 800); g.fillStyle = '#5b3a57'; g.fillText(`マイキャラ：${info.n}`, left, 224);
+  // フレンドID
+  const idY = 250, idH = 132;
+  rr(left, idY, cw, idH, 24); g.fillStyle = '#fff0f7'; g.fill(); g.lineWidth = 3; g.setLineDash([10, 8]); g.strokeStyle = '#ff9fcb'; g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#9a7896'; g.font = F(700, 22); g.fillText('フレンドID', left + 28, idY + 40);
+  const idT = fmtFid(fid);
+  g.fillStyle = '#e5388a'; fitText(idT, cw - 56, 76, 40, 800);
+  if ('letterSpacing' in g) g.letterSpacing = '6px';
+  g.fillText(idT, left + 28, idY + 110);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  // ひとこと（2行まで）
+  let y = idY + idH + 46;
+  if (g0) {
+    g.font = F(700, 26); g.fillStyle = '#5b3a57';
+    wrapCanvasText(g, `「${g0}」`, cw, 2).forEach(l => { g.fillText(l, left, y); y += 38; });
+    y += 4;
+  }
+  // 代表の称号・数
+  if (stats) {
+    const chips = [
+      title && `称号「${title}」`,
+      info.pc != null && `パーツ ${info.pc}/${info.pt}`,
+      info.tc != null && `称号 ${info.tc}`,
+      info.cu != null && `解放キャラ ${info.cu}`,
+    ].filter(Boolean);
+    // 1行に収める（文字を小さくしても入らなければ、後ろから外す）
+    const rowW = (list, px) => { g.font = F(700, px); return list.reduce((s, t) => s + g.measureText(t).width + 30, 0) + 10 * (list.length - 1); };
+    let px = 21;
+    while (px > 16 && rowW(chips, px) > cw) px--;
+    while (chips.length > 1 && rowW(chips, px) > cw) chips.pop();
+    let x = left; const cy = Math.min(y - 14, H - 150);
+    chips.forEach(t => {
+      g.font = F(700, px); const w = Math.min(cw, g.measureText(t).width + 30);
+      rr(x, cy, w, 40, 20); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#ffc6e0'; g.stroke();
+      g.fillStyle = '#7d5a86'; g.fillText(t, x + 15, cy + 27, w - 30); x += w + 10;
+    });
+    y = cy + 40 + 46;
+  }
+  // 空いていれば、登録のしかたをそえる
+  if (y < H - 150) {
+    g.fillStyle = '#9a7896'; g.font = F(700, 22);
+    g.fillText('アプリの「フレンドを追加」で、このIDを入れてね', left, Math.max(y + 10, H - 130), cw);
+  }
+  // 右：QRコード（このアプリのフレンド追加のリンク）
+  if (qr) {
+    const { qr: code } = makeCardQr(friendShareLink(fid));
+    const n = code.getModuleCount();
+    const box = 300, bx = W - 92 - box, by = 150;
+    rr(bx, by, box, box + 58, 26); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ffc6e0'; g.stroke();
+    const ms = Math.floor((box - 40) / n), size = ms * n, ox = bx + (box - size) / 2, oy = by + (box - size) / 2;
+    g.fillStyle = '#2b1f2a';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (code.isDark(r, c)) g.fillRect(ox + c * ms, oy + r * ms, ms, ms);
+    g.textAlign = 'center'; g.fillStyle = '#7d5a86'; g.font = F(700, 20);
+    g.fillText('カメラで読みとって登録してね', bx + box / 2, by + box + 34);
+  }
+  // フッター
+  g.textAlign = 'left'; g.fillStyle = '#9a7896'; g.font = F(500, 20); g.fillText('マイキャラパーツ手帳', 92, H - 66);
+  g.textAlign = 'right'; g.fillText('mychara-techo.vercel.app ・ 非公式ファンツール', W - 92, H - 66);
+  return toPng();
+}
+
+// 📣 SNSに投稿する画面の共通部分（プレビュー・投稿文・X / LINE / 共有 / 保存 / コピー）
+function SnsShareDialog({ kicker, title, url, blob, filename, text, setText, options, before, note, notify, onClose }) {
   const boxRef = useRef(null);
-  useEffect(() => { setText(buildShareText(st, opts)); }, [withName, extra]);
-  useEffect(() => {
-    let alive = true; let u = '';
-    setBlob(null);
-    buildShareCard(st, opts).then(b => { if (!alive) return; u = URL.createObjectURL(b); setBlob(b); setUrl(u); }).catch(() => {});
-    return () => { alive = false; if (u) URL.revokeObjectURL(u); };
-  }, [withName, extra]);
   useEffect(() => {
     const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
     boxRef.current?.focus();
@@ -6889,30 +6999,28 @@ function ShareModal({ state, parts, notify, onClose }) {
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, []);
-  const file = blob ? new File([blob], 'mychara_parts.png', { type: 'image/png' }) : null;
+  const file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
   const canShareFile = (() => { try { return !!file && !!navigator.canShare?.({ files: [file] }); } catch (e) { return false; } })();
   const shareWithImage = async () => {
     try { await navigator.share({ files: [file], text }); }
     catch (e) { if (e?.name !== 'AbortError') notify('共有できませんでした。画像を保存して、投稿にそえてね'); }
   };
   const save = async () => {
-    try { await saveBlobFile(blob, 'mychara_parts.png'); notify('画像を保存しました 📥'); }
+    try { await saveBlobFile(blob, filename); notify('画像を保存しました 📥'); }
     catch (e) { if (e?.code !== 'declined') notify('保存できませんでした。画像を長押しして保存してね'); }
   };
   const enc = encodeURIComponent(text);
   return (
     <div className="guide-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="guide-box share-box" role="dialog" aria-modal="true" aria-labelledby="share-title" tabIndex={-1} ref={boxRef}>
+      <div className="guide-box sns-box" role="dialog" aria-modal="true" aria-labelledby="sns-title" tabIndex={-1} ref={boxRef}>
         <button type="button" className="guide-skip" onClick={onClose} aria-label="閉じる">×</button>
-        <p className="guide-kicker">📣 SNSでシェア</p>
-        <h2 id="share-title" className="guide-title">コンプリート率をシェアしよう</h2>
+        <p className="guide-kicker">{kicker}</p>
+        <h2 id="sns-title" className="guide-title">{title}</h2>
+        {before}
         <div className="share-preview">
           {url ? <img src={url} alt="シェアする画像のプレビュー" /> : <div className="share-loading">画像を作っています…</div>}
         </div>
-        <div className="share-opts">
-          <label><input type="checkbox" checked={withName} disabled={!hasName} onChange={e => setWithName(e.target.checked)} /> マイキャラ名を入れる{!hasName && <small>（未設定）</small>}</label>
-          <label><input type="checkbox" checked={extra} onChange={e => setExtra(e.target.checked)} /> 称号・キャラ・イベントの数も入れる</label>
-        </div>
+        <div className="share-opts">{options}</div>
         <label className="field" style={{ marginTop: 8 }}>
           <span>投稿する文章（書きかえてOK）</span>
           <textarea className="textarea" value={text} onChange={e => setText(e.target.value)} rows={6} style={{ fontSize: 13 }} />
@@ -6933,10 +7041,70 @@ function ShareModal({ state, parts, notify, onClose }) {
         </div>
         <p className="hint" style={{ margin: '10px 0 0', textAlign: 'left' }}>
           「Xでポスト」「LINEで送る」は文章だけが入ります。画像もつけたいときは「画像を保存」して、投稿にそえてね。
-          画像はこのアプリが作ったオリジナルのデザインで、マイキャラ画像やゲームの画像は入りません。投稿するまで、どこにも送られません。
+          画像はこのアプリが作ったオリジナルのデザインで、マイキャラ画像やゲームの画像は入りません。{note}投稿するまで、どこにも送られません。
         </p>
       </div>
     </div>
+  );
+}
+// 画像を作り直す（オプションが変わったら）。古い URL は片づける
+function useShareImage(build, deps) {
+  const [blob, setBlob] = useState(null);
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    let alive = true; let u = '';
+    setBlob(null); setUrl('');
+    build().then(b => { if (!alive) return; u = URL.createObjectURL(b); setBlob(b); setUrl(u); }).catch(() => {});
+    return () => { alive = false; if (u) URL.revokeObjectURL(u); };
+  }, deps);
+  return { blob, url };
+}
+
+function FriendShareModal({ info, fid, notify, onClose }) {
+  const hasG = !!info.g;
+  const hasStats = info.pc != null || info.tc != null || info.cu != null;
+  const [greeting, setGreeting] = useState(hasG);
+  const [stats, setStats] = useState(hasStats);
+  const [qr, setQr] = useState(true);
+  const opts = { greeting, stats, qr };
+  const [text, setText] = useState(() => buildFriendShareText(info, fid, opts));
+  useEffect(() => { setText(buildFriendShareText(info, fid, opts)); }, [greeting, stats]);
+  const { blob, url } = useShareImage(() => buildFriendShareCard(info, fid, opts), [greeting, stats, qr]);
+  const shown = ['マイキャラ名', ...SHARE_ITEMS.filter(x => x.k !== 'image' && !info.hid.includes(x.k)).map(x => x.label)].join('・');
+  return (
+    <SnsShareDialog kicker="📣 SNSでフレンドぼしゅう" title="フレンドIDを広めよう" url={url} blob={blob} filename={`mychara_friend_${fid}.png`}
+      text={text} setText={setText} notify={notify} onClose={onClose}
+      before={
+        <div className="note sns-warn">
+          SNSに載せると、見た人は<b>だれでも</b>このIDであなたのフレンドカード（{shown}）を登録できます。
+          やめたいときは「フレンドIDを削除」すると、それからはだれも見られなくなります（すでに登録した人の画面には、そのときの内容が残ります）。
+        </div>
+      }
+      options={<>
+        <label><input type="checkbox" checked={greeting} disabled={!hasG} onChange={e => setGreeting(e.target.checked)} /> ひとことを入れる{!hasG && <small>（{info.hid.includes('greeting') ? '非公開' : '未設定'}）</small>}</label>
+        <label><input type="checkbox" checked={stats} disabled={!hasStats} onChange={e => setStats(e.target.checked)} /> 代表の称号・パーツなどの数を入れる{!hasStats && <small>（非公開）</small>}</label>
+        <label><input type="checkbox" checked={qr} onChange={e => setQr(e.target.checked)} /> 画像にQRコードを入れる</label>
+      </>}
+      note="入るのは、フレンドIDで見られる文字の情報だけです。" />
+  );
+}
+
+function ShareModal({ state, parts, notify, onClose }) {
+  const st = useMemo(() => shareStats(state, parts), [state, parts]);
+  const hasName = !!state.profile.name.trim();
+  const [withName, setWithName] = useState(hasName);
+  const [extra, setExtra] = useState(true);
+  const opts = { name: withName ? state.profile.name.trim().slice(0, 20) : '', extra };
+  const [text, setText] = useState(() => buildShareText(st, opts));
+  useEffect(() => { setText(buildShareText(st, opts)); }, [withName, extra]);
+  const { blob, url } = useShareImage(() => buildShareCard(st, opts), [withName, extra]);
+  return (
+    <SnsShareDialog kicker="📣 SNSでシェア" title="コンプリート率をシェアしよう" url={url} blob={blob} filename="mychara_parts.png"
+      text={text} setText={setText} notify={notify} onClose={onClose}
+      options={<>
+        <label><input type="checkbox" checked={withName} disabled={!hasName} onChange={e => setWithName(e.target.checked)} /> マイキャラ名を入れる{!hasName && <small>（未設定）</small>}</label>
+        <label><input type="checkbox" checked={extra} onChange={e => setExtra(e.target.checked)} /> 称号・キャラ・イベントの数も入れる</label>
+      </>} />
   );
 }
 
