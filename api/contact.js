@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const { configured, redis, sha256, clientKey, hit, send, readBody, str, INQ_MAX, INQ_TTL } = require('./_lib');
 const { notifyNewInquiry } = require('./_notify');
 
-const TYPES = ['不具合の報告', '新パーツ・称号の追加リクエスト', '機能の要望', 'その他'];
+const TYPES = ['不具合の報告', '新パーツ・称号の追加リクエスト', '機能の要望', '感想・レビュー', 'その他'];
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'method_not_allowed' });

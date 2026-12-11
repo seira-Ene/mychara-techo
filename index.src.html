@@ -449,6 +449,18 @@ button.mini-chip:hover{border-color:var(--pink)}
 .share-open:hover{background:rgba(255,255,255,.55)}
 .sns-box{max-width:440px;text-align:left}
 .sns-box .guide-kicker,.sns-box .guide-title{text-align:center}
+.promo{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:25;max-width:440px;margin:0 auto;padding:14px 14px 10px;border-radius:20px;background:var(--surface);border:2px solid var(--pink);box-shadow:0 10px 30px rgba(229,56,138,.25);animation:promoIn .35s ease}
+@keyframes promoIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.promo{animation:none}}
+.promo-x{position:absolute;top:4px;right:6px;width:36px;height:36px;border:none;background:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer}
+.promo-main{display:flex;gap:10px;align-items:flex-start;padding-right:26px}
+.promo-ic{font-size:30px;line-height:1.1}
+.promo-tag{display:inline-block;font-size:11px;font-weight:800;color:var(--pink-deep);background:var(--pink-soft);border-radius:999px;padding:1px 8px;margin-bottom:3px}
+.promo-title{display:block;font-size:15px;color:var(--text)}
+.promo-body{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.55}
+.promo-btns{display:flex;gap:8px;margin-top:10px}
+.promo-btns .btn{flex:1 1 0;justify-content:center}
+.promo-never{display:block;margin:6px auto 0;padding:4px;border:none;background:none;font-size:11.5px;color:var(--muted);text-decoration:underline;cursor:pointer}
 .sns-warn{margin:0 0 10px;font-size:12.5px;line-height:1.6}
 .fid-sns{margin-top:10px}
 .fid-back{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--surface2);border:2px dashed var(--border-strong);font-size:13px}
@@ -657,7 +669,7 @@ const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
 const APP_BUILD = '2026.12.11'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
-const APP_RELEASE = 'v1.3.0';
+const APP_RELEASE = 'v1.4.0';
 // 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
 // いまは出さない（false）。true にすると、同意のしくみといっしょに出る
 const AI_FEATURES_ENABLED = false;   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
@@ -3771,6 +3783,11 @@ function FriendIdBox({ info, pub, actions, notify }) {
     }, 2000);
     return () => { alive = false; clearTimeout(t); };
   }, [sig, pub?.fid]);
+  // 💡 おすすめの「フレンドぼしゅうする」から来たとき
+  useGoto('friendSns', () => {
+    if (pub) setSnsOpen(true); else notify('まず「🆔 フレンドIDを発行する」を押してね。発行すると、SNSでぼしゅうできるよ');
+    setTimeout(() => document.querySelector('.fid-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 350);
+  });
   if (!CONTACT_API_ENABLED) return null;
   const issue = async () => {
     setBusy(true); setErr('');
@@ -4807,6 +4824,7 @@ const CONTACT_TYPES = [
   { id: 'bug', label: '🐞 不具合の報告' },
   { id: 'data', label: '🎀 新パーツ・称号の追加リクエスト' },
   { id: 'feature', label: '💡 機能の要望' },
+  { id: 'review', label: '💌 感想・レビュー' },
   { id: 'other', label: '💬 その他' },
 ];
 // 端末・ブラウザのおおまかな種類だけ（UA文字列そのものは入れない）
@@ -4863,6 +4881,11 @@ function ContactSection({ state, parts, notify, onSent }) {
   const [body, setBody] = usePersist('contact:body', '');
   const [contact, setContact] = usePersist('contact:contact', '');
   const [withDiag, setWithDiag] = usePersist('contact:diag', true);
+  // 💡 おすすめの「感想を送る」から来たとき
+  useGoto('contactReview', () => {
+    setType('review');
+    setTimeout(() => { document.getElementById('contact-type')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('contact-body')?.focus({ preventScroll: true }); }, 350);
+  });
   const typeLabel = (CONTACT_TYPES.find(t => t.id === type) || CONTACT_TYPES[0]).label.replace(/^\S+\s/, '');
   const subject = `【マイキャラパーツ手帳】${typeLabel}`;
   const text = [
@@ -5195,6 +5218,14 @@ function AdminTestPanel({ state, actions, notify }) {
           onConfirm={() => { actions.replaceAll(withoutTestData(state)); notify('テストデータを消しました'); }} />
       </div>
       <p className="hint" style={{ margin: '8px 0 0' }}>※ テストで「所持」にしたパーツは、あとから自分で所持にしていても、消すときに一緒に未所持へ戻ります。</p>
+      <div className="faq-edit" style={{ marginTop: 12 }}>
+        <b style={{ fontSize: 14 }}>💡 おすすめ表示のテスト</b>
+        <p className="hint" style={{ margin: '4px 0 8px' }}>この端末にだけ、いますぐ表示します（ふだんは、何度か開いた人に数日に1回まで）。</p>
+        <div className="row">
+          {PROMOS.map(x => <button key={x.id} className="btn ghost sm" onClick={() => window.dispatchEvent(new CustomEvent('mct-promo', { detail: x.id }))}>{x.icon} {x.cta}</button>)}
+          <button className="btn ghost sm" onClick={() => { savePromo({ ...loadPromo(), opens: 0, lastAt: '', lastOpen: 0, shown: {}, done: {}, never: {} }); notify('おすすめの記録をリセットしました'); }}>記録をリセット</button>
+        </div>
+      </div>
       <div className="faq-edit" style={{ marginTop: 12 }}>
         <b style={{ fontSize: 14 }}>📜 利用規約の同意画面のテスト</b>
         <p className="hint" style={{ margin: '4px 0 8px' }}>この端末の「同意した記録」だけを消して、すぐに同意画面を表示します（ほかの記録は消えません）。</p>
@@ -6180,6 +6211,7 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
             <button key={id} className={theme === id ? 'on' : ''} aria-pressed={theme === id} onClick={() => setTheme(id)}>{label}</button>
           ))}
         </div>
+        <PromoSetting />
       </div>
 
       <SectionTitle icon="📜" title="利用規約・プライバシーポリシー" />
@@ -7108,6 +7140,122 @@ function ShareModal({ state, parts, notify, onClose }) {
   );
 }
 
+/* ---------- 💡 ときどき出す「おすすめ」 ----------
+ * アプリを何度か開いてくれた人に、たまに1つだけ（パーツをSNSでシェア・フレンドぼしゅう・感想）。
+ * 開いた回数などは端末の中だけ（ui:promo。バックアップには入らない）で、どこにも送らない。設定タブでOFFにできる。
+ */
+const PROMO_KEY = `${STORAGE_KEY}:ui:promo`;
+const PROMO_MIN_OPENS = 3;                  // 3回目に開いたときから
+const PROMO_GAP_OPENS = 3;                  // 前に出してから、3回以上開いた
+const PROMO_GAP_MS = 2 * 24 * 3600 * 1000;  // 前に出してから、2日以上たった
+const PROMO_DELAY = 5000;                   // 開いてから5秒後に出す
+const DAY_MS = 24 * 3600 * 1000;
+const PROMOS = [
+  { id: 'share', icon: '📣', title: '集めたパーツ、SNSで見せてみない？', cta: 'カードを作ってみる', rest: 30,
+    body: st => `いま ${st.have}/${st.total} パーツ！コンプリート率のカード画像を作って、X や LINE に投稿できるよ。`,
+    ok: ({ st }) => st.have >= 3 },
+  { id: 'friend', icon: '🪪', title: 'SNSでフレンドぼしゅう、してみない？', cta: 'フレンドぼしゅうする', rest: 30,
+    body: () => 'フレンドIDを SNS に載せると、見た人がリンクからすぐフレンドになれるよ。ぼしゅう用のカード画像もかんたんに作れる！',
+    ok: () => CONTACT_API_ENABLED },
+  { id: 'review', icon: '💌', title: '感想を聞かせてね！', cta: '感想を送る', rest: 60,
+    body: () => '「使いやすい」「こんな機能がほしい」など、ひとことでもうれしいです。届いた声をもとに、新しい機能を追加していくよ！',
+    ok: ({ p }) => p.opens >= 5 },
+];
+function loadPromo() {
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem(PROMO_KEY) || '{}') || {}; } catch (e) {}
+  const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  return { opens: Number.isFinite(p.opens) ? p.opens : 0, lastAt: typeof p.lastAt === 'string' ? p.lastAt : '', lastOpen: Number.isFinite(p.lastOpen) ? p.lastOpen : 0,
+    shown: obj(p.shown), done: obj(p.done), never: obj(p.never), off: p.off === true };
+}
+function savePromo(p) { try { localStorage.setItem(PROMO_KEY, JSON.stringify(p)); } catch (e) {} window.dispatchEvent(new Event('mct-promo-change')); }
+// いま出すおすすめを1つえらぶ（出さないときは null）
+function pickPromo(p, st, now) {
+  if (p.off || p.opens < PROMO_MIN_OPENS) return null;
+  if (p.lastAt && now - Date.parse(p.lastAt) < PROMO_GAP_MS) return null;
+  if (p.lastOpen && p.opens - p.lastOpen < PROMO_GAP_OPENS) return null;
+  const list = PROMOS.filter(x => !p.never[x.id] && !(p.done[x.id] && now - Date.parse(p.done[x.id]) < x.rest * DAY_MS) && x.ok({ st, p }));
+  list.sort((a, b) => (p.shown[a.id] || 0) - (p.shown[b.id] || 0)); // あまり出していないものから順に
+  return list[0] || null;
+}
+// アプリを開いた回数（同じタブでの再読み込みは数えない）
+function countPromoOpen() {
+  try {
+    if (sessionStorage.getItem('mct-promo-open')) return;
+    sessionStorage.setItem('mct-promo-open', '1');
+    const p = loadPromo(); savePromo({ ...p, opens: p.opens + 1 });
+  } catch (e) {}
+}
+// ほかの画面へ「ここを開いて」とたのむ（開いた画面がまだなくても、表示されたときに受けとる）
+const PENDING_GOTO = {};
+function requestGoto(key) { PENDING_GOTO[key] = true; window.dispatchEvent(new Event('mct-goto')); }
+function useGoto(key, fn) {
+  const ref = useRef(fn); ref.current = fn;
+  useEffect(() => {
+    const run = () => { if (PENDING_GOTO[key]) { delete PENDING_GOTO[key]; ref.current(); } };
+    run(); window.addEventListener('mct-goto', run);
+    return () => window.removeEventListener('mct-goto', run);
+  }, []);
+}
+
+function PromoCard({ state, parts, busy, onAction }) {
+  const [promo, setPromo] = useState(null);
+  const stRef = useRef(null); stRef.current = { state, parts };
+  const busyRef = useRef(busy); busyRef.current = busy;
+  useEffect(() => {
+    // 管理者メニューの「ためしに表示」
+    const onForce = e => { const x = PROMOS.find(p => p.id === e.detail); if (x) setPromo(x); };
+    window.addEventListener('mct-promo', onForce);
+    const t = setTimeout(() => {
+      if (busyRef.current) return; // ガイド・共有画面などを開いているときは出さない（次の機会に）
+      const p = loadPromo(); const now = Date.now();
+      const x = pickPromo(p, shareStats(stRef.current.state, stRef.current.parts), now);
+      if (!x) return;
+      savePromo({ ...p, lastAt: new Date(now).toISOString(), lastOpen: p.opens, shown: { ...p.shown, [x.id]: (p.shown[x.id] || 0) + 1 } });
+      setPromo(x);
+    }, PROMO_DELAY);
+    return () => { clearTimeout(t); window.removeEventListener('mct-promo', onForce); };
+  }, []);
+  if (!promo) return null;
+  const st = shareStats(state, parts);
+  const close = () => setPromo(null);
+  const go = () => { const p = loadPromo(); savePromo({ ...p, done: { ...p.done, [promo.id]: new Date().toISOString() } }); setPromo(null); onAction(promo.id); };
+  const never = () => { const p = loadPromo(); savePromo({ ...p, never: { ...p.never, [promo.id]: true } }); setPromo(null); };
+  return (
+    <aside className="promo" aria-label="おすすめ">
+      <button type="button" className="promo-x" onClick={close} aria-label="閉じる">×</button>
+      <div className="promo-main">
+        <span className="promo-ic" aria-hidden="true">{promo.icon}</span>
+        <div>
+          <span className="promo-tag">おすすめ</span>
+          <b className="promo-title">{promo.title}</b>
+          <p className="promo-body">{promo.body(st)}</p>
+        </div>
+      </div>
+      <div className="promo-btns">
+        <button type="button" className="btn primary sm" onClick={go}>{promo.cta}</button>
+        <button type="button" className="btn ghost sm" onClick={close}>あとで</button>
+      </div>
+      <button type="button" className="promo-never" onClick={never}>このおすすめは、もう表示しない</button>
+    </aside>
+  );
+}
+// 設定タブ：おすすめを出すかどうか
+function PromoSetting() {
+  const [p, setP] = useState(loadPromo);
+  useEffect(() => { const on = () => setP(loadPromo()); window.addEventListener('mct-promo-change', on); return () => window.removeEventListener('mct-promo-change', on); }, []);
+  const on = !p.off;
+  return (
+    <label className="switch-row" style={{ marginTop: 10 }}>
+      <span><b>💡 ときどき「おすすめ」を表示する</b><small>何度か使うと、シェアや感想のおすすめが、たまに下に出ます（数日に1回まで）</small></span>
+      <input id="promo-on" type="checkbox" role="switch" className="switch-input" checked={on} aria-checked={on}
+        onChange={e => savePromo({ ...loadPromo(), off: !e.target.checked, never: e.target.checked ? {} : loadPromo().never })} />
+      <span className={'switch' + (on ? ' on' : '')} aria-hidden="true"><i /></span>
+      <em className={'switch-state' + (on ? '' : ' off')}>{on ? '表示する' : '表示しない'}</em>
+    </label>
+  );
+}
+
 /* =====================================================================
  * 10. アプリ本体
  * ===================================================================== */
@@ -7126,6 +7274,7 @@ function App({ termsConsent, lockCtl, firstGuide }) {
   // 📖 かんたん使い方ガイド：はじめて利用規約に同意した直後に1回だけ開く（あとは設定タブのボタンから）
   const [guideOpen, setGuideOpen] = useState(!!firstGuide);
   const [shareOpen, setShareOpen] = useState(false); // 📣 SNSでシェア
+  useEffect(() => { countPromoOpen(); }, []); // 💡 おすすめ用に、開いた回数を数える（端末の中だけ）
   const [tab, setTab] = usePersist('tab', 'parts');
   const [theme, setTheme] = usePersist('theme', 'auto');
   const [toast, setToast] = useState(null);
@@ -7312,6 +7461,12 @@ function App({ termsConsent, lockCtl, firstGuide }) {
       {guideOpen && <GuideModal onClose={() => setGuideOpen(false)} />}
       {shareOpen && <ShareModal state={state} parts={parts} notify={notify} onClose={() => setShareOpen(false)} />}
       {sync.choice && sync.choiceOpen && <SyncChoice sync={sync} local={state} />}
+      <PromoCard state={state} parts={parts} busy={guideOpen || shareOpen || !!pendingCode || !!(sync.choice && sync.choiceOpen)}
+        onAction={id => {
+          if (id === 'share') setShareOpen(true);
+          else if (id === 'friend') { setTab('friends'); requestGoto('friendSns'); }
+          else if (id === 'review') { setTab('backup'); requestGoto('contactReview'); }
+        }} />
       <nav className="bnav" aria-label="メニュー">
         <div className="bnav-inner">
           {TABS.map(t => (
