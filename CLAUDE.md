@@ -4,6 +4,11 @@
 
 ## 構成
 
+> **⚡ 2026-12-11〜 編集するのは `index.src.html`。`index.html` は `node build.js` で作る（直接編集しない）。** 変えたら必ず `node build.js` → 確認 → デプロイ。下の説明で「index.html の〜」と書いてあるコードは、いまは `index.src.html` の中にある。
+
+- `index.src.html` … **アプリの元のファイル（単一ファイル。ここを編集する）**。JSX は `<script type="text/babel" data-presets="react">` の中。
+- `build.js` … `index.src.html` の JSX を @babel/standalone 7.26.4（初回に unpkg から `.cache/` に保存。npm なし）で変換して、Babel の読みこみを外した `index.html` を作る。変換後に `vm.Script` で文法も確かめる。`.cache/` は git・Vercel とも除外、`index.src.html`・`build.js` は Vercel に出さない（GitHub には上げる）。
+- 起動時間（画面が出るまで。ヘッドレス Edge で `performance.now()` を計測）：PC 1.2〜2.5秒 → 0.15秒、CPU 4倍遅い（スマホ相当）17.7秒 → 0.9秒。Babel（約3MB）を読みこまず、ブラウザでの変換もなくなったため。
 - `index.html` … **アプリ本体（単一ファイル）**。React 18.3.1 / ReactDOM / @babel/standalone 7.26.4 を unpkg から読み込み、`<script type="text/babel">` 内のJSXをブラウザで変換して動かす。ビルド工程・package.json なし。**公式の画像（パーツ画像 `window.PART_IMAGES`・キャラクター画像 `window.CHAR_IMAGES`）は公開版の index.html には入れていない**（空のオブジェクト）。画像は `private/official-images.html` にだけあり、自分用のローカル版を作るときに差し込む（下の「🚫 公式画像は公開版に入れない」）。
 - `mycharaparts.pdf` … パーツ一覧の元資料（公式PDF）。パーツ画像はここから切り出している。
 - `CLAUDE.md` … このファイル。
@@ -41,6 +46,7 @@
 
 - https://github.com/seira-Ene/mychara-techo （**公開**・ブランチ `main`）。2026-12-02 に初回プッシュ。2026-12-10 にユーザーが公開に変更（講座の提出用）。履歴の最初の2コミットに公式画像が入っていることと、この CLAUDE.md も公開されることは伝え済みで、ユーザーは「このままにする」と決めた。**公開リポジトリなので、CLAUDE.md・コミットメッセージにも秘密（トークン・パスワード・メールアドレス・管理者コード）を書かない。**
 - 上げるのはアプリ本体に必要なものだけ（`index.html`・`api/`・`CLAUDE.md`・`.gitignore`・`.vercelignore`）。`.gitignore` で `.env*`（Vercel のトークン入り `.env.local` など）・`.vercel/`・`*.pdf`（公式資料）・個人メモ類を除外している。
+- 上げるものに `index.src.html`・`build.js` も入る（2026-12-11〜）。
 - コミット前に、トークン・APIキー・DB の URL・メールアドレス・管理者コードがまざっていないか `git grep --cached` で確認する（`index.html` の base64 画像の中は誤検出するので除いて調べる）。
 - このパソコンの GitHub CLI（`gh`）は seira-Ene でログイン済み。プッシュは `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push`（グローバル設定を変えずに gh の認証を使う）。
 - 公開している Vercel へは、今までどおり `vercel deploy --prod --yes` で反映する（GitHub と Vercel はつないでいない）。
@@ -56,7 +62,7 @@
 
 テストフレームワークはない。変更後は最低限これを行う：
 
-1. **JSXのコンパイル確認**：`<script type="text/babel">` の中身を取り出し、Node で `@babel/standalone` の `Babel.transform(code, {presets:['react']})` に通してエラーがないこと。
+1. **ビルド**：`node build.js`（JSX の変換と文法チェックを兼ねる。エラーなら index.html は書きかえない）。
 2. **表示確認**：Edge のヘッドレスモードでスクリーンショットを撮る。ヘッドレスのウィンドウ幅は約500pxが最小なので、スマホ幅（375px）を見るときは `width:375px` の iframe でラップしたHTMLを撮る。
    - **起動に時間がかかる**（ブラウザ内の Babel が約30万文字の JSX を毎回変換するため。実測：公開サイトで初回約6秒・2回目約4秒、ローカルで約1.5〜3秒／PC）。自動テストは読み込み後10秒ほど待つ。
    - canvas の `toBlob` を使う処理（フレンドコードの画像縮小など）は、`--virtual-time-budget` では終わらない。DevTools プロトコル（`--remote-debugging-port` ＋ Node の WebSocket）で実時間で動かし、`Emulation.setDeviceMetricsOverride`（幅375）・`Runtime.evaluate`・`Page.captureScreenshot` で確認する。
@@ -275,8 +281,8 @@
 ## 🚫 公式画像は公開版に入れない（2026-12-07・ユーザーの指定）
 - 権利者（バンダイナムコピクチャーズ）は「個人への利用許諾は行わない」「個別の作品の審査・判断・回答もしない」と案内している。許可も確認も得られないので、**許可なしで使ってよい範囲だけで公開する**とユーザーが決めた。
 - **公開版（Vercel・GitHub の index.html）**：公式のパーツ画像・キャラ画像を入れない。パーツはオリジナルのSVGアイコン（`PartIcon`。下の「🎨」）、キャラは名前の1文字目の丸。文字の情報（パーツ名・入手条件・キャラ名など）と、利用者が自分で選んだスクショだけを扱う。設定タブ「ℹ️ このアプリについて」の「画像は利用者ご自身が端末に保存・作成した画像のみ」と一致させること。
-- index.html には目印のコメント `<!-- EXTRA_ASSETS -->` と `window.PART_IMAGES = window.PART_IMAGES || {}; window.CHAR_IMAGES = … || {};` だけを置く。**画像のデータ（base64）を index.html に戻さない。** コミット前に `git grep -c "data:image/webp;base64" -- index.html` が 0 であることを確かめる。
-- **自分用のローカル版**：`node private/build-personal.js` → デスクトップに `マイキャラパーツ手帳_自分用.html`（目印 `<!-- EXTRA_ASSETS -->` の位置に `private/official-images.html` を差し込み、タイトルに「（自分用）」）。ダブルクリックで開く。**公開・共有・SNS投稿はしない**（私的使用の範囲）。index.html を変えたら作り直す。保存データは公開版と別（移すときはバックアップの復元）。file:// で開くのでお問い合わせ送信・フレンドIDなどサーバーの機能は出ない。
+- index.html には目印のコメント `<!-- EXTRA_ASSETS -->` と `window.PART_IMAGES = window.PART_IMAGES || {}; window.CHAR_IMAGES = … || {};` だけを置く。**画像のデータ（base64）を index.html に戻さない。** コミット前に `git grep -c "data:image/webp;base64" -- index.html index.src.html` が 0 であることを確かめる。
+- **自分用のローカル版**：`node private/build-personal.js` → デスクトップに `マイキャラパーツ手帳_自分用.html`（目印 `<!-- EXTRA_ASSETS -->` の位置に `private/official-images.html` を差し込み、タイトルに「（自分用）」）。ダブルクリックで開く。**公開・共有・SNS投稿はしない**（私的使用の範囲）。index.src.html を変えたら `node build.js` → `node private/build-personal.js` の順で作り直す（自分用も変換ずみの index.html から作る）。保存データは公開版と別（移すときはバックアップの復元）。file:// で開くのでお問い合わせ送信・フレンドIDなどサーバーの機能は出ない。
 - 画像があるかどうかでコードが分かれるところ（`partImg(id)` が空なら名前を使う）：
   - 試着ルームのパーツ選び：画像の有無に関係なく公式パーツ（`/^p\d+$/`）を出す。
   - API試着（`buildTryOnPrompt` / `callGeminiImage`）：画像がないパーツは参考画像を送らず、名前（"the style/color named …"）で伝える。

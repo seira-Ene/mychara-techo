@@ -11,3 +11,8 @@ ogp-source.html
 
 # 公式の画像（自分用のローカル版専用）。公開しない
 private
+
+# 編集する元のファイルとビルド用のスクリプト（サイトに出すのは変換後の index.html だけ）
+index.src.html
+build.js
+.cache

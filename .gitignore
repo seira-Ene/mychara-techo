@@ -31,3 +31,6 @@ desktop.ini
 
 # 公式の画像（パーツ・キャラクター）。自分用のローカル版を作るときだけ使う
 private/
+
+# build.js が Babel を保存しておく場所
+.cache/
