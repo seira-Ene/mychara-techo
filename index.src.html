@@ -461,6 +461,37 @@ button.mini-chip:hover{border-color:var(--pink)}
 .promo-btns{display:flex;gap:8px;margin-top:10px}
 .promo-btns .btn{flex:1 1 0;justify-content:center}
 .promo-never{display:block;margin:6px auto 0;padding:4px;border:none;background:none;font-size:11.5px;color:var(--muted);text-decoration:underline;cursor:pointer}
+:root{--chart-bar:#e5388a}
+:root[data-theme="dark"]{--chart-bar:#f05aa0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--chart-bar:#f05aa0}}
+.seg.sm button{padding:4px 9px;font-size:12px}
+.stat-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.stat-tile{background:var(--surface2);border:2px solid var(--border);border-radius:14px;padding:8px 10px}
+.stat-tile span{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.stat-tile b{font-size:22px;color:var(--text);margin-right:2px}
+.stat-tile small{font-size:12px;color:var(--muted)}
+.stat-chart{position:relative;margin-top:22px;padding-left:36px}
+.stat-plot{position:relative;height:150px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--muted)}
+.stat-grid{position:absolute;left:0;right:0;border-top:1px solid var(--border);pointer-events:none}
+.stat-ytick{position:absolute;left:-36px;width:31px;text-align:right;font-size:11px;color:var(--muted);transform:translateY(50%);pointer-events:none}
+.stat-col{position:relative;flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:0;border:none;background:none;cursor:pointer}
+.stat-col i{display:block;width:100%;max-width:24px;background:var(--chart-bar);border-radius:4px 4px 0 0}
+.stat-plot.hovering .stat-col:not(.on) i{opacity:.4}
+.stat-peak{position:absolute;font-size:11px;font-weight:800;color:var(--text);white-space:nowrap;pointer-events:none}
+.stat-tip{position:absolute;top:-18px;transform:translateX(-50%);max-width:260px;width:max-content;background:var(--surface);border:2px solid var(--border-strong);border-radius:10px;padding:5px 8px;font-size:12px;line-height:1.45;box-shadow:var(--shadow);z-index:2;pointer-events:none;color:var(--text)}
+.stat-x{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.stat-table-wrap{max-height:280px;overflow:auto;margin-top:6px}
+.stat-table{width:100%;border-collapse:collapse;font-size:13px}
+.stat-table th,.stat-table td{padding:4px 6px;border-bottom:1px solid var(--border);text-align:right}
+.stat-table th:first-child,.stat-table td:first-child{text-align:left}
+.stat-group{margin-top:14px}
+.stat-group>b{display:block;font-size:14px;margin-bottom:4px}
+.stat-group>b small{font-weight:500;color:var(--muted);font-size:11.5px}
+.stat-hrow{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 3em;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}
+.stat-hl{overflow-wrap:anywhere}
+.stat-htrack{height:12px}
+.stat-htrack i{display:block;height:100%;background:var(--chart-bar);border-radius:0 4px 4px 0}
+.stat-hv{font-weight:800;text-align:right;color:var(--text)}
 .sns-warn{margin:0 0 10px;font-size:12.5px;line-height:1.6}
 .fid-sns{margin-top:10px}
 .fid-back{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--surface2);border:2px dashed var(--border-strong);font-size:13px}
@@ -669,7 +700,7 @@ const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
 const APP_BUILD = '2026.12.11'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
-const APP_RELEASE = 'v1.4.0';
+const APP_RELEASE = 'v1.5.0';
 // 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
 // いまは出さない（false）。true にすると、同意のしくみといっしょに出る
 const AI_FEATURES_ENABLED = false;   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
@@ -4160,6 +4191,7 @@ function AddFriendPanel({ state, actions, notify, pendingCode, clearPending }) {
             <button className="btn primary" onClick={() => {
               actions.upsertFriend(preview.f, { forceImage: !!(preview.fromCard || preview.fromServer) });
               setThanks(preview.fromServer && !preview.exists ? preview.f.name : '');
+              if (preview.fromServer && !preview.exists) statEvent('fadd');
               notify(preview.exists ? `「${preview.f.name}」の情報を更新しました` : `「${preview.f.name}」とフレンドになりました 💖`);
               setPreview(null); setText(''); setFidText('');
             }}>{preview.exists ? '🔄 更新する' : '💖 フレンドに追加'}</button>
@@ -4437,7 +4469,7 @@ function FriendsView({ state, parts, actions, notify, goTab, pendingCode, clearP
 /* ---------- 利用規約・プライバシーポリシー ----------
  * 文面を変えたら TERMS_VERSION を新しい日付にする → 全員に同意画面がもう一度出る
  */
-const TERMS_VERSION = '2026-12-07-2'; // 規約の版（文面を変えたら上げる）
+const TERMS_VERSION = '2026-12-11-1'; // 規約の版（文面を変えたら上げる）
 const TERMS_KEY = `${STORAGE_KEY}:terms`; // { version, agreedAt }（記録本体とは別に、この端末にだけ保存）
 const TERMS_SECTIONS = [
   { h: '1. このアプリについて（非公式のファンアプリです）', p: [
@@ -4459,6 +4491,7 @@ const TERMS_SECTIONS = [
     'お問い合わせ欄の「📨 送信する」を使ったときだけ、入力した内容（お問い合わせの種類・内容・連絡先・簡易診断情報）が、Vercel 上のプログラムを通して、運営者が使うデータベース（Upstash）に保存されます。保存した内容は、お返事と本アプリの改善のためだけに運営者が使い、ほかの人に見せたり売ったりしません。保存は最大180日で、それより古いものや件数の上限（500件）をこえた古いものは自動で消えます。',
     'フレンドタブで「🆔 フレンドIDを発行する」を使ったときだけ、フレンドカードの文字の内容（マイキャラ名と、公開設定でONにした項目：ひとこと・称号・所持パーツ・解放キャラ数）が、同じデータベースに保存されます。マイキャラ画像は保存しません。保存した内容は、そのフレンドIDを知っている人なら誰でも見られます。カードを変えると、保存されている内容も自動で新しくなります。フレンドIDはいつでも削除でき、更新も受け取りもないまま180日たつと自動で消えます。運営者は、不適切な内容の報告があったときなどに、フレンドIDを削除することがあります。',
     'いたずらや連続送信を防ぐため、送信元のIPアドレスを、元に戻せない形に変えて一時的に回数の数えに使うことがあります（IPアドレスそのものは保存しません）。簡易診断情報には、APIキー・名前・メモ・フレンドや称号の名前は入りません。',
+    '本アプリを開いたときと、一部の機能（シェア画面・フレンドぼしゅう画面・おすすめの表示など）を使ったときに、利用状況を数えるため、次の情報だけを運営者のデータベースに送ります：はじめて開いたかどうか、どこから開いたか（X・LINE・検索などのサイトの種類だけ。ページのURLは送りません）、フレンドのリンクから開いたかどうか（フレンドIDは送りません）、端末の種類（iPhone・Android・パソコンなど）、使った機能の名前。これらは日ごとの回数として足し合わせて保存し、誰が使ったかがわかる形では保存しません。人数を数えるために、IPアドレスを日ごとに変わる元に戻せない形に変えて使いますが、IPアドレスそのものは保存しません。集計は約400日で自動で消えます。「⚙️ 設定」タブの「📊 利用状況の集計に協力する」で、いつでもやめられます。',
     'ページの配信には Vercel（ホスティングサービス）を、文字のフォントやプログラムの部品の読み込みには外部の配信サービス（Google Fonts、unpkg、cdnjs、jsDelivr）を使っています。ページを開くときの通常の通信の記録（アクセスログ）は、それぞれのサービスの仕組みで扱われます。',
   ] },
   { h: '4. バックアップは利用者の自己責任です', p: [
@@ -4488,7 +4521,7 @@ const TERMS_SECTIONS = [
   { h: '10. サービスの変更・停止', p: [
     '運営者は、予告なく、本アプリの機能の追加・変更・メンテナンス・公開の終了を行うことがあります。',
   ] },
-  { h: '制定日・改定日', p: ['2026年12月7日 制定', '2026年12月7日 改定（アカウント機能の追加）', `規約の版：${TERMS_VERSION}`] },
+  { h: '制定日・改定日', p: ['2026年12月7日 制定', '2026年12月7日 改定（アカウント機能の追加）', '2026年12月11日 改定（利用状況の集計の追加）', `規約の版：${TERMS_VERSION}`] },
 ];
 function loadTermsConsent() {
   try {
@@ -5413,7 +5446,7 @@ function AdminMenu({ state, actions, notify, onLock, adminCode }) {
   const [tab, setTab] = useState('inbox');
   const [notice, setNotice] = usePersist('admin:notice', sanitizeNotice(ACTIVE_NOTICE));
   const [faq, setFaq] = usePersist('admin:faq', SITE_FAQ);
-  const TABS_A = [['inbox', '📥 受信箱'], ['notice', '📢 お知らせ'], ['inquiry', '💬 貼り付け解析'], ['faq', '❓ Q&A'], ['cards', '🆔 フレンドID'], ['test', '🧪 テスト'], ['code', '🔑 コード']];
+  const TABS_A = [['inbox', '📥 受信箱'], ['stats', '📊 アクセス'], ['notice', '📢 お知らせ'], ['inquiry', '💬 貼り付け解析'], ['faq', '❓ Q&A'], ['cards', '🆔 フレンドID'], ['test', '🧪 テスト'], ['code', '🔑 コード']];
   return (
     <section className="card pad admin">
       <div className="admin-head">
@@ -5426,6 +5459,7 @@ function AdminMenu({ state, actions, notify, onLock, adminCode }) {
       </div>
       <div style={{ marginTop: 8 }}>
         {tab === 'inbox' && <AdminInboxPanel adminCode={adminCode} notify={notify} />}
+        {tab === 'stats' && <AdminStatsPanel adminCode={adminCode} notify={notify} />}
         {tab === 'notice' && <AdminNoticePanel notice={notice} setNotice={setNotice} notify={notify} adminCode={adminCode} />}
         {tab === 'inquiry' && <AdminInquiryPanel notify={notify} />}
         {tab === 'faq' && <AdminFaqPanel faq={faq} setFaq={setFaq} notify={notify} adminCode={adminCode} />}
@@ -6216,6 +6250,7 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
 
       <SectionTitle icon="📜" title="利用規約・プライバシーポリシー" />
       <TermsSettingsSection consent={termsConsent} />
+      {CONTACT_API_ENABLED && <div className="card pad" style={{ marginTop: 10 }}><StatSetting /></div>}
 
       {SITE_FAQ.length > 0 && (
         <>
@@ -7102,6 +7137,7 @@ function FriendShareModal({ info, fid, notify, onClose }) {
   const [text, setText] = useState(() => buildFriendShareText(info, fid, opts));
   useEffect(() => { setText(buildFriendShareText(info, fid, opts)); }, [greeting, stats]);
   const { blob, url } = useShareImage(() => buildFriendShareCard(info, fid, opts), [greeting, stats, qr]);
+  useEffect(() => { statEvent('fsns'); }, []);
   const shown = ['マイキャラ名', ...SHARE_ITEMS.filter(x => x.k !== 'image' && !info.hid.includes(x.k)).map(x => x.label)].join('・');
   return (
     <SnsShareDialog kicker="📣 SNSでフレンドぼしゅう" title="フレンドIDを広めよう" url={url} blob={blob} filename={`mychara_friend_${fid}.png`}
@@ -7130,6 +7166,7 @@ function ShareModal({ state, parts, notify, onClose }) {
   const [text, setText] = useState(() => buildShareText(st, opts));
   useEffect(() => { setText(buildShareText(st, opts)); }, [withName, extra]);
   const { blob, url } = useShareImage(() => buildShareCard(st, opts), [withName, extra]);
+  useEffect(() => { statEvent('share'); }, []);
   return (
     <SnsShareDialog kicker="📣 SNSでシェア" title="コンプリート率をシェアしよう" url={url} blob={blob} filename="mychara_parts.png"
       text={text} setText={setText} notify={notify} onClose={onClose}
@@ -7140,9 +7177,201 @@ function ShareModal({ state, parts, notify, onClose }) {
   );
 }
 
+/* ---------- 📊 利用状況の集計（/api/stat） ----------
+ * アプリを開いたとき1回（同じタブの再読み込みは数えない）と、一部の機能を使ったときに、日ごとの「数」を1つ足すだけ。
+ * 送るのは種類だけ（はじめてかどうか・来たところの種類・端末の種類・機能の名前）。URL・フレンドID・記録の中身は送らない。
+ * 設定タブの「📊 利用状況の集計に協力する」でやめられる。
+ */
+const STAT_API = '/api/stat';
+const STAT_OFF_KEY = `${STORAGE_KEY}:ui:stat-off`;
+const statOff = () => { try { return localStorage.getItem(STAT_OFF_KEY) === '1'; } catch (e) { return false; } };
+function postStat(body) {
+  if (!CONTACT_API_ENABLED || statOff()) return;
+  try { fetch(STAT_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch (e) {}
+}
+const statEvent = ev => postStat({ kind: 'ev', ev });
+// どこから来たか（サイトの種類だけ）
+function statRef() {
+  const ua = navigator.userAgent || '';
+  if (/\bLine\//i.test(ua)) return 'line';
+  let host = '';
+  try { host = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (e) {}
+  if (!host || host === location.hostname) return /Instagram|FBAN|FBAV/i.test(ua) ? 'sns' : 'direct';
+  if (/(^|\.)(x\.com|twitter\.com|t\.co)$/.test(host)) return 'x';
+  if (/(^|\.)(line\.me|line-apps\.com|naver\.jp)$/.test(host)) return 'line';
+  if (/(^|\.)(google\.[a-z.]+|bing\.com|yahoo\.co\.jp|search\.yahoo\.com|duckduckgo\.com|ecosia\.org)$/.test(host)) return 'search';
+  if (/(^|\.)(instagram\.com|facebook\.com|threads\.net|threads\.com|tiktok\.com|bsky\.app|discord\.com|youtube\.com|misskey\.io|pixiv\.net)$/.test(host)) return 'sns';
+  return 'site';
+}
+function statDev() {
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/Android/.test(ua)) return 'android';
+  if (/Windows|Macintosh|Linux|CrOS/.test(ua)) return 'pc';
+  return 'other';
+}
+function countStatOpen(isNew, hash) {
+  try { if (sessionStorage.getItem('mct-stat-open')) return; sessionStorage.setItem('mct-stat-open', '1'); } catch (e) { return; }
+  const h = hash || '';
+  postStat({ kind: 'open', ...(isNew ? { new: 1 } : {}), ref: statRef(), ...(/fid=/.test(h) ? { via: 'fid' } : /MCT1\./.test(h) ? { via: 'f' } : {}), dev: statDev() });
+}
+// 設定タブ：集計に協力するかどうか（admin のときは「この端末を数える」）
+function StatSetting({ admin }) {
+  const [on, setOn] = useState(() => !statOff());
+  if (!CONTACT_API_ENABLED) return null;
+  return (
+    <label className="switch-row" style={admin ? { borderTop: 'none' } : undefined}>
+      <span>
+        <b>{admin ? 'この端末の利用も数える' : '📊 利用状況の集計に協力する'}</b>
+        <small>{admin ? 'OFFにすると、自分で開いた回数が集計に入りません（設定タブのスイッチと同じです）'
+          : 'アプリを開いた回数・来たところ（X・LINE などの種類だけ）・端末の種類・使った機能の数だけを送ります。記録の中身や名前は送りません'}</small>
+      </span>
+      <input id={admin ? 'stat-on-admin' : 'stat-on'} type="checkbox" role="switch" className="switch-input" checked={on} aria-checked={on}
+        onChange={e => { const v = e.target.checked; try { if (v) localStorage.removeItem(STAT_OFF_KEY); else localStorage.setItem(STAT_OFF_KEY, '1'); } catch (er) {} setOn(v); }} />
+      <span className={'switch' + (on ? ' on' : '')} aria-hidden="true"><i /></span>
+      <em className={'switch-state' + (on ? '' : ' off')}>{on ? '協力する' : 'しない'}</em>
+    </label>
+  );
+}
+
+// 管理者メニュー「📊 アクセス」
+const STAT_GROUPS = [
+  { k: 'ref', title: '来たところ', items: [['direct', '直接・ブックマーク'], ['x', 'X'], ['line', 'LINE'], ['search', '検索'], ['sns', 'そのほかのSNS'], ['site', 'そのほかのサイト']] },
+  { k: 'via', title: 'フレンドのリンクから', items: [['fid', 'フレンドIDのリンク'], ['f', 'フレンドコードのリンク']] },
+  { k: 'dev', title: '端末', items: [['ios', 'iPhone・iPad'], ['android', 'Android'], ['pc', 'パソコン'], ['other', 'その他']] },
+  { k: 'ev', title: '使われた機能', items: [['share', 'パーツのシェア画面'], ['fsns', 'フレンドぼしゅう画面'], ['fadd', 'フレンドIDで新しく追加'],
+    ['promo_show_share', 'おすすめ表示：シェア'], ['promo_go_share', 'おすすめを押した：シェア'],
+    ['promo_show_friend', 'おすすめ表示：フレンド'], ['promo_go_friend', 'おすすめを押した：フレンド'],
+    ['promo_show_review', 'おすすめ表示：感想'], ['promo_go_review', 'おすすめを押した：感想']] },
+];
+const STAT_METRICS = [['uv', '訪問者', '人'], ['pv', '開いた回数', '回'], ['new', 'はじめての人', '人']];
+const statDayLabel = d => { const w = '日月火水木金土'[new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8))).getUTCDay()]; return `${+d.slice(4, 6)}/${+d.slice(6, 8)}（${w}）`; };
+const statVal = (r, m) => (m === 'uv' ? r.uv : r.c[m] || 0);
+const niceMax = v => { if (v <= 4) return 4; const p = 10 ** Math.floor(Math.log10(v)); const n = [1, 2, 2.5, 5, 10].find(x => x * p >= v); return n * p; };
+
+function StatDailyChart({ rows, metric }) {
+  const [hi0, setHi] = useState(-1);
+  useEffect(() => { setHi(-1); }, [rows]);
+  const hi = hi0 < rows.length ? hi0 : -1;
+  const m = STAT_METRICS.find(x => x[0] === metric);
+  const vals = rows.map(r => statVal(r, metric));
+  const max = Math.max(0, ...vals); const top = niceMax(max);
+  const peak = max > 0 ? vals.lastIndexOf(max) : -1;
+  const h = hi >= 0 ? rows[hi] : null;
+  return (
+    <div className="stat-chart" onMouseLeave={() => setHi(-1)}>
+      <div className={'stat-plot' + (hi >= 0 ? ' hovering' : '')}>
+        {[1, 0.5].map(f => (
+          <React.Fragment key={f}>
+            <div className="stat-grid" style={{ bottom: `${f * 100}%` }} aria-hidden="true" />
+            <span className="stat-ytick" style={{ bottom: `${f * 100}%` }} aria-hidden="true">{(top * f).toLocaleString('ja-JP')}</span>
+          </React.Fragment>
+        ))}
+        <span className="stat-ytick" style={{ bottom: 0 }} aria-hidden="true">0</span>
+        {rows.map((r, i) => (
+          <button type="button" key={r.day} className={'stat-col' + (i === hi ? ' on' : '')}
+            aria-label={`${statDayLabel(r.day)} ${m[1]} ${vals[i]}${m[2]}`}
+            onMouseEnter={() => setHi(i)} onFocus={() => setHi(i)} onClick={() => setHi(i)}>
+            <i style={{ height: `${(vals[i] / top) * 100}%` }} />
+            {i === peak && hi < 0 && <span className="stat-peak" style={{ bottom: `calc(${(vals[i] / top) * 100}% + 2px)` }}>{vals[i].toLocaleString('ja-JP')}</span>}
+          </button>
+        ))}
+        {h && (
+          <div className="stat-tip" role="status" style={(() => { const x = ((hi + 0.5) / rows.length) * 100; return x < 35 ? { left: `${x}%`, transform: 'translateX(-12px)' } : x > 65 ? { left: `${x}%`, transform: 'translateX(calc(-100% + 12px))' } : { left: `${x}%` }; })()}>
+            <b>{statDayLabel(h.day)}</b><br />
+            訪問者 {h.uv}人・開いた {h.c.pv || 0}回・はじめて {h.c.new || 0}人
+          </div>
+        )}
+      </div>
+      <div className="stat-x" aria-hidden="true">
+        <span>{statDayLabel(rows[0].day)}</span>
+        {rows.length > 2 && <span>{statDayLabel(rows[Math.floor((rows.length - 1) / 2)].day)}</span>}
+        <span>{statDayLabel(rows[rows.length - 1].day)}</span>
+      </div>
+    </div>
+  );
+}
+
+function AdminStatsPanel({ adminCode, notify }) {
+  const [days, setDays] = useState(30);
+  const [rows, setRows] = useState(null);
+  const [err, setErr] = useState('');
+  const [metric, setMetric] = useState('uv');
+  const [busy, setBusy] = useState(false);
+  const load = async d => {
+    setBusy(true); setErr('');
+    try { const j = await adminCall(adminCode, 'stats', { days: d }); setRows(j.rows); }
+    catch (e) { setErr(e.message); }
+    finally { setBusy(false); }
+  };
+  useEffect(() => { if (CONTACT_API_ENABLED) load(days); }, [days]);
+  if (!CONTACT_API_ENABLED) return <p className="hint">アクセスの集計は {APP_URL} の管理者メニューで見られます。</p>;
+  const sum = k => (rows || []).reduce((s, r) => s + statVal(r, k), 0);
+  const total = { pv: sum('pv'), uv: sum('uv'), new: sum('new') };
+  const today = rows && rows.length ? rows[rows.length - 1] : null;
+  const group = g => g.items.map(([id, label]) => [label, sum(`${g.k}:${id}`)]);
+  return (
+    <div>
+      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="seg" role="group" aria-label="期間">
+          {[7, 30, 90].map(d => <button key={d} className={days === d ? 'on' : ''} aria-pressed={days === d} onClick={() => setDays(d)}>{d}日</button>)}
+        </div>
+        <button className="btn ghost sm" disabled={busy} onClick={() => load(days)}>{busy ? '読みこみ中…' : '🔄 更新'}</button>
+      </div>
+      {err && <div className="err">{err}</div>}
+      {!rows ? (!err && <div className="busy"><span className="spinner" aria-hidden="true" />読みこみ中…</div>) : (
+        <>
+          <div className="stat-tiles">
+            <div className="stat-tile"><span>今日の訪問者</span><b>{(today?.uv || 0).toLocaleString('ja-JP')}</b><small>人</small></div>
+            <div className="stat-tile"><span>{days}日の訪問者（のべ）</span><b>{total.uv.toLocaleString('ja-JP')}</b><small>人</small></div>
+            <div className="stat-tile"><span>{days}日に開いた回数</span><b>{total.pv.toLocaleString('ja-JP')}</b><small>回</small></div>
+            <div className="stat-tile"><span>{days}日のはじめての人</span><b>{total.new.toLocaleString('ja-JP')}</b><small>人</small></div>
+          </div>
+          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
+            <b style={{ fontSize: 14 }}>日ごとの{STAT_METRICS.find(x => x[0] === metric)[1]}</b>
+            <div className="seg sm" role="group" aria-label="グラフの項目">
+              {STAT_METRICS.map(([id, label]) => <button key={id} className={metric === id ? 'on' : ''} aria-pressed={metric === id} onClick={() => setMetric(id)}>{label}</button>)}
+            </div>
+          </div>
+          <StatDailyChart rows={rows} metric={metric} />
+          <details className="howto" style={{ marginTop: 6 }}>
+            <summary>表で見る</summary>
+            <div className="stat-table-wrap">
+              <table className="stat-table">
+                <thead><tr><th>日付</th><th>訪問者</th><th>開いた</th><th>はじめて</th></tr></thead>
+                <tbody>{[...rows].reverse().map(r => <tr key={r.day}><td>{statDayLabel(r.day)}</td><td>{r.uv}</td><td>{r.c.pv || 0}</td><td>{r.c.new || 0}</td></tr>)}</tbody>
+              </table>
+            </div>
+          </details>
+          {STAT_GROUPS.map(g => {
+            const list = group(g); const base = g.k === 'ev' ? Math.max(1, ...list.map(x => x[1])) : Math.max(1, total.pv);
+            return (
+              <div className="stat-group" key={g.k}>
+                <b>{g.title}{g.k !== 'ev' && <small>（開いた {total.pv.toLocaleString('ja-JP')}回のうち）</small>}</b>
+                {list.map(([label, v]) => (
+                  <div className="stat-hrow" key={label} title={g.k === 'ev' ? `${v}回` : `${v}回（${Math.round((v / Math.max(1, total.pv)) * 100)}%）`}>
+                    <span className="stat-hl">{label}</span>
+                    <span className="stat-htrack"><i style={{ width: `${(v / base) * 100}%` }} /></span>
+                    <span className="stat-hv">{v.toLocaleString('ja-JP')}</span>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </>
+      )}
+      <p className="hint" style={{ marginTop: 12 }}>
+        訪問者は1日ごとに数えています（同じ人が2日来たら2人）。IPアドレスをもとに数えるので、同じWi-Fiの家族は1人、スマホの回線が変わると2人になることがあります。
+        集計に協力しない設定の人・ローカルのファイルで開いた人は入りません。数は約400日で自動で消えます。
+      </p>
+      <div className="card pad" style={{ marginTop: 8 }}><StatSetting admin /></div>
+    </div>
+  );
+}
+
 /* ---------- 💡 ときどき出す「おすすめ」 ----------
  * アプリを何度か開いてくれた人に、たまに1つだけ（パーツをSNSでシェア・フレンドぼしゅう・感想）。
- * 開いた回数などは端末の中だけ（ui:promo。バックアップには入らない）で、どこにも送らない。設定タブでOFFにできる。
+ * 開いた回数などの記録は端末の中だけ（ui:promo。バックアップには入らない）。表示した・押した「数」だけ 📊 利用状況の集計に入る。設定タブでOFFにできる。
  */
 const PROMO_KEY = `${STORAGE_KEY}:ui:promo`;
 const PROMO_MIN_OPENS = 3;                  // 3回目に開いたときから
@@ -7212,14 +7441,14 @@ function PromoCard({ state, parts, busy, onAction }) {
       const x = pickPromo(p, shareStats(stRef.current.state, stRef.current.parts), now);
       if (!x) return;
       savePromo({ ...p, lastAt: new Date(now).toISOString(), lastOpen: p.opens, shown: { ...p.shown, [x.id]: (p.shown[x.id] || 0) + 1 } });
-      setPromo(x);
+      setPromo(x); statEvent(`promo_show_${x.id}`);
     }, PROMO_DELAY);
     return () => { clearTimeout(t); window.removeEventListener('mct-promo', onForce); };
   }, []);
   if (!promo) return null;
   const st = shareStats(state, parts);
   const close = () => setPromo(null);
-  const go = () => { const p = loadPromo(); savePromo({ ...p, done: { ...p.done, [promo.id]: new Date().toISOString() } }); setPromo(null); onAction(promo.id); };
+  const go = () => { statEvent(`promo_go_${promo.id}`); const p = loadPromo(); savePromo({ ...p, done: { ...p.done, [promo.id]: new Date().toISOString() } }); setPromo(null); onAction(promo.id); };
   const never = () => { const p = loadPromo(); savePromo({ ...p, never: { ...p.never, [promo.id]: true } }); setPromo(null); };
   return (
     <aside className="promo" aria-label="おすすめ">
@@ -7275,6 +7504,8 @@ function App({ termsConsent, lockCtl, firstGuide }) {
   const [guideOpen, setGuideOpen] = useState(!!firstGuide);
   const [shareOpen, setShareOpen] = useState(false); // 📣 SNSでシェア
   useEffect(() => { countPromoOpen(); }, []); // 💡 おすすめ用に、開いた回数を数える（端末の中だけ）
+  const firstHash = useRef(null); if (firstHash.current === null) { try { firstHash.current = location.hash || ''; } catch (e) { firstHash.current = ''; } }
+  useEffect(() => { countStatOpen(!!firstGuide, firstHash.current); }, []); // 📊 利用状況の集計（設定でやめられる）
   const [tab, setTab] = usePersist('tab', 'parts');
   const [theme, setTheme] = usePersist('theme', 'auto');
   const [toast, setToast] = useState(null);

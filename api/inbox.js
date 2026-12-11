@@ -1,8 +1,9 @@
 // POST /api/inbox … 管理者メニューの受信箱。管理者コードを毎回サーバーでも確かめる
-// { code, action: 'list' | 'notify-test' | 'read' | 'reply' | 'delete' | 'site-set', id?, text?, notice?, faq? }
+// { code, action: 'stats' | 'list' | 'notify-test' | 'read' | 'reply' | 'delete' | 'site-set', id?, text?, notice?, faq? }
 const { configured, redis, sha256, clientKey, hit, send, readBody, str, ADMIN_CODE_HASH, ADMIN_SALT } = require('./_lib');
 const { activeNotifiers, notifyAdmin } = require('./_notify');
 const { SITE_KEY, sanitizeNotice, sanitizeFaq, parseSite } = require('./_site');
+const { dayKey, K: SK } = require('./_stat');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'method_not_allowed' });
@@ -21,6 +22,19 @@ module.exports = async (req, res) => {
     }
 
     const id = str(b.id, 60);
+    // 📊 利用状況の集計（日ごとの数だけ）
+    if (b.action === 'stats') {
+      const days = Math.max(1, Math.min(120, Math.floor(Number(b.days) || 30)));
+      const list = Array.from({ length: days }, (_, i) => dayKey(days - 1 - i)); // 古い日 → 今日
+      const out = await redis(list.flatMap(d => [['HGETALL', SK.day(d)], ['PFCOUNT', SK.uv(d)]]));
+      const rows = list.map((d, i) => {
+        const h = out[i * 2]; const o = {};
+        if (Array.isArray(h)) for (let j = 0; j + 1 < h.length; j += 2) o[h[j]] = Number(h[j + 1]) || 0;
+        else if (h && typeof h === 'object') Object.entries(h).forEach(([k, v]) => { o[k] = Number(v) || 0; });
+        return { day: d, uv: Number(out[i * 2 + 1]) || 0, c: o };
+      });
+      return send(res, 200, { ok: true, rows });
+    }
     if (b.action === 'list') {
       const [ids] = await redis([['LRANGE', 'inq:ids', 0, 199]]);
       const notifiers = activeNotifiers(); // 通知先の「種類」だけ（URL やキーは返さない）

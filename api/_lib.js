@@ -29,8 +29,9 @@ async function redis(commands) {
 }
 
 // IP アドレスはそのまま保存せず、日ごとに変わる元に戻せない値にして、回数制限のキーにだけ使う
+const clientIp = req => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || 'unknown';
 function clientKey(req) {
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || 'unknown';
+  const ip = clientIp(req);
   const day = new Date().toISOString().slice(0, 10);
   return sha256(`mct-ip:${day}:${ip}:${DB_TOKEN}`).slice(0, 24);
 }
@@ -58,4 +59,4 @@ function readBody(req) {
 
 const str = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, n) : '');
 
-module.exports = { configured, redis, sha256, clientKey, hit, send, readBody, str, ADMIN_CODE_HASH, ADMIN_SALT, INQ_MAX, INQ_TTL };
+module.exports = { configured, redis, sha256, clientIp, clientKey, dbSecret: () => DB_TOKEN, hit, send, readBody, str, ADMIN_CODE_HASH, ADMIN_SALT, INQ_MAX, INQ_TTL };

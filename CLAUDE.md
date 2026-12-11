@@ -14,7 +14,7 @@
 - `CLAUDE.md` … このファイル。
 - `private/`（**GitHub にも Vercel にも上げない**。`.gitignore`・`.vercelignore` で除外）… `official-images.html`（公式のパーツ画像・キャラ画像の `<script>`）と `build-personal.js`（自分用のローカル版を作るスクリプト）。
 
-- `api/`（2026-12-02 追加・ユーザーの指定）… お問い合わせを管理者メニューに直接届けるための **Vercel サーバー関数**。`api/contact.js`（受付）・`api/inbox.js`（受信箱：一覧／既読／返信／削除、お知らせ・Q&A の反映 `site-set`）・`api/site.js`（公開中のお知らせ・Q&A を返す GET）・`api/card.js`（🆔 フレンドID：発行／受け取り／更新確認／削除）・`api/lockmail.js`（📧 パスコードのメール再設定の確認コード）・`api/account.js`（☁️ アカウント：ログイン・記録の預け入れ。2026-12-07）・`api/_site.js`（その共通部品）・`api/_lib.js`（共通部品。先頭 `_` なので URL にはならない）。データベースは **Upstash for Redis**（Vercel Marketplace の無料枠）を REST API で fetch するだけ（npm パッケージなし）。
+- `api/`（2026-12-02 追加・ユーザーの指定）… お問い合わせを管理者メニューに直接届けるための **Vercel サーバー関数**。`api/contact.js`（受付）・`api/inbox.js`（受信箱：一覧／既読／返信／削除、お知らせ・Q&A の反映 `site-set`）・`api/site.js`（公開中のお知らせ・Q&A を返す GET）・`api/card.js`（🆔 フレンドID：発行／受け取り／更新確認／削除）・`api/lockmail.js`（📧 パスコードのメール再設定の確認コード）・`api/account.js`（☁️ アカウント：ログイン・記録の預け入れ。2026-12-07）・`api/stat.js`（📊 利用状況の集計。2026-12-11）・`api/_stat.js`（その共通部品）・`api/_site.js`（その共通部品）・`api/_lib.js`（共通部品。先頭 `_` なので URL にはならない）。データベースは **Upstash for Redis**（Vercel Marketplace の無料枠）を REST API で fetch するだけ（npm パッケージなし）。
 
 **アプリ本体は index.html の単一ファイル構成を維持すること。** ファイル分割、npm導入、バンドラ導入はユーザーの依頼がない限り行わない。サーバー側は「お問い合わせ・フレンドID・アカウント」に使う。記録（パーツ・フレンドなど）の本体はいつも端末内に保存し、**本人がログインしたときだけ**、文字の内容をアカウントに預ける（下の「☁️ アカウント」）。
 
@@ -413,8 +413,20 @@
 ## 💡 ときどき出す「おすすめ」（2026-12-11・ユーザーの指定「広告みたいに、何度か使うとSNSでパーツ公開・レビュー・フレンド名刺の拡散をすすめる表示をたまに」）
 - `PromoCard`（App の下、ナビの上に浮かぶカード）。種類は `PROMOS`：`share`（📣 パーツをSNSで → `ShareModal`）・`friend`（🪪 SNSでフレンドぼしゅう → フレンドタブ。IDがあれば `FriendShareModal`、なければ発行の案内）・`review`（💌 感想 → 設定タブのお問い合わせ、種類「💌 感想・レビュー」）。
 - 出す条件：開いた回数（`countPromoOpen`。同じタブの再読み込みは `sessionStorage` で数えない）が3回以上、前に出してから3回以上開いて2日以上たった、開いて5秒後、ガイド・シェア画面・リンクからの追加・記録えらびの最中でない。1回に1つ、出した回数が少ないものから。押したもの（`done`）は share/friend 30日・review 60日出さない。「このおすすめは、もう表示しない」（`never`）。設定タブ「表示モード」の `PromoSetting` で全部OFF（ONに戻すと never もリセット）。
-- 保存は `aikatsu-encore-mychara-v1:ui:promo`（端末の中だけ・バックアップに入らない・どこにも送らない）。利用規約は変えていない。
+- 保存は `aikatsu-encore-mychara-v1:ui:promo`（端末の中だけ・バックアップに入らない）。表示した・押した「数」だけは 📊 利用状況の集計（下）に入る。
 - **「レビューを書いたら機能が解放される」形にはしていない**：書いたかどうか確かめられないうえ、見返りつきのレビューが公開の場に出ると広告の表示（ステマ規制）の問題になるので、「届いた声をもとに機能を追加していく」というお願いにした。お問い合わせの種類に「感想・レビュー」を足した（`CONTACT_TYPES` と `api/contact.js` の `TYPES` の両方）。
 - 画面をまたぐ移動は `requestGoto(key)` / `useGoto(key, fn)`（行き先の画面がまだ無くても、表示されたときに受けとる）。
 - 管理者メニュー「🧪 テスト」の「💡 おすすめ表示のテスト」で、その場で表示・記録のリセット。
-- `APP_RELEASE = 'v1.4.0'`。テスト：`cdp_promo.js`（24項目）。テスト用のサーバーはフレンドIDの発行が1日5枚までなので、何度も回すときはサーバーを起動し直す。
+- `APP_RELEASE = 'v1.4.0'`。テスト：`cdp_promo.js`（22項目）。テスト用のサーバーはフレンドIDの発行が1日5枚までなので、何度も回すときはサーバーを起動し直す。
+
+## 📊 利用状況の集計（アクセスログ）（2026-12-11・ユーザーの指定「アクセスログ集計できるようにして」）
+- Vercel Analytics ではなく、自前の `api/stat.js` ＋ Upstash（追加の設定・費用なし、管理者メニューで見られる）。
+- **保存するのは日ごとの「数」だけ**：`stat:d:{YYYYMMDD 日本時間}`（HASH。`pv`・`new`・`ref:{direct|x|line|search|sns|site}`・`via:{fid|f}`・`dev:{ios|android|pc|other}`・`ev:{名前}`）と `stat:u:{日}`（HyperLogLog。人数を数えるだけで値は取り出せない）。どちらも約400日（`STAT_TTL`）で自動で消える。URL・フレンドID・IPアドレス・UA・記録の中身は保存しない。
+- 人数（訪問者）：`visitorHash` = SHA-256(`mct-uv:{日}:{IP}:{DBの秘密}`) を PFADD。日ごとに変わるので「のべ人数」（同じ人が2日来たら2人）。
+- アプリ：`countStatOpen(isNew, hash)`（App を開いたとき1回。同じタブの再読み込みは sessionStorage で数えない。**利用規約に同意したあと**だけ。`isNew` は `firstGuide`＝同意の記録が無かった人）。来たところは `statRef`（document.referrer のホスト名を種類に分けるだけ。LINE の中のブラウザは UA で判断）、端末は `statDev`。
+- 機能の数 `statEvent`：`share`（ShareModal）・`fsns`（FriendShareModal）・`fadd`（フレンドIDで新しく追加）・`promo_show_*`／`promo_go_*`（おすすめ）。足すときは `api/_stat.js` の `EVENTS` と管理画面の `STAT_GROUPS` にも足す。
+- やめる：設定タブ「📊 利用状況の集計に協力する」（`StatSetting`。`…:ui:stat-off` = "1" で何も送らない。初期は協力する）。管理者メニューの「この端末の利用も数える」も同じスイッチ（自分の利用を数えたくないとき）。
+- 回数制限：同じ送信元から1時間60回（こえた分は数えずに ok）。
+- 管理者メニュー「📊 アクセス」（`AdminStatsPanel`、`inbox` の `action: 'stats'`, `days` 1〜120）：期間 7/30/90日、数字のタイル（今日の訪問者・のべ訪問者・開いた回数・はじめての人）、日ごとの棒グラフ（訪問者／開いた回数／はじめて を切りかえ。ホバー・タップで日ごとの数、いちばん多い日だけ数字）、表で見る、来たところ・フレンドのリンク・端末・機能の横棒。棒の色はトークン `--chart-bar`（ライト #e5388a／ダーク #f05aa0。dataviz の検証スクリプトで確認）。
+- `APP_RELEASE = 'v1.5.0'`。利用規約3.に段落を追加して `TERMS_VERSION = '2026-12-11-1'`、「制定日・改定日」に `2026年12月11日 改定（利用状況の集計の追加）`（全員に同意画面がもう一度出る）。
+- テスト：`local_server6.js`（Upstash もどきに HINCRBY・HGETALL・PFADD・PFCOUNT、`/__stat` で中身を見る、`/__seed` で45日分のサンプル）＋ `cdp_stat.js`（19項目：同意前は送らない・はじめて・再読み込み・シェア・X＋フレンドIDのリンク・検索・OFF・規約・管理画面）。ブラウザのテストでは https→http で referrer が消えるので http の referrer を使い、`#` だけ変える移動はページが読み直されないので about:blank をはさむ。
