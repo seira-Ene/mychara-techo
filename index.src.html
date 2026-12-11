@@ -40,6 +40,7 @@
   --hero-a:#ff7eb9; --hero-b:#b79cff;
   --dot:rgba(255,95,168,.13);
   --shadow:0 4px 14px rgba(255,95,168,.15);
+  --pink2:#ff8ac4; --glow:rgba(255,95,168,.35); --glow-soft:rgba(255,95,168,.25);
   --danger:#ff5d7d;
   --radius:18px;
   /* パーツのSVGアイコン（線・はだ・カテゴリごとの丸い背景） */
@@ -133,7 +134,7 @@ h1,h2,h3,p{margin:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:999px;padding:10px 18px;font-weight:700;font-size:15px;transition:transform .1s,filter .2s;text-decoration:none}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.btn.primary{background:linear-gradient(135deg,var(--pink),#ff8ac4);color:#fff;box-shadow:0 4px 10px rgba(255,95,168,.35)}
+.btn.primary{background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff;box-shadow:0 4px 10px var(--glow)}
 .btn.ghost{background:var(--surface2);color:var(--pink-deep);border:2px solid var(--border)}
 .btn.danger{background:var(--danger);color:#fff}
 .btn.sm{padding:6px 12px;font-size:13px}
@@ -154,7 +155,7 @@ h1,h2,h3,p{margin:0}
 .scroll-x::-webkit-scrollbar{display:none}
 .tab-chip{flex:none;border:2px solid var(--border);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;transition:all .2s}
 .tab-chip small{margin-left:5px;font-size:11px;opacity:.85}
-.tab-chip.on{background:var(--pink);border-color:var(--pink);color:#fff;box-shadow:0 3px 8px rgba(255,95,168,.35)}
+.tab-chip.on{background:var(--pink);border-color:var(--pink);color:#fff;box-shadow:0 3px 8px var(--glow)}
 .filters{display:flex;flex-direction:column;gap:10px;margin:6px 0 12px}
 .seg{display:inline-flex;background:var(--surface2);border:2px solid var(--border);border-radius:999px;padding:3px;max-width:100%}
 .seg button{border:none;background:none;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
@@ -174,7 +175,7 @@ h1,h2,h3,p{margin:0}
 .part:hover{border-color:var(--border-strong)}
 .part:active{transform:scale(.98)}
 .part:focus-visible,.reward:focus-visible,.tab-chip:focus-visible,.btn:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
-.part.owned{border-color:var(--pink);background:linear-gradient(135deg,var(--surface) 30%,var(--pink-soft));box-shadow:0 4px 12px rgba(255,95,168,.22)}
+.part.owned{border-color:var(--pink);background:linear-gradient(135deg,var(--surface) 30%,var(--pink-soft));box-shadow:0 4px 12px var(--glow-soft)}
 .part .no{position:absolute;top:-8px;left:-6px;min-width:26px;height:24px;padding:0 7px;border-radius:999px;background:var(--pink);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid var(--surface)}
 .part .no.custom{background:var(--custom)}
 .pv{flex:none;width:64px;height:64px;border-radius:14px;background:#fff;border:1.5px solid var(--border);display:grid;place-items:center;overflow:hidden}
@@ -269,7 +270,7 @@ button.mini-chip:hover{border-color:var(--pink)}
 .kind{display:inline-block;font-size:11px;font-weight:700;color:#fff;padding:1px 9px;border-radius:999px;background:var(--event)}
 .kind.stamp{background:var(--stamp)}
 .join-btn{flex:none;border:2px solid var(--border-strong);background:var(--surface);color:var(--muted);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;white-space:nowrap;transition:all .2s}
-.join-btn.on{background:linear-gradient(135deg,var(--pink),var(--lav));border-color:transparent;color:#fff;box-shadow:0 3px 10px rgba(255,95,168,.35)}
+.join-btn.on{background:linear-gradient(135deg,var(--pink),var(--lav));border-color:transparent;color:#fff;box-shadow:0 3px 10px var(--glow)}
 .camp-progress{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;font-weight:700;color:var(--muted)}
 .camp-progress .bar{flex:1;height:8px}
 .camp-cta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--pink-soft);font-size:13px;font-weight:700;color:var(--pink-deep);animation:fadein .3s}
@@ -324,7 +325,7 @@ button.mini-chip:hover{border-color:var(--pink)}
 .bnav-inner{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .bnav button{min-width:0}
 @media (max-width:420px){.bnav button{font-size:9.5px}.bnav button .ic{font-size:20px}}
-.favatar{flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--lav));color:#fff;font-weight:800;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(255,95,168,.3)}
+.favatar{flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--lav));color:#fff;font-weight:800;border:2.5px solid #fff;box-shadow:0 2px 8px var(--glow-soft)}
 .favatar img{width:100%;height:100%;object-fit:cover;display:block;background:#fff}
 .fcard{display:flex;gap:14px;align-items:center;padding:14px;border-radius:20px;background:linear-gradient(135deg,var(--pink-soft),var(--lav-soft));border:2px solid var(--border-strong)}
 .fcard-body{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -462,6 +463,32 @@ button.mini-chip:hover{border-color:var(--pink)}
 .promo-btns .btn{flex:1 1 0;justify-content:center}
 .promo-btns .btn:first-child{flex:2 1 0}
 .promo-never{display:block;margin:6px auto 0;padding:4px;border:none;background:none;font-size:11.5px;color:var(--muted);text-decoration:underline;cursor:pointer}
+/* 🎨 テーマカラー（着せ替え） */
+.color-overlay{z-index:1100}
+.color-box{text-align:center}
+.color-box .guide-text{text-align:center}
+.color-burst{display:grid;place-items:center;margin:4px 0 10px}
+.color-sw{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.85) 0 12%,transparent 13%),conic-gradient(from 210deg,var(--a),var(--b),var(--c),var(--a));
+  border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--border),0 3px 8px rgba(0,0,0,.12)}
+.color-sw.big{width:84px;height:84px;animation:color-pop .7s cubic-bezier(.2,1.4,.4,1) both}
+.color-sw i{font-style:normal;font-size:18px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.color-sw.locked{background:repeating-linear-gradient(45deg,var(--surface2) 0 6px,var(--bg2) 6px 12px);filter:grayscale(1)}
+.color-sw.locked i{font-size:16px;text-shadow:none}
+@keyframes color-pop{0%{transform:scale(.3) rotate(-90deg);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.color-sw.big{animation:none}}
+.color-name{display:block;margin:6px 0;font-size:16px;color:var(--pink-deep)}
+.color-btns{display:flex;gap:8px;margin-top:8px}
+.color-btns .btn{flex:1 1 0;justify-content:center}
+.color-count{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.color-count b{color:var(--pink-deep);font-size:16px}
+.color-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.color-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border-radius:14px;border:2px solid var(--border);background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+.color-item.on{border-color:var(--pink);background:var(--pink-soft);box-shadow:0 3px 10px var(--glow-soft)}
+.color-item.locked{color:var(--muted);border-style:dashed}
+.color-item.on-hint{border-color:var(--border-strong)}
+.color-label{font-size:11.5px;font-weight:700;line-height:1.35;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.color-hint{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--surface2);font-size:12.5px;color:var(--text)}
 :root{--chart-bar:#e5388a}
 :root[data-theme="dark"]{--chart-bar:#f05aa0}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--chart-bar:#f05aa0}}
@@ -701,7 +728,7 @@ const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
 const APP_BUILD = '2026.12.11'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
-const APP_RELEASE = 'v1.6.0';
+const APP_RELEASE = 'v1.7.0';
 // 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
 // いまは出さない（false）。true にすると、同意のしくみといっしょに出る
 const AI_FEATURES_ENABLED = false;   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
@@ -4955,6 +4982,7 @@ function ContactSection({ state, parts, notify, onSent }) {
         onSent && onSent();
         setBody('');
         notify('📨 お問い合わせを送信しました');
+        setTimeout(() => unlockColors(['lemon'], { reason: 'contact' }), 900); // 🎨 お礼（予告はしない）
         return;
       }
       const msg = r.status === 503 ? 'いまは送信の準備中です。下の「コピー」か「メールアプリ」で送ってね。'
@@ -5238,6 +5266,28 @@ function AdminFaqPanel({ faq, setFaq, notify, adminCode }) {
   );
 }
 
+function AdminColorTest({ notify }) {
+  const [c, setC] = useState(loadColors);
+  useEffect(() => { const on = () => setC(loadColors()); window.addEventListener(COLORS_EVENT, on); return () => window.removeEventListener(COLORS_EVENT, on); }, []);
+  return (
+    <div className="faq-edit" style={{ marginTop: 12 }}>
+      <b style={{ fontSize: 14 }}>🎨 テーマカラーのテスト</b>
+      <p className="hint" style={{ margin: '4px 0 8px' }}>この端末の「使える色」だけを変えます（記録には触れません）。いま使える色：{c.unlocked.map(id => COLOR_BY_ID[id].icon).join(' ')}（{c.unlocked.length}/{THEME_COLORS.length}）</p>
+      <div className="row">
+        <button className="btn ghost sm" onClick={() => { unlockColors(THEME_COLORS.map(t => t.id), { silent: true }); notify('🎨 テーマカラーを全色解放しました'); }}>🎨 テーマカラー全色解放</button>
+        <ConfirmButton label="🎨 テーマカラー解放状態をリセット（初期ピンクのみに戻す）" question="ピンクだけに戻します。いい？" confirmLabel="戻す"
+          onConfirm={() => { saveColors({ unlocked: ['pink'], current: 'pink' }); applyColorTheme('pink'); notify('ピンクだけに戻しました（条件を満たしている色は、次に開いたときにまた解放されます）'); }} />
+      </div>
+      <p className="hint" style={{ margin: '8px 0 4px' }}>お礼の画面だけを表示（色は解放しません）：</p>
+      <div className="row">
+        {THEME_COLORS.filter(t => t.light).map(t => (
+          <button key={t.id} className="btn ghost sm" onClick={() => window.dispatchEvent(new CustomEvent('mct-color-unlock', { detail: { ids: [t.id], reason: 'test' } }))}>{t.icon} {t.name}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function AdminTestPanel({ state, actions, notify }) {
   const testTitles = state.titles.filter(t => isTestId(t.id)).length;
   const testFriends = state.friends.filter(f => isTestId(f.id)).length;
@@ -5260,6 +5310,7 @@ function AdminTestPanel({ state, actions, notify }) {
           <button className="btn ghost sm" onClick={() => { savePromo({ ...loadPromo(), opens: 0, lastAt: '', lastOpen: 0, shown: {}, done: {}, never: {} }); notify('おすすめの記録をリセットしました'); }}>記録をリセット</button>
         </div>
       </div>
+      <AdminColorTest notify={notify} />
       <div className="faq-edit" style={{ marginTop: 12 }}>
         <b style={{ fontSize: 14 }}>📜 利用規約の同意画面のテスト</b>
         <p className="hint" style={{ margin: '4px 0 8px' }}>この端末の「同意した記録」だけを消して、すぐに同意画面を表示します（ほかの記録は消えません）。</p>
@@ -6239,7 +6290,7 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
       <SectionTitle icon="🔐" title="アプリロック（パスコード設定）" sub="スマホを貸すときも安心" />
       <LockSettings lockCtl={lockCtl} notify={notify} />
 
-      <SectionTitle icon="🎨" title="表示モード" />
+      <SectionTitle icon="🌗" title="表示モード" />
       <div className="card pad">
         <div className="seg" role="group" aria-label="表示モード">
           {[['auto', '自動'], ['light', '☀️ ライト'], ['dark', '🌙 ダーク']].map(([id, label]) => (
@@ -6248,6 +6299,9 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
         </div>
         <PromoSetting />
       </div>
+
+      <SectionTitle icon="🎨" title="テーマカラー（着せ替え）" sub="アプリの色を着せ替えできます" />
+      <div className="card pad"><ColorThemeSetting notify={notify} /></div>
 
       <SectionTitle icon="📜" title="利用規約・プライバシーポリシー" />
       <TermsSettingsSection consent={termsConsent} />
@@ -6327,6 +6381,7 @@ function cloudData(s) {
     ...s,
     profile: { ...s.profile, image: '' },
     friends: (s.friends || []).map(f => ({ ...f, image: '', customImage: false })),
+    colors: loadColors().unlocked, // 🎨 使える色（記録の比べっこには入れない）
   };
 }
 function strHash(str) {
@@ -6410,6 +6465,9 @@ function useCloudSync(state, setState, notify) {
   }, []);
   const active = ACCOUNT_ENABLED && !!acct && !acct.expired;
   const sig = useMemo(() => (active ? cloudSig(state) : ''), [state, active]);
+  // 🎨 使える色が変わったときも預ける（記録のちがいとしては扱わない＝「どちらを使う？」は出さない）
+  const [csig, setCsig] = useState(colorsSig);
+  useEffect(() => { const on = () => setCsig(colorsSig()); window.addEventListener(COLORS_EVENT, on); return () => window.removeEventListener(COLORS_EVENT, on); }, []);
 
   const handleErr = e => {
     if (e.status === 401) {
@@ -6435,6 +6493,7 @@ function useCloudSync(state, setState, notify) {
   const onRemoteChanged = async () => {
     const a = loadAccount(); if (!a) return;
     const r = await accountApi({ action: 'pull', token: a.token });
+    mergeCloudColors(r.data?.colors);
     const local = stateRef.current;
     if (!r.data) { saveAccount({ ...a, at: r.at, sig: '' }); return; } // 預けた記録がない → この端末の記録を預け直す
     if (cloudSig(r.data) === cloudSig(local)) { saveAccount({ ...a, at: r.at, sig: cloudSig(local), has: hasAnyRecord(local) }); setStatus('saved'); return; }
@@ -6446,8 +6505,9 @@ function useCloudSync(state, setState, notify) {
     const s = stateRef.current;
     busy.current = true; setStatus('saving');
     try {
+      const cs = colorsSig();
       const j = await accountApi({ action: 'push', token: a.token, data: cloudData(s), base: a.at, force: !!force });
-      saveAccount({ ...loadAccount(), at: j.at, sig: cloudSig(s), has: hasAnyRecord(s) });
+      saveAccount({ ...loadAccount(), at: j.at, sig: cloudSig(s), csig: cs, has: hasAnyRecord(s) });
       setStatus('saved'); setStatusMsg('');
     } catch (e) {
       if (e.status === 409) { try { await onRemoteChanged(); } catch (e2) { handleErr(e2); } }
@@ -6467,9 +6527,9 @@ function useCloudSync(state, setState, notify) {
 
   // 記録が変わったら、少し待ってから自動で預ける
   useEffect(() => {
-    if (!active || choice || linking || sig === acct.sig) return;
+    if (!active || choice || linking || (sig === acct.sig && csig === acct.csig)) return;
     let alive = true;
-    if (acct.has && !hasAnyRecord(state)) {
+    if (sig !== acct.sig && acct.has && !hasAnyRecord(state)) {
       // 端末の記録が空になった（リセットなど）→ アカウントは自動で空にしない
       accountApi({ action: 'pull', token: acct.token })
         .then(r => { if (alive) { if (r.data && hasAnyRecord(sanitizeState(r.data))) ask('empty', r); else saveAccount({ ...loadAccount(), has: false }); } })
@@ -6478,7 +6538,7 @@ function useCloudSync(state, setState, notify) {
     }
     const t = setTimeout(() => push(false), 2500);
     return () => { alive = false; clearTimeout(t); };
-  }, [sig, active, acct?.sig, acct?.at, acct?.has, !!choice, linking]);
+  }, [sig, csig, active, acct?.sig, acct?.csig, acct?.at, acct?.has, !!choice, linking]);
 
   // 開いたとき・アプリに戻ってきたとき・ネットにつながったときに、ほかの端末の更新を確かめる
   useEffect(() => {
@@ -6497,6 +6557,7 @@ function useCloudSync(state, setState, notify) {
     setLinking(true);
     try {
       const r = await accountApi({ action: 'pull', token: j.token });
+      mergeCloudColors(r.data?.colors); // 🎨 ほかの端末で使えるようになった色（記録とは別に、そっと足す）
       const local = stateRef.current;
       const base = { user: j.user, token: j.token, expired: false };
       const remoteHas = !!r.data && hasAnyRecord(sanitizeState(r.data));
@@ -6518,7 +6579,7 @@ function useCloudSync(state, setState, notify) {
     } finally { setLinking(false); }
   };
   // アカウントを作ったとき：いまの端末の記録は、作るときにいっしょに預けてある
-  const linkNew = (j, s) => saveAccount({ user: j.user, token: j.token, at: j.at, sig: j.at ? cloudSig(s) : '', has: hasAnyRecord(s), expired: false });
+  const linkNew = (j, s) => saveAccount({ user: j.user, token: j.token, at: j.at, sig: j.at ? cloudSig(s) : '', csig: j.at ? colorsSig() : '', has: hasAnyRecord(s), expired: false });
   const logout = async () => {
     const a = loadAccount();
     saveAccount(null); setChoice(null); setChoiceOpen(false); setStatus(''); setStatusMsg('');
@@ -6591,6 +6652,7 @@ function SyncChoice({ sync, local }) {
 // 復旧コード（パスワードを忘れたときに使う）を1回だけ見せる
 function RecoveryCodeBox({ code, user, notify, onDone }) {
   const [ok, setOk] = useState(false);
+  useColorHold();
   const text = `マイキャラパーツ手帳 アカウントの復旧コード\nユーザー名：${user}\n復旧コード：${code}\n（パスワードを忘れたときに使います。ほかの人に見せないでね）\n`;
   const save = async () => {
     try { await saveBlobFile(new Blob([text], { type: 'text/plain' }), `mychara_recovery_${user}.txt`); notify('復旧コードを保存しました'); }
@@ -7058,7 +7120,9 @@ async function buildFriendShareCard(info, fid, { greeting, stats, qr }) {
 }
 
 // 📣 SNSに投稿する画面の共通部分（プレビュー・投稿文・X / LINE / 共有 / 保存 / コピー）
-function SnsShareDialog({ kicker, title, url, blob, filename, text, setText, options, before, note, notify, onClose }) {
+function SnsShareDialog({ kicker, title, url, blob, filename, text, setText, options, before, note, notify, onClose, shareKind = 'share' }) {
+  // 🎨 シェアしてくれたお礼（予告はせず、押したあとにそっと）
+  const thanks = () => { setTimeout(() => unlockColors(['lavender'], { reason: shareKind }), 600); };
   const boxRef = useRef(null);
   useEffect(() => {
     const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
@@ -7070,7 +7134,7 @@ function SnsShareDialog({ kicker, title, url, blob, filename, text, setText, opt
   const file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
   const canShareFile = (() => { try { return !!file && !!navigator.canShare?.({ files: [file] }); } catch (e) { return false; } })();
   const shareWithImage = async () => {
-    try { await navigator.share({ files: [file], text }); }
+    try { await navigator.share({ files: [file], text }); thanks(); }
     catch (e) { if (e?.name !== 'AbortError') notify('共有できませんでした。画像を保存して、投稿にそえてね'); }
   };
   const save = async () => {
@@ -7096,11 +7160,11 @@ function SnsShareDialog({ kicker, title, url, blob, filename, text, setText, opt
         <div className="share-btns">
           {canShareFile && <button type="button" className="btn primary block" onClick={shareWithImage}>📱 画像つきでシェア（X・LINE・Instagram など）</button>}
           <div className="share-row">
-            <a className="btn share-x" href={`https://x.com/intent/post?text=${enc}`} target="_blank" rel="noopener noreferrer">
+            <a className="btn share-x" href={`https://x.com/intent/post?text=${enc}`} target="_blank" rel="noopener noreferrer" onClick={thanks}>
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z" /></svg>
               Xでポスト
             </a>
-            <a className="btn share-line" href={`https://line.me/R/share?text=${enc}`} target="_blank" rel="noopener noreferrer">LINEで送る</a>
+            <a className="btn share-line" href={`https://line.me/R/share?text=${enc}`} target="_blank" rel="noopener noreferrer" onClick={thanks}>LINEで送る</a>
           </div>
           <div className="share-row">
             <button type="button" className="btn ghost sm" disabled={!blob} onClick={save}>📥 画像を保存</button>
@@ -7141,7 +7205,7 @@ function FriendShareModal({ info, fid, notify, onClose }) {
   useEffect(() => { statEvent('fsns'); }, []);
   const shown = ['マイキャラ名', ...SHARE_ITEMS.filter(x => x.k !== 'image' && !info.hid.includes(x.k)).map(x => x.label)].join('・');
   return (
-    <SnsShareDialog kicker="📣 SNSでフレンドぼしゅう" title="フレンドIDを広めよう" url={url} blob={blob} filename={`mychara_friend_${fid}.png`}
+    <SnsShareDialog shareKind="friendsns" kicker="📣 SNSでフレンドぼしゅう" title="フレンドIDを広めよう" url={url} blob={blob} filename={`mychara_friend_${fid}.png`}
       text={text} setText={setText} notify={notify} onClose={onClose}
       before={
         <div className="note sns-warn">
@@ -7540,6 +7604,178 @@ function PromoSetting() {
 }
 
 /* =====================================================================
+ * 🎨 テーマカラー（着せ替え）：はじめはピンクだけ。できごとに合わせて1色ずつ使えるようになる
+ *   - 保存は端末の中（COLORS_KEY）。ログイン中はアカウントの記録にも「使える色」だけを入れる（cloudData）
+ *   - 記録本体・バックアップとは別（リセット・復元しても、使える色はそのまま）
+ * ===================================================================== */
+const COLORS_KEY = `${STORAGE_KEY}:colors`;   // { unlocked: [id], current: id }
+const COLORS_EVENT = 'mct-colors';
+const COLOR_PARTS_GOAL = 10;
+const THEME_COLORS = [
+  { id: 'pink', icon: '🎀', name: 'ラブリーピンク', sw: ['#ff7eb9', '#ff5fa8', '#b79cff'], hint: '' },
+  { id: 'blue', icon: '🩵', name: 'ドリーミーブルー', sw: ['#7cc0ff', '#3d95e0', '#a9b4ff'],
+    hint: 'ヒント：アカウントにログインすると解放されます',
+    thanks: 'アカウントへのログイン、ありがとうございます！ 記録は大切にお預かりします。',
+    light: { bg: '#f2f8ff', bg2: '#dcecff', surface2: '#eef5ff', border: '#cde2fa', 'border-strong': '#8cc0f0', text: '#34475f', muted: '#6f819b', pink: '#3d95e0', pink2: '#79b9f2', 'pink-deep': '#1f6fbf', 'pink-soft': '#dcedff', 'hero-a': '#7cc0ff', 'hero-b': '#a9b4ff', rgb: '61,149,224' },
+    dark: { bg: '#161e2b', bg2: '#1c2738', surface: '#212d40', surface2: '#29374d', border: '#36496a', 'border-strong': '#6db8ff', text: '#e6f0fc', muted: '#a4b6cc', pink: '#4a9fe8', pink2: '#6fb5f0', 'pink-deep': '#9fd2ff', 'pink-soft': '#213a5a', 'hero-a': '#2f6fae', 'hero-b': '#5560b8', rgb: '74,159,232' } },
+  { id: 'mint', icon: '☘️', name: 'パステルミント', sw: ['#6fdcbc', '#1fa880', '#8fc8ff'],
+    hint: 'ヒント：フレンドを登録すると解放されます',
+    thanks: 'フレンドの登録、おめでとうございます！ なかよしの記念に。',
+    light: { bg: '#f0fbf6', bg2: '#d6f4e7', surface2: '#eafaf2', border: '#c2ecda', 'border-strong': '#7dd5b5', text: '#2d4f46', muted: '#66897f', pink: '#1fa880', pink2: '#5cd1ad', 'pink-deep': '#13805f', 'pink-soft': '#d6f5ea', 'hero-a': '#6fdcbc', 'hero-b': '#8fc8ff', rgb: '31,168,128' },
+    dark: { bg: '#14211d', bg2: '#192b25', surface: '#1f332d', surface2: '#263d36', border: '#33564b', 'border-strong': '#4fd6ad', text: '#e3f7f0', muted: '#9cc2b6', pink: '#22a27c', pink2: '#3fbf98', 'pink-deep': '#8fe8cc', 'pink-soft': '#1b3d33', 'hero-a': '#1f8a6b', 'hero-b': '#3a6fa8', rgb: '34,162,124' } },
+  { id: 'lavender', icon: '💜', name: 'ミスティックラベンダー', sw: ['#c39bff', '#9566ee', '#ff9fd0'],
+    hint: 'ヒント：アプリを応援すると、感謝のお礼に解放されるかも…？（シェア・お問い合わせ）',
+    thanks: 'シェアしていただき、ありがとうございます！',
+    light: { bg: '#f8f4ff', bg2: '#ebe2ff', surface2: '#f3edff', border: '#dccff9', 'border-strong': '#b79cff', text: '#4a3a66', muted: '#857399', pink: '#9566ee', pink2: '#b896ff', 'pink-deep': '#7346d1', 'pink-soft': '#ebe1ff', 'hero-a': '#c39bff', 'hero-b': '#ff9fd0', rgb: '149,102,238' },
+    dark: { bg: '#1c1729', bg2: '#251e37', surface: '#2b2340', surface2: '#342b4c', border: '#4a3d6b', 'border-strong': '#b28cff', text: '#f0eaff', muted: '#b9aad3', pink: '#9a6ff0', pink2: '#b08cf5', 'pink-deep': '#cfb6ff', 'pink-soft': '#3a2d5c', 'hero-a': '#6e4fc0', 'hero-b': '#a8417f', rgb: '154,111,240' } },
+  { id: 'lemon', icon: '🍋', name: 'ハニーレモン', sw: ['#ffd45a', '#d48600', '#ffab6e'],
+    hint: 'ヒント：アプリを応援すると、感謝のお礼に解放されるかも…？（シェア・お問い合わせ）',
+    thanks: 'お問い合わせを送っていただき、ありがとうございます！ いただいた声は、アプリづくりの参考にします。',
+    light: { bg: '#fffbea', bg2: '#fff1bf', surface2: '#fff8dc', border: '#f8e39b', 'border-strong': '#f2c13e', text: '#57431f', muted: '#8d7a55', pink: '#d48600', pink2: '#f2b51d', 'pink-deep': '#9a6200', 'pink-soft': '#fff0bf', 'hero-a': '#ffd45a', 'hero-b': '#ffab6e', rgb: '212,134,0' },
+    dark: { bg: '#211c12', bg2: '#2b2416', surface: '#31291a', surface2: '#3a3120', border: '#5a4a2a', 'border-strong': '#ffbe3d', text: '#fbf3dc', muted: '#cdbb93', pink: '#c98300', pink2: '#dc9a12', 'pink-deep': '#ffd36b', 'pink-soft': '#4a3c18', 'hero-a': '#a8740a', 'hero-b': '#a8553a', rgb: '201,131,0' } },
+  { id: 'gold', icon: '🌟', name: 'ロイヤルゴールド', sw: ['#e3bb55', '#bf8a1c', '#b48ad6'],
+    hint: `ヒント：パーツを${COLOR_PARTS_GOAL}個集めると解放されます`,
+    thanks: `マイキャラパーツが ${COLOR_PARTS_GOAL}個 そろいました！ コツコツ集めた記念に。`,
+    light: { bg: '#fdf9f1', bg2: '#f5e8cc', surface2: '#fbf3e2', border: '#ebd7a6', 'border-strong': '#d4ab4c', text: '#4e3d2a', muted: '#8a7963', pink: '#bf8a1c', pink2: '#dcb24a', 'pink-deep': '#8a5f0c', 'pink-soft': '#f6e9c8', 'hero-a': '#e3bb55', 'hero-b': '#b48ad6', rgb: '191,138,28' },
+    dark: { bg: '#1d1912', bg2: '#272116', surface: '#2d261a', surface2: '#372e20', border: '#54462b', 'border-strong': '#e2b450', text: '#f8efdc', muted: '#c9b896', pink: '#b8841a', pink2: '#cf9e35', 'pink-deep': '#f0cf7f', 'pink-soft': '#44381c', 'hero-a': '#8f6a1a', 'hero-b': '#6a4f9c', rgb: '184,132,26' } },
+];
+const COLOR_BY_ID = Object.fromEntries(THEME_COLORS.map(c => [c.id, c]));
+// 色の名前を、せまい欄でも言葉の切れめで折り返す
+const COLOR_NAME_BR = { pink: 'ラブリー', blue: 'ドリーミー', mint: 'パステル', lavender: 'ミスティック', lemon: 'ハニー', gold: 'ロイヤル' };
+const colorNameWrap = t => { const h = COLOR_NAME_BR[t.id]; return h && t.name.startsWith(h) ? <>{h}<wbr />{t.name.slice(h.length)}</> : t.name; };
+// 色ごとの CSS 変数（ダークモードは別の値。ライト・ダークの両方で同じ変数を書きかえる）
+(function injectColorCss() {
+  const vars = (v, dark) => Object.entries(v).filter(([k]) => k !== 'rgb').map(([k, x]) => `--${k}:${x};`).join('')
+    + `--dot:rgba(${v.rgb},${dark ? '.08' : '.13'});--glow:rgba(${v.rgb},.35);--glow-soft:rgba(${v.rgb},.25);`
+    + (dark ? '' : `--shadow:0 4px 14px rgba(${v.rgb},.15);`);
+  const css = THEME_COLORS.filter(c => c.light).map(c => {
+    const s = `:root[data-color="${c.id}"]`;
+    return `${s}{${vars(c.light, false)}}${s}[data-theme="dark"]{${vars(c.dark, true)}}`
+      + `@media (prefers-color-scheme: dark){${s}:not([data-theme="light"]){${vars(c.dark, true)}}}`;
+  }).join('\n');
+  try { const el = document.createElement('style'); el.id = 'mct-colors'; el.textContent = css; document.head.appendChild(el); } catch (e) {}
+})();
+function loadColors() {
+  try {
+    const c = JSON.parse(localStorage.getItem(COLORS_KEY) || 'null');
+    if (c && Array.isArray(c.unlocked)) {
+      const unlocked = ['pink', ...c.unlocked.filter(id => COLOR_BY_ID[id] && id !== 'pink')];
+      return { unlocked: [...new Set(unlocked)], current: unlocked.includes(c.current) ? c.current : 'pink', saved: true };
+    }
+  } catch (e) {}
+  return { unlocked: ['pink'], current: 'pink', saved: false };
+}
+function saveColors(c) {
+  try { localStorage.setItem(COLORS_KEY, JSON.stringify({ unlocked: c.unlocked, current: c.current })); } catch (e) {}
+  window.dispatchEvent(new CustomEvent(COLORS_EVENT));
+}
+function applyColorTheme(id) {
+  const root = document.documentElement;
+  if (id && id !== 'pink' && COLOR_BY_ID[id]) root.setAttribute('data-color', id); else root.removeAttribute('data-color');
+  try { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', id && COLOR_BY_ID[id]?.light ? COLOR_BY_ID[id].light['hero-a'] : '#ff7eb9'); } catch (e) {}
+}
+applyColorTheme(loadColors().current); // 画面が出る前に、えらんでいる色にしておく
+function setColorTheme(id) {
+  const c = loadColors(); if (!c.unlocked.includes(id)) return false;
+  saveColors({ ...c, current: id }); applyColorTheme(id); return true;
+}
+// 色を使えるようにする（新しく使えるようになった色の id を返す）。silent：お礼の画面を出さない
+function unlockColors(ids, { silent = false, reason = '' } = {}) {
+  const c = loadColors();
+  const added = ids.filter(id => COLOR_BY_ID[id] && !c.unlocked.includes(id));
+  if (!added.length && c.saved) return [];
+  saveColors({ ...c, unlocked: [...c.unlocked, ...added] });
+  if (added.length && !silent) window.dispatchEvent(new CustomEvent('mct-color-unlock', { detail: { ids: added, reason } }));
+  return added;
+}
+// アカウントに預ける「使える色」と、ほかの端末で使えるようになった色の取りこみ
+const colorsSig = () => loadColors().unlocked.slice().sort().join(',');
+function mergeCloudColors(list) {
+  if (!Array.isArray(list)) return;
+  unlockColors(list.filter(id => typeof id === 'string'), { silent: true });
+}
+// お礼の画面の上に出ている間は、ほかの画面（復旧コードなど）を優先する
+let COLOR_HOLD = 0;
+function useColorHold() {
+  useEffect(() => {
+    COLOR_HOLD++; window.dispatchEvent(new Event('mct-color-hold'));
+    return () => { COLOR_HOLD--; window.dispatchEvent(new Event('mct-color-hold')); };
+  }, []);
+}
+
+// 🎉 新しい色が使えるようになったときの、お礼の画面
+function ColorThanksModal({ id, reason, onApply, onClose, onSettings }) {
+  const c = COLOR_BY_ID[id];
+  const boxRef = useRef(null);
+  useEffect(() => {
+    boxRef.current?.focus();
+    // 下にシェア画面などがあっても、Esc はこの画面だけを閉じる
+    const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); e.stopImmediatePropagation(); onClose(); } };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [id]);
+  if (!c) return null;
+  const lead = reason === 'friendsns' ? 'フレンドぼしゅうのシェア、ありがとうございます！' : c.thanks;
+  return (
+    <div className="guide-overlay color-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="guide-box color-box" role="dialog" aria-modal="true" aria-labelledby="color-title" tabIndex={-1} ref={boxRef}>
+        <button type="button" className="guide-skip" onClick={onClose} aria-label="閉じる">×</button>
+        <div className="color-burst" aria-hidden="true">
+          <span className="color-sw big" style={{ '--a': c.sw[0], '--b': c.sw[1], '--c': c.sw[2] }} />
+        </div>
+        <h2 id="color-title" className="guide-title">🎉 新しいテーマカラーが<br />解放されました！</h2>
+        <p className="guide-text">
+          {lead}<br />
+          感謝のしるしとして、新しい着せ替えカラー<b className="color-name">『{c.icon} {c.name}』</b>が使えるようになりました✨<br />
+          <small>設定タブの「🎨 テーマカラー」から、いつでも変更できます。</small>
+        </p>
+        <button type="button" className="btn primary block" onClick={onApply}>🎨 いまこの色に変える</button>
+        <div className="color-btns">
+          <button type="button" className="btn ghost sm" onClick={onSettings}>設定で見る</button>
+          <button type="button" className="btn ghost sm" onClick={onClose}>閉じる</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 設定タブ：テーマカラーのパレット（使える色はタップで切りかえ、まだの色は 🔒 とヒント）
+function ColorThemeSetting({ notify }) {
+  const [c, setC] = useState(loadColors);
+  const [hint, setHint] = useState('');
+  const ref = useRef(null);
+  useEffect(() => { const on = () => setC(loadColors()); window.addEventListener(COLORS_EVENT, on); return () => window.removeEventListener(COLORS_EVENT, on); }, []);
+  useGoto('colorTheme', () => { setTimeout(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); });
+  const n = c.unlocked.length;
+  return (
+    <div className="color-set" ref={ref} id="color-theme">
+      <p className="color-count">集めた色：<b>{n}</b> / {THEME_COLORS.length}</p>
+      <div className="color-grid" role="radiogroup" aria-label="テーマカラー">
+        {THEME_COLORS.map(t => {
+          const open = c.unlocked.includes(t.id);
+          const on = c.current === t.id;
+          return open ? (
+            <button key={t.id} type="button" role="radio" aria-checked={on} className={'color-item' + (on ? ' on' : '')}
+              onClick={() => { setColorTheme(t.id); setHint(''); notify(`🎨 ${t.name}にしました`); }}>
+              <span className="color-sw" style={{ '--a': t.sw[0], '--b': t.sw[1], '--c': t.sw[2] }}>{on && <i aria-hidden="true">✓</i>}</span>
+              <span className="color-label">{t.icon}<br />{colorNameWrap(t)}</span>
+            </button>
+          ) : (
+            <button key={t.id} type="button" className={'color-item locked' + (hint === t.id ? ' on-hint' : '')} aria-label={`${t.name}（まだ使えません）`}
+              onClick={() => setHint(hint === t.id ? '' : t.id)}>
+              <span className="color-sw locked"><i aria-hidden="true">🔒</i></span>
+              <span className="color-label">？？？</span>
+            </button>
+          );
+        })}
+      </div>
+      {hint && <p className="color-hint" role="status">🔒 {COLOR_BY_ID[hint].hint}</p>}
+      <p className="hint" style={{ margin: '8px 0 0' }}>ライト・ダークの表示モードと組み合わせて使えます。使えるようになった色は、ずっと使えます。</p>
+    </div>
+  );
+}
+
+/* =====================================================================
  * 10. アプリ本体
  * ===================================================================== */
 const TABS = [
@@ -7703,6 +7939,30 @@ function App({ termsConsent, lockCtl, firstGuide }) {
     replaceAll: next => setState({ ...sanitizeState(next), updatedAt: new Date().toISOString() }),
   };
 
+  // 🎨 テーマカラー：条件を満たしたら色を解放して、お礼の画面を1つずつ出す
+  const [colorQueue, setColorQueue] = useState([]);
+  const [, setColorHoldVer] = useState(0);
+  useEffect(() => {
+    const on = e => setColorQueue(q => [...q, ...(e.detail?.ids || []).filter(id => COLOR_BY_ID[id] && !q.some(x => x.id === id)).map(id => ({ id, reason: e.detail.reason || '' }))]);
+    const onHold = () => setColorHoldVer(v => v + 1);
+    window.addEventListener('mct-color-unlock', on); window.addEventListener('mct-color-hold', onHold);
+    return () => { window.removeEventListener('mct-color-unlock', on); window.removeEventListener('mct-color-hold', onHold); };
+  }, []);
+  const haveN = useMemo(() => parts.filter(p => state.owned[p.id]).length, [parts, state.owned]);
+  const colorConds = [sync.active, state.friends.length > 0, haveN >= COLOR_PARTS_GOAL];
+  useEffect(() => {
+    const want = [];
+    if (sync.active) want.push('blue');
+    if (state.friends.length > 0) want.push('mint');
+    if (haveN >= COLOR_PARTS_GOAL) want.push('gold');
+    // この機能がはじめて動くとき（アップデート直後）は、もう満たしている色をそっと解放するだけ
+    const first = !loadColors().saved;
+    const added = unlockColors(want, { silent: first, reason: 'auto' });
+    if (first && added.length) notify(`🎨 着せ替えカラーが ${added.length + 1}色 使えるようになりました！ 設定タブで選べるよ`);
+  }, colorConds);
+  const colorShow = colorQueue.length && COLOR_HOLD === 0 && !guideOpen && !pendingCode && !(sync.choice && sync.choiceOpen) ? colorQueue[0] : null;
+  const nextColor = () => setColorQueue(q => q.slice(1));
+
   const common = { parts, partsById, owned: state.owned, actions, notify };
   const curTab = TABS.some(t => t.id === tab) ? tab : 'parts';
 
@@ -7746,7 +8006,13 @@ function App({ termsConsent, lockCtl, firstGuide }) {
       {guideOpen && <GuideModal onClose={() => setGuideOpen(false)} />}
       {shareOpen && <ShareModal state={state} parts={parts} notify={notify} onClose={() => setShareOpen(false)} />}
       {sync.choice && sync.choiceOpen && <SyncChoice sync={sync} local={state} />}
-      <PromoCard state={state} parts={parts} busy={guideOpen || shareOpen || !!pendingCode || !!(sync.choice && sync.choiceOpen)}
+      {colorShow && (
+        <ColorThanksModal key={colorShow.id + colorQueue.length} id={colorShow.id} reason={colorShow.reason}
+          onApply={() => { if (setColorTheme(colorShow.id)) notify(`🎨 ${COLOR_BY_ID[colorShow.id].name}にしました`); else notify('（テスト表示のため、この色はまだ使えません）'); nextColor(); }}
+          onClose={nextColor}
+          onSettings={() => { nextColor(); setShareOpen(false); setTab('backup'); requestGoto('colorTheme'); }} />
+      )}
+      <PromoCard state={state} parts={parts} busy={guideOpen || shareOpen || !!colorShow || !!pendingCode || !!(sync.choice && sync.choiceOpen)}
         onAction={id => {
           if (id === 'share' || id === 'mparts') setShareOpen(true);
           else if (id === 'friend' || id === 'mfriends') { setTab('friends'); requestGoto('friendSns'); }
