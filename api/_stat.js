@@ -7,7 +7,8 @@ const VIAS = ['fid', 'f'];
 const DEVS = ['ios', 'android', 'pc', 'other'];
 const EVENTS = ['share', 'fsns', 'fadd',
   'promo_show_share', 'promo_show_friend', 'promo_show_review',
-  'promo_go_share', 'promo_go_friend', 'promo_go_review'];
+  'promo_go_share', 'promo_go_friend', 'promo_go_review',
+  'promo_show_mparts', 'promo_go_mparts', 'promo_show_mfriends', 'promo_go_mfriends'];
 
 // 日本時間の日付（YYYYMMDD）。offset 日前
 function dayKey(offset = 0) {
