@@ -181,6 +181,10 @@ h1,h2,h3,p{margin:0}
 .pc-tags{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .dtag{font-size:10.5px;font-weight:800;padding:0 7px;border-radius:999px;border:1.5px solid var(--border);color:var(--muted);line-height:1.6}
 .dtag.new{border-color:var(--pink);color:var(--pink-deep)}
+.sec-switch{display:flex;width:100%;margin:0 0 12px}
+.sec-switch button{flex:1 1 0;justify-content:center}
+.sec-switch small{font-weight:600;opacity:.8;margin-left:2px}
+.rw-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--surface2)}
 .pv{flex:none;width:64px;height:64px;border-radius:14px;background:#fff;border:1.5px solid var(--border);display:grid;place-items:center;overflow:hidden}
 .pv img{width:100%;height:100%;object-fit:cover;display:block}
 .pv.small{width:42px;height:42px;border-radius:11px}
@@ -731,7 +735,7 @@ const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
 const APP_BUILD = '2026.12.15'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
-const APP_RELEASE = 'v1.8.0';
+const APP_RELEASE = 'v1.9.0';
 // 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
 // いまは出さない（false）。true にすると、同意のしくみといっしょに出る
 const AI_FEATURES_ENABLED = false;   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
@@ -803,8 +807,8 @@ const TYPE_KEYS = ['cute', 'cool', 'sexy', 'pop'];
 
 const CAMPAIGNS = [
   // ---- 2だん ----
-  { id: 'tamastar', dan: 2, kind: 'event', name: 'めざせ！にゅーたまごっち星No.1アイドル！', desc: '入手：イベントポイント達成・ライブ★クリア' },
-  { id: 'tamafes', dan: 2, kind: 'event', name: 'まだまだ♪たまごっちフェスティバル！', desc: '入手：イベントポイント達成・ライブ★クリア' },
+  { id: 'tamastar', dan: 2, kind: 'event', name: 'めざせ！にゅーたまごっち星No.1アイドル！', desc: '入手：イベントポイント達成・アンコールステージ初回クリア', period: '2026/12/19〜2弾稼働終了まで' },
+  { id: 'tamafes', dan: 2, kind: 'event', name: 'まだまだ♪たまごっちフェスティバル！', desc: '入手：イベントポイント達成・アンコールステージ初回クリア', period: '2027/1/8〜2弾稼働終了まで' },
   { id: 'xmas_nono', dan: 2, kind: 'event', name: 'クリスマス特別！Winter liveツアー ののちゃんとアイカツ！', desc: '入手：期間限定ライブ★クリア' },
   { id: 'xmas_risa', dan: 2, kind: 'event', name: 'クリスマス特別！Winter liveツアー リサちゃんとアイカツ！', desc: '入手：期間限定ライブ★クリア' },
   { id: 'xmas_yuu', dan: 2, kind: 'event', name: 'クリスマス特別！Winter liveツアー ユウちゃんとアイカツ！', desc: '入手：期間限定ライブ★クリア' },
@@ -953,6 +957,47 @@ const DAN_LIST = DANS.map(d => d.dan);
 const LATEST_DAN = DAN_LIST[DAN_LIST.length - 1];
 CAMPAIGNS.forEach(c => { if (c.dan == null) c.dan = 1; });
 
+// 称号（アイドルプレート）：公式に発表された名前だけを入れる。ID（tt1〜）は保存データ（titlesOwned）のキーなので変えない。新しいものは末尾に続き番号で
+const campName = id => (CAMPAIGNS.find(c => c.id === id) || {}).name || '';
+const ENC1 = 'アンコールステージ初回クリア';
+const TT = (no, name, kind, campaign, cond, pts) => ({
+  id: 'tt' + no, no, name, kind, campaign: campaign || null, pts: pts || null, dan: 2, official: true,
+  cond: campaign ? `期間限定イベント「${campName(campaign)}」 ${cond}` : cond,
+});
+const RANK2 = '2弾ハイスコアランキング（2026/12/17〜2弾稼働終了まで）';
+const OFFICIAL_TITLES = [
+  // ---- めざせ！にゅーたまごっち星No.1アイドル！ ----
+  TT(1, 'りくのたまアイドル', 'event', 'tamastar', '50ポイント達成', 50),
+  TT(2, 'みずのたまアイドル', 'event', 'tamastar', '200ポイント達成', 200),
+  TT(3, 'そらのたまアイドル', 'event', 'tamastar', '600ポイント達成', 600),
+  TT(4, 'もりのたまアイドル', 'event', 'tamastar', '900ポイント達成', 900),
+  TT(5, 'みゃおっちとたまとも！', 'event', 'tamastar', `「アイカツ！INVITATION」とてもむずかしい★5 ${ENC1}`),
+  TT(6, 'ほーほっちとたまとも！', 'event', 'tamastar', `「AIKATSU！×AIKATSU！」とてもむずかしい★5 ${ENC1}`),
+  TT(7, 'まめっちとたまとも！', 'event', 'tamastar', `「Angel Snow」とてもむずかしい★5 ${ENC1}`),
+  // ---- まだまだ♪たまごっちフェスティバル！ ----
+  TT(8, 'なんごくのたまアイドル', 'event', 'tamafes', '50ポイント達成', 50),
+  TT(9, 'こおりのたまアイドル', 'event', 'tamafes', '200ポイント達成', 200),
+  TT(10, 'たまごっちけんきゅうか', 'event', 'tamafes', '600ポイント達成', 600),
+  TT(11, 'たまごっちはかせ', 'event', 'tamafes', '900ポイント達成', 900),
+  TT(12, 'コズミっちとたまとも！', 'event', 'tamafes', `「Signalize!」とてもむずかしい★5 ${ENC1}`),
+  TT(13, 'いるかっちとたまとも！', 'event', 'tamafes', `「Prism Spiral」とてもむずかしい★5 ${ENC1}`),
+  TT(14, 'くちぱっちとたまとも！', 'event', 'tamafes', `「Move on now!」とてもむずかしい★5 ${ENC1}`),
+  // ---- 2弾ハイスコアランキング ----
+  TT(15, '2ndハイスコアクイーン', 'ranking', null, `${RANK2} 1位`),
+  TT(16, '2ndハイスコアプリンセス', 'ranking', null, `${RANK2} 2〜3位`),
+  TT(17, '2ndカリスマスコアラー', 'ranking', null, `${RANK2} 4〜10位`),
+  TT(18, '2ndスタースコアラー', 'ranking', null, `${RANK2} 11〜50位`),
+  TT(19, '2ndハイスコアラー', 'ranking', null, `${RANK2} 51〜100位`),
+];
+// ポーズ（アンコールアピール）：ID（ap1〜）は保存データ（posesOwned）のキー。自分で追加したものは apc_xxxx
+const AP = (no, name, campaign, pts) => ({ id: 'ap' + no, no, name, campaign, pts, dan: 2, official: true, cond: `期間限定イベント「${campName(campaign)}」 ${pts}ポイント達成` });
+const POSES = [
+  AP(1, 'パラダイスターン', 'tamastar', 300),
+  AP(2, 'パラダイスハッピー', 'tamastar', 750),
+  AP(3, 'ごっちジャンプ', 'tamafes', 300),
+  AP(4, 'ごっちラブ', 'tamafes', 750),
+];
+
 // 公式サイト（dcd.aikatsu.com/encore/idol/）の登場キャラクター＆解放条件
 const CHARACTERS = [
   { id: 'ichigo', name: '星宮 いちご', kana: 'ほしみや いちご', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：なし（初期解放）', color: '#ff6fae', initial: true },
@@ -963,9 +1008,17 @@ const CHARACTERS = [
   { id: 'raki', name: '姫石 らき', kana: 'きせき らき', series: 'アイカツオンパレード！', school: 'スターハーモニー学園', cond: '条件：アイカツ！オールスターモード「君のEntrance」でアンコールライブ成功', color: '#ff7a7a' },
   { id: 'hana', name: 'ハナ', kana: 'はな', series: 'アイカツプラネット！', school: '', cond: '条件：アイカツ！オールスターモード「HAPPY∞アイカツ！」でアンコールライブ成功＋スコア40000以上', color: '#ff7fd0' },
   { id: 'mieru', name: '姫乃 みえる', kana: 'ひめの みえる', series: 'アイカツアカデミー！', school: '', cond: '条件：アイカツ！オールスターモード「満開！エリオント」でアンコールライブ成功', color: '#ff5fa8' },
-  { id: 'mee', name: '真未夢 メエ', kana: 'まみむ メエ', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「Prism Spiral」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功', color: '#6fbdf5' },
-  { id: 'parin', name: '和央 パリン', kana: 'わお パリン', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「MY STARWAY」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功', color: '#f5b400' },
-  { id: 'taimu', name: '凛堂 たいむ', kana: 'りんどう たいむ', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「Move on now！」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功', color: '#9b5cf0' },
+  { id: 'mee', name: '真未夢 メエ', kana: 'まみむ メエ', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「Prism Spiral」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功（2だんからは「満開！エリオント」でアンコールライブを3回成功）', color: '#6fbdf5' },
+  { id: 'parin', name: '和央 パリン', kana: 'わお パリン', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「MY STARWAY」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功（2だんからは「満開！エリオント」でアンコールライブを5回成功）', color: '#f5b400' },
+  { id: 'taimu', name: '凛堂 たいむ', kana: 'りんどう たいむ', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「Move on now！」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功（2だんからは「満開！エリオント」でアンコールライブを10回成功）', color: '#9b5cf0' },
+  // ---- 2だん（公式サイトのアイドル一覧にまだのっていないので、学校・条件は発表待ち） ----
+  { id: 'miyabi', dan: 2, name: '藤原 みやび', kana: 'ふじわら みやび', series: 'アイカツ！', school: '', cond: '条件：公式サイトでの発表待ち', color: '#c8547e' },
+  { id: 'rin', dan: 2, name: '黒沢 凛', kana: 'くろさわ りん', series: 'アイカツ！', school: '', cond: '条件：公式サイトでの発表待ち', color: '#2f6fd6' },
+  { id: 'juri', dan: 2, name: '紅林 珠璃', kana: 'くればやし じゅり', series: 'アイカツ！', school: '', cond: '条件：公式サイトでの発表待ち', color: '#e0413a' },
+  { id: 'madoka', dan: 2, name: '天羽 まどか', kana: 'あまはね まどか', series: 'アイカツ！', school: '', cond: '条件：公式サイトでの発表待ち', color: '#ff6fae' },
+  { id: 'otome', dan: 2, name: '有栖川 おとめ', kana: 'ありすがわ おとめ', series: 'アイカツ！', school: '', cond: '条件：公式サイトでの発表待ち', color: '#f0a020' },
+  { id: 'sumire', dan: 2, name: '氷上 スミレ', kana: 'ひかみ スミレ', series: 'アイカツ！', school: '', cond: '条件：公式サイトでの発表待ち', color: '#8f6ae0' },
+  { id: 'hinaki', dan: 2, name: '新条 ひなき', kana: 'しんじょう ひなき', series: 'アイカツ！', school: '', cond: '条件：公式サイトでの発表待ち', color: '#ff7b3a' },
 ];
 // 「かんたん追加」候補（公式の解放リストに未掲載のキャラ）
 const CHAR_SUGGEST = [
@@ -983,12 +1036,14 @@ const TITLE_KINDS = [
   { id: 'event', label: 'イベント報酬', icon: '🎤', color: 'var(--event)' },
   { id: 'stage', label: 'ステージクリア', icon: '🎵', color: 'var(--cool)' },
   { id: 'stamp', label: 'スタンプ', icon: '💮', color: 'var(--stamp)' },
+  { id: 'ranking', label: 'ランキング', icon: '🏆', color: 'var(--pop)' },
   { id: 'other', label: 'その他', icon: '🏷️', color: 'var(--custom)' },
 ];
 const TITLE_KIND_BY_ID = Object.fromEntries(TITLE_KINDS.map(k => [k.id, k]));
 // 入手条件の文から種類を推定（フォームで手動変更できる）
 function guessTitleKind(cond) {
   const c = String(cond || '');
+  if (/ランキング|\d+位/.test(c)) return 'ranking';
   if (/レベル|Lv/i.test(c)) return 'level';
   if (/スタンプ/.test(c)) return 'stamp';
   if (/イベント|ポイント/.test(c)) return 'event';
@@ -1058,14 +1113,14 @@ function methodTag(p) {
 }
 
 function defaultState() {
-  return { version: APP_VERSION, owned: {}, events: {}, customEvents: [], customParts: [], chars: {}, customChars: [], titles: [], titlesOwned: {}, profile: { name: '', image: '', memo: '', greeting: '', featuredTitleId: '', friendId: '', cardCrop: { zoom: 1, x: 0.5, y: 0.4 }, cardQuality: 'line', share: { ...DEFAULT_SHARE }, cardPub: null, ai: { agreed: false, at: '', friendOk: false } }, friends: [], updatedAt: null };
+  return { version: APP_VERSION, owned: {}, events: {}, customEvents: [], customParts: [], chars: {}, customChars: [], titles: [], titlesOwned: {}, titleMemos: {}, posesOwned: {}, customPoses: [], profile: { name: '', image: '', memo: '', greeting: '', featuredTitleId: '', friendId: '', cardCrop: { zoom: 1, x: 0.5, y: 0.4 }, cardQuality: 'line', share: { ...DEFAULT_SHARE }, cardPub: null, ai: { agreed: false, at: '', friendOk: false } }, friends: [], updatedAt: null };
 }
 function sanitizeState(raw) {
   const d = defaultState();
   if (!raw || typeof raw !== 'object') return d;
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const arr = v => (Array.isArray(v) ? v : []);
-  return {
+  return mergeOfficialDupes({
     ...d,
     owned: obj(raw.owned),
     events: obj(raw.events),
@@ -1075,6 +1130,12 @@ function sanitizeState(raw) {
     customChars: arr(raw.customChars).filter(c => c && c.id && c.name),
     titles: arr(raw.titles).filter(t => t && t.id && t.name).map(t => ({ ...t, kind: TITLE_KIND_BY_ID[t.kind] ? t.kind : 'other' })),
     titlesOwned: obj(raw.titlesOwned),
+    // 公式の称号につけた自分のメモ（公式の称号そのものは書きかえられないので、メモだけ別に持つ）
+    titleMemos: Object.fromEntries(Object.entries(obj(raw.titleMemos)).filter(([k, v]) => /^tt\d+$/.test(k) && typeof v === 'string' && v.trim()).map(([k, v]) => [k, v.slice(0, 200)])),
+    // 💃 ポーズ（アンコールアピール）
+    posesOwned: obj(raw.posesOwned),
+    customPoses: arr(raw.customPoses).filter(p => p && typeof p.id === 'string' && /^apc_/.test(p.id) && typeof p.name === 'string' && p.name.trim())
+      .map(p => ({ id: p.id, name: p.name.trim().slice(0, 40), cond: typeof p.cond === 'string' ? p.cond.slice(0, 120) : '' })),
     profile: {
       name: typeof raw.profile?.name === 'string' ? raw.profile.name : '',
       memo: typeof raw.profile?.memo === 'string' ? raw.profile.memo : '',
@@ -1111,8 +1172,48 @@ function sanitizeState(raw) {
       return arr(raw.friends).map(sanitizeFriend).filter(f => f && !seen.has(f.id) && seen.add(f.id));
     })(),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : null,
-  };
+  });
 }
+// 自分で追加したキャラ・称号・ポーズが、あとから公式のデータに入ったとき：同じ名前のものは公式のほうにまとめる（解放・所持・メモ・代表の称号はひきつぐ）
+function mergeOfficialDupes(s) {
+  const k = n => norm(n);
+  const offChar = new Map(CHARACTERS.map(c => [k(c.name), c.id]));
+  if (s.customChars.some(c => offChar.has(k(c.name)))) {
+    const chars = { ...s.chars };
+    s = { ...s, chars, customChars: s.customChars.filter(c => {
+      const oid = offChar.get(k(c.name)); if (!oid) return true;
+      if (chars[c.id] && !chars[oid]) chars[oid] = chars[c.id];
+      delete chars[c.id]; return false;
+    }) };
+  }
+  const offTitle = new Map(OFFICIAL_TITLES.map(t => [k(t.name), t.id]));
+  if (s.titles.some(t => offTitle.has(k(t.name)))) {
+    const titlesOwned = { ...s.titlesOwned }, titleMemos = { ...s.titleMemos };
+    let featured = s.profile.featuredTitleId;
+    const titles = s.titles.filter(t => {
+      const oid = offTitle.get(k(t.name)); if (!oid) return true;
+      if (titlesOwned[t.id]) titlesOwned[oid] = true;
+      delete titlesOwned[t.id];
+      if (t.memo && !titleMemos[oid]) titleMemos[oid] = String(t.memo).slice(0, 200);
+      if (featured === t.id) featured = oid;
+      return false;
+    });
+    s = { ...s, titles, titlesOwned, titleMemos, profile: { ...s.profile, featuredTitleId: featured } };
+  }
+  const offPose = new Map(POSES.map(p => [k(p.name), p.id]));
+  if (s.customPoses.some(p => offPose.has(k(p.name)))) {
+    const posesOwned = { ...s.posesOwned };
+    s = { ...s, posesOwned, customPoses: s.customPoses.filter(p => {
+      const oid = offPose.get(k(p.name)); if (!oid) return true;
+      if (posesOwned[p.id]) posesOwned[oid] = true;
+      delete posesOwned[p.id]; return false;
+    }) };
+  }
+  return s;
+}
+// 称号の一覧＝公式の称号（自分のメモつき）＋自分で登録した称号。ポーズも同じ
+const allTitles = s => [...OFFICIAL_TITLES.map(t => ({ ...t, memo: (s.titleMemos || {})[t.id] || '' })), ...(s.titles || [])];
+const allPoses = s => [...POSES, ...(s.customPoses || []).map(p => ({ ...p, custom: true }))];
 function loadState() {
   try {
     const s = localStorage.getItem(STORAGE_KEY);
@@ -3124,15 +3225,27 @@ function LevelInput({ parts, owned, actions, notify }) {
   );
 }
 
-function PointInput({ parts, owned, actions, notify }) {
+function PointInput({ parts, owned, actions, notify, state }) {
   const [pt, setPt] = usePersist('reg:points', '');
   // ポイント報酬のあるイベント（新しい弾から）
   const ptCamps = CAMPAIGNS.filter(c => parts.some(p => p.pts && p.campaign === c.id)).sort((a, b) => (b.dan || 1) - (a.dan || 1));
   const [ev, setEv] = usePersist('reg:points:ev', ptCamps[0]?.id || 'hajimaru');
   const curEv = ptCamps.some(c => c.id === ev) ? ev : ptCamps[0]?.id;
-  const ptParts = parts.filter(p => p.pts && p.campaign === curEv).sort((a, b) => a.pts - b.pts);
-  const targets = ptParts.filter(p => Number(pt) >= p.pts);
-  const newOnes = targets.filter(p => !owned[p.id]);
+  // ポイントでもらえる報酬：パーツ・称号（🎖️）・ポーズ（💃）
+  const items = [
+    ...parts.filter(p => p.pts && p.campaign === curEv).map(p => ({ id: p.id, type: 'part', pts: p.pts, name: p.name, own: !!owned[p.id] })),
+    ...OFFICIAL_TITLES.filter(t => t.pts && t.campaign === curEv).map(t => ({ id: t.id, type: 'title', pts: t.pts, name: t.name, own: !!state?.titlesOwned?.[t.id] })),
+    ...POSES.filter(p => p.pts && p.campaign === curEv).map(p => ({ id: p.id, type: 'pose', pts: p.pts, name: p.name, own: !!state?.posesOwned?.[p.id] })),
+  ].sort((a, b) => a.pts - b.pts);
+  const targets = items.filter(x => Number(pt) >= x.pts);
+  const newOnes = targets.filter(x => !x.own);
+  const markOwned = () => {
+    const ids = type => newOnes.filter(x => x.type === type).map(x => x.id);
+    if (ids('part').length) actions.setOwned(ids('part'), true);
+    if (ids('title').length) actions.setTitlesOwned(ids('title'), true);
+    if (ids('pose').length) actions.setPosesOwned(ids('pose'), true);
+    notify(`ポイント報酬 ${newOnes.length}件を所持済みにしました ✨`);
+  };
   return (
     <div className="card pad">
       <p className="hint">イベントをえらんで、そのイベントで集めたポイントを入れてね。</p>
@@ -3146,12 +3259,12 @@ function PointInput({ parts, owned, actions, notify }) {
         <input className="input" type="number" inputMode="numeric" min="0" value={pt} onChange={e => setPt(e.target.value)} placeholder="例：500" />
       </label>
       <div className="chip-wrap" style={{ marginTop: 10 }}>
-        {ptParts.map(p => (
-          <span key={p.id} className={'mini-chip' + (owned[p.id] ? ' done' : '')} style={Number(pt) >= p.pts ? {} : { opacity: .5 }}>{p.pts}pt：{p.name}</span>
+        {items.map(x => (
+          <span key={x.id} className={'mini-chip' + (x.own ? ' done' : '')} style={Number(pt) >= x.pts ? {} : { opacity: .5 }}>{x.pts}pt：{x.type === 'title' ? '🎖️' : x.type === 'pose' ? '💃' : ''}{x.name}</span>
         ))}
       </div>
-      <button className="btn primary block" disabled={!newOnes.length}
-        onClick={() => { actions.setOwned(newOnes.map(p => p.id), true); notify(`ポイント報酬 ${newOnes.length}件を所持済みにしました ✨`); }}>
+      <p className="hint" style={{ margin: '6px 0 0' }}>🎖️＝称号、💃＝ポーズ（アンコールアピール）もいっしょに所持済みにします。</p>
+      <button className="btn primary block" disabled={!newOnes.length} onClick={markOwned}>
         ✓ {newOnes.length ? `新しく${newOnes.length}件を所持済みにする` : (targets.length ? '対象はすべて所持済みです' : 'ポイントを入力してね')}
       </button>
     </div>
@@ -3182,9 +3295,13 @@ function RegisterView(props) {
 /* =====================================================================
  * 7. イベントタブ
  * ===================================================================== */
-function CampaignCard({ c, rewards, joined, owned, actions, notify }) {
-  const have = rewards.filter(p => owned[p.id]).length;
+function CampaignCard({ c, rewards, extras = [], joined, owned, actions, notify }) {
+  // extras：パーツ以外の報酬（称号・ポーズ） [{ kind: 'title' | 'pose', id, name, cond, own }]
   const missing = rewards.filter(p => !owned[p.id]);
+  const exMissing = extras.filter(x => !x.own);
+  const total = rewards.length + extras.length;
+  const have = total - missing.length - exMissing.length;
+  const missAll = missing.length + exMissing.length;
   const isStamp = c.kind === 'stamp';
   return (
     <article className={'camp' + (joined ? ' joined' : '')}>
@@ -3193,22 +3310,29 @@ function CampaignCard({ c, rewards, joined, owned, actions, notify }) {
           <span className={'kind ' + c.kind}>{isStamp ? 'スタンプ' : 'イベント'}{c.custom ? '・じぶんで追加' : ''}</span>
           <h3>{c.name}</h3>
           {c.desc && <p className="muted">{c.desc}</p>}
+          {c.period && <p className="muted">📅 開催：{c.period}</p>}
         </div>
         <button className={'join-btn' + (joined ? ' on' : '')} aria-pressed={joined} onClick={() => actions.toggleEvent(c.id)}>
           {joined ? (isStamp ? '✓ 達成した' : '✓ 参加した') : (isStamp ? '未達成' : '未参加')}
         </button>
       </div>
       <div className="camp-progress">
-        <div className="bar"><i style={{ width: rewards.length ? (have / rewards.length) * 100 + '%' : 0 }} /></div>
-        <span>報酬 {have}/{rewards.length}</span>
+        <div className="bar"><i style={{ width: total ? (have / total) * 100 + '%' : 0 }} /></div>
+        <span>報酬 {have}/{total}</span>
       </div>
-      {joined && missing.length > 0 && (
+      {joined && missAll > 0 && (
         <div className="camp-cta">
-          <span>🎁 まだ所持にしていない報酬が{missing.length}件あるよ！</span>
-          <button className="btn primary sm" onClick={() => { actions.setOwned(missing.map(p => p.id), true); notify(`「${c.name}」の報酬${missing.length}件を所持済みにしました ✨`); }}>ぜんぶ所持済みにする</button>
+          <span>🎁 まだ所持にしていない報酬が{missAll}件あるよ！</span>
+          <button className="btn primary sm" onClick={() => {
+            if (missing.length) actions.setOwned(missing.map(p => p.id), true);
+            const ts = exMissing.filter(x => x.kind === 'title').map(x => x.id), ps = exMissing.filter(x => x.kind === 'pose').map(x => x.id);
+            if (ts.length) actions.setTitlesOwned(ts, true);
+            if (ps.length) actions.setPosesOwned(ps, true);
+            notify(`「${c.name}」の報酬${missAll}件を所持済みにしました ✨`);
+          }}>ぜんぶ所持済みにする</button>
         </div>
       )}
-      {joined && missing.length === 0 && rewards.length > 0 && <div className="camp-done">🎉 報酬コンプリート！</div>}
+      {joined && missAll === 0 && total > 0 && <div className="camp-done">🎉 報酬コンプリート！</div>}
       {rewards.length > 0 ? (
         <ul className="reward-list">
           {rewards.map(p => (
@@ -3224,7 +3348,23 @@ function CampaignCard({ c, rewards, joined, owned, actions, notify }) {
             </li>
           ))}
         </ul>
-      ) : <p className="hint" style={{ marginTop: 10 }}>報酬パーツが登録されていません</p>}
+      ) : (extras.length === 0 && <p className="hint" style={{ marginTop: 10 }}>報酬パーツが登録されていません</p>)}
+      {extras.length > 0 && (
+        <ul className="reward-list">
+          {extras.map(x => (
+            <li key={x.id}>
+              <button className={'reward' + (x.own ? ' on' : '')} aria-pressed={x.own} onClick={() => (x.kind === 'title' ? actions.toggleTitle(x.id) : actions.togglePose(x.id))}>
+                <span className="rw-ic" aria-hidden="true">{x.kind === 'title' ? '🎖️' : '💃'}</span>
+                <span className="rw-body">
+                  <span className="rw-name">{x.name}</span>
+                  <span className="rw-cond">{x.kind === 'title' ? '称号' : 'ポーズ'}・{x.cond}</span>
+                </span>
+                <span className="rw-check" aria-hidden="true">{x.own ? '✓' : ''}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {c.custom && (
         <div className="camp-foot row end">
           <ConfirmButton label="🗑 このイベントを削除" question="報酬として追加したパーツも消えます。いい？" confirmLabel="削除"
@@ -3302,7 +3442,14 @@ function EventsView({ parts, owned, state, campaigns, actions, notify }) {
   const events = campaigns.filter(c => c.kind !== 'stamp').sort(byDan);
   const stamps = campaigns.filter(c => c.kind === 'stamp').sort(byDan);
   const joined = campaigns.filter(c => state.events[c.id]).length;
-  const card = c => <CampaignCard key={c.id} c={c} rewards={rewardsOf(c)} joined={!!state.events[c.id]} owned={owned} actions={actions} notify={notify} />;
+  // 称号・ポーズの報酬（入手条件は、イベント名を外した短い形で出す）
+  const shortCond = x => String(x.cond || '').replace(/^期間限定イベント「[^」]*」\s*/, '');
+  const titleList = allTitles(state), poseList = allPoses(state);
+  const extrasOf = c => [
+    ...titleList.filter(t => t.campaign === c.id).map(t => ({ kind: 'title', id: t.id, name: t.name, cond: shortCond(t), own: !!state.titlesOwned[t.id] })),
+    ...poseList.filter(p => p.campaign === c.id).map(p => ({ kind: 'pose', id: p.id, name: p.name, cond: shortCond(p), own: !!state.posesOwned[p.id] })),
+  ];
+  const card = c => <CampaignCard key={c.id} c={c} rewards={rewardsOf(c)} extras={extrasOf(c)} joined={!!state.events[c.id]} owned={owned} actions={actions} notify={notify} />;
   return (
     <div>
       <div className="card summary">
@@ -3342,6 +3489,7 @@ function CharCard({ c, rec, unlocked, actions, open, setOpen }) {
           <b>{c.name}</b>
           {c.kana && <small>{c.kana}</small>}
           {c.series && <span className="series">{c.series}</span>}
+          {c.dan > 1 && <span className={'dtag' + (c.dan === LATEST_DAN ? ' new' : '')}>{c.dan}だん</span>}
           {c.school && <span className="series">{c.school}</span>}
         </div>
         <button className={'unlock-btn' + (unlocked ? ' on' : '')} aria-pressed={unlocked} onClick={() => update({ unlocked: !unlocked })}>
@@ -3600,6 +3748,9 @@ function BulkTitleForm({ existing, onAdd, onClose }) {
 
 function TitleCard({ t, own, editing, setEditing, actions, notify }) {
   const k = TITLE_KIND_BY_ID[t.kind] || TITLE_KIND_BY_ID.other;
+  if (editing && t.official) {
+    return <div className="card pad title-edit"><OfficialTitleMemo t={t} actions={actions} notify={notify} onDone={() => setEditing(null)} /></div>;
+  }
   if (editing) {
     return (
       <div className="card pad title-edit">
@@ -3619,11 +3770,14 @@ function TitleCard({ t, own, editing, setEditing, actions, notify }) {
       <span className="medal" style={{ '--c': k.color }} aria-hidden="true">{k.icon}</span>
       <span className="pc-body">
         <span className="pc-name">{t.name}</span>
-        <span className="mtag" style={{ '--c': k.color }}>{k.label}</span>
+        <span className="pc-tags">
+          <span className="mtag" style={{ '--c': k.color }}>{k.label}</span>
+          {t.official && <span className={'dtag' + (t.dan === LATEST_DAN ? ' new' : '')}>公式・{t.dan}だん</span>}
+        </span>
         {t.cond && <span className="pc-cond">🔓 {t.cond}</span>}
         {t.memo && <span className="pc-cond memo">📝 {t.memo}</span>}
         <span className="pc-actions" onClick={e => e.stopPropagation()}>
-          <button type="button" className="btn ghost sm" onClick={() => setEditing(t.id)}>✏️ 編集</button>
+          <button type="button" className="btn ghost sm" onClick={() => setEditing(t.id)}>{t.official ? '📝 メモ' : '✏️ 編集'}</button>
         </span>
       </span>
       <span className="check" aria-hidden="true">{own ? '✓' : ''}</span>
@@ -3631,8 +3785,128 @@ function TitleCard({ t, own, editing, setEditing, actions, notify }) {
   );
 }
 
+// 称号タブ：称号とポーズ（アンコールアピール）を切りかえる
+function TitlesTab({ state, actions, notify }) {
+  const [sec, setSec] = usePersist('titles:section', 'titles');
+  const titles = allTitles(state), poses = allPoses(state);
+  const tHave = titles.filter(t => state.titlesOwned[t.id]).length;
+  const pHave = poses.filter(p => state.posesOwned[p.id]).length;
+  const isPose = sec === 'poses';
+  return (
+    <div>
+      <div className="seg sec-switch" role="tablist" aria-label="称号とポーズ">
+        <button type="button" role="tab" aria-selected={!isPose} className={!isPose ? 'on' : ''} onClick={() => setSec('titles')}>🎖️ 称号 <small>{tHave}/{titles.length}</small></button>
+        <button type="button" role="tab" aria-selected={isPose} className={isPose ? 'on' : ''} onClick={() => setSec('poses')}>💃 ポーズ <small>{pHave}/{poses.length}</small></button>
+      </div>
+      {isPose ? <PosesView state={state} actions={actions} notify={notify} /> : <TitlesView state={state} actions={actions} notify={notify} />}
+    </div>
+  );
+}
+
+// 💃 ポーズ（アンコールアピール）
+function PosesView({ state, actions, notify }) {
+  const poses = allPoses(state);
+  const owned = state.posesOwned;
+  const [status, setStatus] = usePersist('poses:status', 'all');
+  const [showAdd, setShowAdd] = useState(false);
+  const list = poses.filter(p => status === 'all' || (status === 'owned' ? !!owned[p.id] : !owned[p.id]));
+  const have = poses.filter(p => owned[p.id]).length;
+  const existing = new Set(poses.map(p => norm(p.name)));
+  return (
+    <div>
+      <div className="card summary">
+        <span className="big" aria-hidden="true">💃</span>
+        <div style={{ flex: 1 }}>
+          <div>持っているポーズ（アンコールアピール） <b>{have}</b> / {poses.length}</div>
+          <div className="bar" style={{ marginTop: 6 }}><i style={{ width: poses.length ? (have / poses.length) * 100 + '%' : 0 }} /></div>
+        </div>
+      </div>
+      <p className="hint">アンコールステージで使えるアピールのポーズです。公式で発表されたものが入っています。ほかのポーズは、下の「＋ ポーズを自分で追加」で入れてね。</p>
+      <div className="row" style={{ margin: '0 0 12px' }}>
+        <div className="seg" role="group" aria-label="所持状態">
+          {[['all', 'すべて'], ['owned', '所持済み'], ['unowned', '未所持']].map(([id, label]) => (
+            <button key={id} className={status === id ? 'on' : ''} aria-pressed={status === id} onClick={() => setStatus(id)}>{label}</button>
+          ))}
+        </div>
+      </div>
+      {list.length === 0
+        ? <div className="card empty"><span className="big">💃</span>条件に合うポーズがありません</div>
+        : <div className="grid">{list.map(p => <PoseCard key={p.id} p={p} own={!!owned[p.id]} actions={actions} notify={notify} />)}</div>}
+      {showAdd
+        ? <AddPoseForm existing={existing} notify={notify} onClose={() => setShowAdd(false)}
+            onAdd={p => { actions.addCustomPose(p); notify(`「${p.name}」を追加しました`); }} />
+        : <div className="row end" style={{ marginTop: 14 }}><button className="btn ghost" onClick={() => setShowAdd(true)}>＋ ポーズを自分で追加</button></div>}
+    </div>
+  );
+}
+function PoseCard({ p, own, actions, notify }) {
+  const onKey = e => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); actions.togglePose(p.id); } };
+  return (
+    <div className={'part' + (own ? ' owned' : '')} role="button" tabIndex={0} aria-pressed={own}
+      aria-label={`${p.name}${own ? '（所持済み）' : '（未所持）'}`} onClick={() => actions.togglePose(p.id)} onKeyDown={onKey}>
+      <span className="medal" style={{ '--c': 'var(--sexy)' }} aria-hidden="true">💃</span>
+      <span className="pc-body">
+        <span className="pc-name">{p.name}</span>
+        <span className="pc-tags">
+          <span className="mtag" style={{ '--c': p.custom ? 'var(--custom)' : 'var(--event)' }}>{p.custom ? 'じぶんで追加' : 'イベント報酬'}</span>
+          {p.dan && <span className={'dtag' + (p.dan === LATEST_DAN ? ' new' : '')}>{p.dan}だん</span>}
+        </span>
+        {p.cond && <span className="pc-cond">🔓 {p.cond}</span>}
+        {p.custom && (
+          <span className="pc-actions" onClick={e => e.stopPropagation()}>
+            <ConfirmButton label="🗑 削除" confirmLabel="削除" className="btn ghost sm" onConfirm={() => { actions.deleteCustomPose(p.id); notify(`「${p.name}」を削除しました`); }} />
+          </span>
+        )}
+      </span>
+      <span className="check" aria-hidden="true">{own ? '✓' : ''}</span>
+    </div>
+  );
+}
+function AddPoseForm({ existing, onAdd, onClose, notify }) {
+  const [name, setName] = useState('');
+  const [cond, setCond] = useState('');
+  const submit = e => {
+    e.preventDefault();
+    const n = name.trim(); if (!n) return;
+    if (existing.has(norm(n))) { notify(`「${n}」はもう登録されています`); return; }
+    onAdd({ id: 'apc_' + uid(), name: n.slice(0, 40), cond: cond.trim().slice(0, 120) });
+    setName(''); setCond('');
+  };
+  return (
+    <form className="card pad" style={{ marginTop: 14 }} onSubmit={submit}>
+      <label className="field"><span>ポーズ（アンコールアピール）の名前</span>
+        <input className="input" value={name} onChange={e => setName(e.target.value)} placeholder="ゲーム内の表記どおりに入力" required />
+      </label>
+      <label className="field"><span>入手条件（任意）</span>
+        <input className="input" value={cond} onChange={e => setCond(e.target.value)} placeholder="例：〇〇イベント 300ポイント達成" />
+      </label>
+      <div className="row end" style={{ marginTop: 10 }}>
+        <button type="button" className="btn ghost" onClick={onClose}>とじる</button>
+        <button type="submit" className="btn primary" disabled={!name.trim()}>＋ 追加する</button>
+      </div>
+    </form>
+  );
+}
+
+function OfficialTitleMemo({ t, actions, notify, onDone }) {
+  const [memo, setMemo] = useState(t.memo || '');
+  return (
+    <form onSubmit={e => { e.preventDefault(); actions.setTitleMemo(t.id, memo.trim().slice(0, 200)); onDone(); notify('メモを保存しました'); }}>
+      <p style={{ margin: '0 0 8px', fontWeight: 800 }}>🎖️ {t.name}</p>
+      <p className="hint" style={{ margin: '0 0 8px' }}>公式の称号なので、名前と入手条件は変えられません。メモだけ書けます。</p>
+      <label className="field"><span>メモ（任意）</span>
+        <textarea className="textarea" style={{ minHeight: 64 }} value={memo} onChange={e => setMemo(e.target.value)} placeholder="つけている場面、取ったときの思い出など" />
+      </label>
+      <div className="row end" style={{ marginTop: 10 }}>
+        <button type="button" className="btn ghost" onClick={onDone}>やめる</button>
+        <button type="submit" className="btn primary">保存</button>
+      </div>
+    </form>
+  );
+}
+
 function TitlesView({ state, actions, notify }) {
-  const titles = state.titles;
+  const titles = allTitles(state);
   const owned = state.titlesOwned;
   const [status, setStatus] = usePersist('titles:status', 'all');
   const [kind, setKind] = usePersist('titles:kind', 'all');
@@ -3737,7 +4011,7 @@ function TitlesView({ state, actions, notify }) {
  * 8.6 フレンドタブ（サーバーなし。フレンドコードを送り合う）
  * ===================================================================== */
 function myCardInfo(state) {
-  const ownedTitles = state.titles.filter(t => state.titlesOwned[t.id]);
+  const ownedTitles = allTitles(state).filter(t => state.titlesOwned[t.id]);
   const featured = ownedTitles.find(t => t.id === state.profile.featuredTitleId) || null;
   const names = [...(featured ? [featured] : []), ...ownedTitles.filter(t => t !== featured)].map(t => t.name.slice(0, 20)).slice(0, 8);
   const charsUnlocked = [...CHARACTERS, ...state.customChars].filter(c => {
@@ -4062,7 +4336,7 @@ function FriendCardMaker({ info, notify }) {
 function MyFriendCard({ state, actions, notify, goTab }) {
   const info = { ...myCardInfo(state), crop: state.profile.cardCrop };
   const quality = state.profile.cardQuality === 'hq' ? 'hq' : 'line';
-  const ownedTitles = state.titles.filter(t => state.titlesOwned[t.id]);
+  const ownedTitles = allTitles(state).filter(t => state.titlesOwned[t.id]);
   const [built, setBuilt] = useState(null);
   const [building, setBuilding] = useState(false);
   const [err, setErr] = useState('');
@@ -4362,7 +4636,7 @@ function FriendCompare({ f, state, parts }) {
     return <div className="note">ローカルで追加したフレンドには所持データがありません。フレンドコードで追加すると、所持パーツを比べられるよ。</div>;
   }
   const hid = f.hidden || {};
-  const myTitles = state.titles.filter(t => state.titlesOwned[t.id]);
+  const myTitles = allTitles(state).filter(t => state.titlesOwned[t.id]);
   // 称号のくらべっこ（相手が非公開なら、その旨だけ表示）
   const titlesRow = (
     <div className="cmp-row">
@@ -5014,7 +5288,10 @@ function buildDiagnostics(state, parts) {
   const custom = parts.filter(p => p.custom);
   const allChars = [...CHARACTERS, ...state.customChars];
   const unlocked = allChars.filter(c => { const r = state.chars[c.id]; return r && typeof r.unlocked === 'boolean' ? r.unlocked : !!c.initial; }).length;
-  const titleOwned = state.titles.filter(t => state.titlesOwned[t.id]).length;
+  const titleList = allTitles(state);
+  const titleOwned = titleList.filter(t => state.titlesOwned[t.id]).length;
+  const poseList = allPoses(state);
+  const poseOwned = poseList.filter(p => state.posesOwned[p.id]).length;
   const dark = (() => { try { const t = document.documentElement.getAttribute('data-theme'); return t ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark(自動)' : 'light(自動)'); } catch (e) { return '?'; } })();
   const scr = (() => { try { return `${window.innerWidth}×${window.innerHeight}（端末 ${screen.width}×${screen.height}・倍率${window.devicePixelRatio || 1}）`; } catch (e) { return '?'; } })();
   return [
@@ -5022,7 +5299,7 @@ function buildDiagnostics(state, parts) {
     `利用場所：${placeSummary()}`,
     `端末・ブラウザ：${deviceSummary()}`,
     `画面：${scr} / テーマ：${dark} / 言語：${(navigator.language || '?')}`,
-    `登録状況：パーツ ${base.filter(p => state.owned[p.id]).length}/${base.length}（自分で追加 ${custom.length}）・イベント参加 ${Object.keys(state.events).length}・解放キャラ ${unlocked}/${allChars.length}・称号 ${titleOwned}/${state.titles.length}・フレンド ${state.friends.length}`,
+    `登録状況：パーツ ${base.filter(p => state.owned[p.id]).length}/${base.length}（自分で追加 ${custom.length}）・イベント参加 ${Object.keys(state.events).length}・解放キャラ ${unlocked}/${allChars.length}・称号 ${titleOwned}/${titleList.length}・ポーズ ${poseOwned}/${poseList.length}・フレンド ${state.friends.length}`,
     `アカウント：${loadAccount() ? 'ログイン中' : 'なし'}`,
     `マイキャラ画像：${state.profile.image ? 'あり' : 'なし'} / Gemini APIキー：${ls(APIKEY_KEY) ? '設定あり' : '未設定'}（読み取りモデル：${ls(GEMINI_MODEL_KEY) || DEFAULT_GEMINI_MODEL}・試着モデル：${ls(GEMINI_IMAGE_MODEL_KEY) || DEFAULT_GEMINI_IMAGE_MODEL}）`,
     `記録日時：${fmtDate(new Date().toISOString())}`,
@@ -6033,7 +6310,7 @@ function inspectBackup(text) {
     state: s,
     name: s.profile.name || '（未設定）',
     parts: BASE_PARTS.filter(p => s.owned[p.id]).length,
-    titles: s.titles.filter(t => s.titlesOwned[t.id]).length,
+    titles: allTitles(s).filter(t => s.titlesOwned[t.id]).length,
     friends: s.friends.length,
     hasImage: !!s.profile.image,
     exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : s.updatedAt,
@@ -6251,7 +6528,7 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
   const charCount = [...CHARACTERS, ...state.customChars].filter(c => {
     const r = state.chars[c.id]; return r && typeof r.unlocked === 'boolean' ? r.unlocked : !!c.initial;
   }).length;
-  const hasData = ownedCount > 0 || state.friends.length > 0 || state.titles.length > 0 || !!state.profile.image;
+  const hasData = ownedCount > 0 || state.friends.length > 0 || state.titles.length > 0 || Object.keys(state.titlesOwned).length > 0 || Object.keys(state.posesOwned).length > 0 || !!state.profile.image;
   const days = lastBackup ? Math.floor((Date.now() - new Date(lastBackup).getTime()) / 86400000) : null;
   const nudge = hasData && (days == null || days >= 30);
   const d = new Date();
@@ -6302,7 +6579,7 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
           <div className="stat"><b>{ownedCount}</b><span>所持パーツ</span></div>
           <div className="stat"><b>{eventCount}</b><span>参加イベント</span></div>
           <div className="stat"><b>{charCount}</b><span>解放キャラ</span></div>
-          <div className="stat"><b>{Object.keys(state.titlesOwned).filter(id => state.titles.some(t => t.id === id)).length}</b><span>所持称号</span></div>
+          <div className="stat"><b>{allTitles(state).filter(t => state.titlesOwned[t.id]).length}</b><span>所持称号</span></div>
           <div className="stat"><b>{state.friends.length}</b><span>フレンド</span></div>
         </div>
         <p className="hint" style={{ marginTop: 10, marginBottom: 0 }}>最終更新：{fmtDate(state.updatedAt)}（この端末のブラウザに自動保存{sync?.active ? '・アカウントにも自動で預けています' : ''}）</p>
@@ -6490,14 +6767,14 @@ function cloudSig(s) {
 }
 function hasAnyRecord(s) {
   return Object.keys(s.owned).length > 0 || Object.keys(s.events).length > 0 || Object.keys(s.chars).length > 0
-    || s.titles.length > 0 || s.friends.length > 0 || s.customParts.length > 0 || s.customEvents.length > 0 || s.customChars.length > 0
+    || s.titles.length > 0 || Object.keys(s.titlesOwned).length > 0 || Object.keys(s.posesOwned).length > 0 || s.customPoses.length > 0 || s.friends.length > 0 || s.customParts.length > 0 || s.customEvents.length > 0 || s.customChars.length > 0
     || !!s.profile.name;
 }
 function recSummary(s) {
   return {
     name: s.profile.name || '（未設定）',
     parts: BASE_PARTS.filter(p => s.owned[p.id]).length,
-    titles: s.titles.filter(t => s.titlesOwned[t.id]).length,
+    titles: allTitles(s).filter(t => s.titlesOwned[t.id]).length,
     friends: s.friends.length,
     updatedAt: s.updatedAt,
   };
@@ -7000,7 +7277,7 @@ function shareStats(state, parts) {
   const chars = [...CHARACTERS, ...state.customChars].filter(c => {
     const r = state.chars[c.id]; return r && typeof r.unlocked === 'boolean' ? r.unlocked : !!c.initial;
   }).length;
-  const titles = state.titles.filter(t => state.titlesOwned[t.id]).length;
+  const titles = allTitles(state).filter(t => state.titlesOwned[t.id]).length;
   const events = Object.keys(state.events).length;
   return { total, have, pct, cats, chars, titles, events };
 }
@@ -8026,6 +8303,12 @@ function App({ termsConsent, lockCtl, firstGuide }) {
     addTitles: (list, ownIds = []) => update(s => { const t = { ...s.titlesOwned }; ownIds.forEach(id => { t[id] = true; }); return { ...s, titles: [...s.titles, ...list], titlesOwned: t }; }),
     updateTitle: (id, patch) => update(s => ({ ...s, titles: s.titles.map(t => (t.id === id ? { ...t, ...patch } : t)) })),
     deleteTitle: id => update(s => { const t = { ...s.titlesOwned }; delete t[id]; return { ...s, titlesOwned: t, titles: s.titles.filter(x => x.id !== id) }; }),
+    setTitleMemo: (id, memo) => update(s => { const m = { ...s.titleMemos }; if (memo) m[id] = memo; else delete m[id]; return { ...s, titleMemos: m }; }),
+    // 💃 ポーズ（アンコールアピール）
+    togglePose: id => update(s => { const o = { ...s.posesOwned }; if (o[id]) delete o[id]; else o[id] = true; return { ...s, posesOwned: o }; }),
+    setPosesOwned: (ids, val = true) => update(s => { const o = { ...s.posesOwned }; ids.forEach(id => { if (val) o[id] = true; else delete o[id]; }); return { ...s, posesOwned: o }; }),
+    addCustomPose: p => update(s => ({ ...s, customPoses: [...s.customPoses, p] })),
+    deleteCustomPose: id => update(s => { const o = { ...s.posesOwned }; delete o[id]; return { ...s, posesOwned: o, customPoses: s.customPoses.filter(p => p.id !== id) }; }),
     // 🖼️ 画像だけ取りこむ（記録の中身は変えない）
     importImages: plan => update(s => applyImageImport(s, plan)),
     replaceAll: next => setState({ ...sanitizeState(next), updatedAt: new Date().toISOString() }),
@@ -8086,10 +8369,10 @@ function App({ termsConsent, lockCtl, firstGuide }) {
       {saveError && <div className="warn-bar" role="alert">⚠️ ブラウザに保存できませんでした（プライベートブラウズや容量不足の可能性）。バックアップタブでテキストを保存しておいてね。</div>}
       <main className="main">
         {curTab === 'parts' && <PartsView {...common} profile={state.profile} goTab={setTab} />}
-        {curTab === 'register' && <RegisterView {...common} profile={state.profile} />}
+        {curTab === 'register' && <RegisterView {...common} profile={state.profile} state={state} />}
         {curTab === 'events' && <EventsView {...common} state={state} campaigns={campaigns} />}
         {curTab === 'chars' && <CharsView state={state} actions={actions} notify={notify} />}
-        {curTab === 'titles' && <TitlesView state={state} actions={actions} notify={notify} />}
+        {curTab === 'titles' && <TitlesTab state={state} actions={actions} notify={notify} />}
         {curTab === 'friends' && <FriendsView state={state} parts={parts} actions={actions} notify={notify} goTab={setTab} pendingCode={pendingCode} clearPending={() => setPendingCode(null)} />}
         {curTab === 'backup' && (lockCtl.lock?.mode === 'settings' && !lockCtl.unlocked
           ? <LockScreen inline lock={lockCtl.lock} onUnlock={() => lockCtl.setUnlocked(true)} onReset={lockCtl.setLock} />

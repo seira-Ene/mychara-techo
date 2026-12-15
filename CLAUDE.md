@@ -133,6 +133,7 @@
 ### キャラクター画像
 - **自分用のローカル版だけ**（`private/official-images.html`）。`window.CHAR_IMAGES = { ichigo: "data:image/webp;base64,...", ... }`。キーは `CHARACTERS` の `id`。ユーザーがくれた公式サイトのアイドル一覧のスクショ2枚から、ピンク枠の内側（約214px四方）を枠の2px内側で切り抜き、160px WebP（品質84）にした。枠の位置はピンクの縦横の線（長さ195〜240px）を検出して求めた。
 - 画像がないキャラ（ユーザーが追加したキャラ）は名前の1文字目を表示する。
+- **2だんのキャラ（2026-12-15・ユーザーがくれた2だんの登場アイドル）**：藤原 みやび（`miyabi`）・黒沢 凛（`rin`）・紅林 珠璃（`juri`）・天羽 まどか（`madoka`）・有栖川 おとめ（`otome`）・氷上 スミレ（`sumire`）・新条 ひなき（`hinaki`）。`dan: 2` でカードに「2だん」。大空 あかりは1だんから登録ずみなので足していない。**大地 のの・白樺 リサ・服部 ユウは、あとでイベントで解禁なので入れない**（ユーザーの指定）。2026-12-15 の時点で公式サイトのアイドル一覧（https://dcd.aikatsu.com/encore/idol/）には1だんの11人しかのっていなかったので、学校は空欄・条件は「条件：公式サイトでの発表待ち」。よみ・作品（アイカツ！）は作品の公式の名前のよみ。公式サイトにのったら、学校・条件を入れる。同じページで、メエ・パリン・たいむに「2弾からは「満開！エリオント」のアンコールライブを3／5／10回成功」が足されていたので、条件の最後に足した。
 - 凛堂 たいむ（`taimu`）のよみ・作品・解放条件は、2026-12-07 に公式サイトのアイドル一覧（https://dcd.aikatsu.com/encore/idol/）で確認して入れた（アイカツアカデミー！／期間限定ライブ「アイドル活動！」かんたん・「Move on now！」ふつう・「満開！エリオント」むずかしい のアンコールライブ成功）。学校は公式に書かれていないので空欄。
 
 ### わたしのマイキャラ（プロフィール）と試着ルーム
@@ -262,10 +263,21 @@
 - 簡易診断情報（`buildDiagnostics`）は**件数と設定の有無だけ**：アプリの版、利用場所、端末・ブラウザの種類（`deviceSummary`。UA文字列そのものは入れない）、画面サイズ、テーマ、言語、登録数、マイキャラ画像の有無、APIキーの「設定あり／未設定」とモデル名。**APIキー・名前・メモ・ひとこと・フレンド名・称号名・自作パーツ名・フレンドIDは入れない**。項目を足すときもこの方針を守る。
 - 入力中の下書き（種類・内容・連絡先）は `aikatsu-encore-mychara-v1:ui:contact:*` に端末内だけで保存（バックアップには入らない）。
 
-### 称号
-- **公式の称号一覧データは未入手**のため、初期データは空。実在しない称号名を作って初期データに入れない。公式の一覧（PDF・画面写真など）をもらったら、その内容だけを登録する。
-- すべてユーザー登録データ（ID は `t_xxxx`）。種類 `kind` は `TITLE_KINDS`（level / event / stage / stamp / other）。入手条件の文から `guessTitleKind` で推定し、フォームで変更できる。
+### 称号（アイドルプレート）
+- **実在しない称号名を作って入れない**。公式に発表された内容（ユーザーがくれた一覧・PDF・画面写真など）だけを `OFFICIAL_TITLES` に入れる。
+- **公式の称号 `OFFICIAL_TITLES`（2026-12-15〜・ユーザーがくれた2だんの発表内容）**：ID `tt1`〜`tt19`（`titlesOwned` のキーなので変えない。新しいものは末尾に続き番号）。`TT(no, name, kind, campaign, cond, pts?)`。にゅーたまごっち星 7（ポイント 50/200/600/900 ＋ とてもむずかしい★5 のアンコールステージ初回クリア3）・たまごっちフェス 7（同じ形）・2弾ハイスコアランキング 5（`kind: 'ranking'`、1位／2〜3位／4〜10位／11〜50位／51〜100位）。1だんの公式の称号は未入手（入れていない）。
+- 自分で登録する称号もいままでどおり（ID `t_xxxx`）。一覧は `allTitles(state)` ＝公式＋自分の（数・フレンドに渡す称号・シェア・診断・バックアップのプレビューもこれで数える）。公式の称号は名前・条件を変えられず、メモだけ（`titleMemos: {ttN: メモ}`）。カードに「公式・2だん」。
+- 種類 `kind` は `TITLE_KINDS`（level / event / stage / stamp / **ranking** / other）。入手条件の文から `guessTitleKind` で推定し（「ランキング」「〇位」→ ranking）、フォームで変更できる。
+- **自分で入れていたものが公式に入ったとき**（`mergeOfficialDupes`、`sanitizeState` の最後）：同じ名前（`norm`）の自分の称号・キャラ・ポーズは消して公式のほうにまとめる。所持・解放・メモ・代表の称号（`featuredTitleId`）は引きつぐ。公式と同じ名前は、自分では登録できない（スキップ）。
+- イベントの報酬：称号・ポーズにも `campaign` と `pts` がある。イベントタブのカード（`CampaignCard` の `extras`）に🎖️・💃で出て、タップ・「ぜんぶ所持済みにする」で所持にできる。とうろくタブのイベントポイント（`PointInput`）も、パーツ・称号・ポーズをいっしょに所持にする。
 - 一括登録（`parseTitleLines`）：1行1件「称号名, 入手条件, メモ」。区切りはカンマ・全角カンマ・`|`・タブ。行頭の ✓ ✔ ○ ◯ ● ☑ * は所持済みの印。同じ名前（`norm` で比較）は登録済み・入力内の重複ともにスキップ。
+
+### 💃 ポーズ（アンコールアピール）（2026-12-15・ユーザーの指定「ポーズ（アンコールアピール）の欄も追加して」）
+- 公式 `POSES`：ID `ap1`〜（`posesOwned` のキー。変えない）。`AP(no, name, campaign, pts)`。いまは2だんのイベント報酬4つ（パラダイスターン 300pt・パラダイスハッピー 750pt＝にゅーたまごっち星／ごっちジャンプ 300pt・ごっちラブ 750pt＝たまごっちフェス）。1だんのポーズは未入手（作らない）。
+- 自分で追加もできる（`customPoses`、ID `apc_xxxx`、名前40字・条件120字）。公式と同じ名前は追加できない。
+- 画面：下のメニューは7つでいっぱい（1つ約53px・10.5px の文字）なので、**称号タブの上に「🎖️ 称号／💃 ポーズ」の切りかえ**（`TitlesTab`、`titles:section`）。`PosesView`・`PoseCard`・`AddPoseForm`。
+- 記録本体に入る（バックアップ・アカウントにも入る）。`hasAnyRecord` はポーズだけでも「記録あり」。フレンドコードには入れていない。利用規約は変えていない。
+- `APP_RELEASE = 'v1.9.0'`。テスト：`cdp_v19.js`（19項目：自分で入れていたキャラ・称号のまとめ／キャラ・称号・ポーズの画面／ポイント報酬／イベントのカード／フレンドに渡す数／バックアップの形）。`check-parts.js` は称号・ポーズ・キャラも確かめる。
 
 ### 保存データ（localStorage）
 - 本体：`aikatsu-encore-mychara-v1`（JSON）
@@ -273,7 +285,8 @@
   { version, owned:{partId:true}, events:{campaignId:true}, customEvents:[{id,kind,name,desc,rewardIds,createdAt}],
     customParts:[{id,name,cat,method,campaign?,cond}], chars:{charId:{unlocked,rank,freq,memo}},
     customChars:[{id,name,kana,series,cond,color}],
-    titles:[{id,name,kind,cond,memo}], titlesOwned:{titleId:true},
+    titles:[{id,name,kind,cond,memo}], titlesOwned:{titleId:true}, titleMemos:{ttN:メモ},
+    posesOwned:{poseId:true}, customPoses:[{id:'apc_xxxx',name,cond}],
     profile:{name,image,memo,greeting,featuredTitleId,friendId,cardCrop,cardQuality,share,cardPub:{fid,token,sig,at}|null},
     friends:[{id,name,greeting,image,partsCount,partsTotal,titleCount,featuredTitle,titles,charsUnlocked,bits,codeAt,addedAt,local,note,customImage,hidden,sid,srvAt}],
     updatedAt }
