@@ -35,9 +35,11 @@
 
 ## SNS のカード（OGP / X）
 
-- `index.html` の `<head>` の **`<title>` のすぐ下**に twitter:*（`summary_large_image`）→ og:* → description・canonical の順。画像は **`https://mychara-techo.vercel.app/ogp-card.png`（完全なURL）**、1200×630 PNG（256色・約60KB）。
-- 画像は `ogp-source.html`（デザイン元。GitHub には置くが `.vercelignore` でサイトには出さない）をヘッドレスの Edge で 1200×630 で撮り、Pillow で256色（FASTOCTREE＋ディザ）に減色して作る（フルカラーだと約390KB）。
-- **作り直したらファイル名を変える**（いまは `ogp-card.png`。次は `ogp-card2.png` など）と、`twitter:image` / `og:image` / `og:image:secure_url` を書きかえる（X のキャッシュよけ）。古い `ogp.png`・`ogp-v2.png`・`ogp-v3.png` は 2026-12-07 に削除した（下の「🌱」）。
+- `index.html` の `<head>` の **`<title>` のすぐ下**に twitter:*（`summary_large_image`）→ og:* → description・canonical の順。画像は **`https://mychara-techo.vercel.app/ogp-card2.png`（完全なURL）**、1200×630 PNG（フルカラー・約410KB）。
+- 画像は `ogp-source.html`（デザイン元。GitHub には置くが `.vercelignore` でサイトには出さない）をヘッドレスの Edge で 1200×630 で撮って作る（document.fonts.ready を待つ）。
+  - **2026-12-15 に2だん対応に作り直した**（ユーザーの指定）：ラベル「アイカツ！アンコール 2だん対応！」、文「2だんのパーツ・称号・ポーズ・アイドルもまとめて記録できる！ フレンド名刺も♪」、チップ「パーツ112種・称号・ポーズ・キャラ・着せ替え」（2行に折り返す。1行だとフレンド名刺の絵の下にもぐる）、手帳の左上に「2だん 対応！」の丸いステッカー（オリジナル）。description・alt も「2だん対応！…ポーズ…」に。
+  - **減色しない**：前は Pillow の256色（FASTOCTREE）で約60KBにしていたが、背景のぼかしが白いまだらになり、MEDIANCUT だと玉の色がずれた（この Pillow には libimagequant がない）。SNS のカード画像は数百KBでも問題ないので、フルカラーのまま。
+- **作り直したらファイル名を変える**（いまは `ogp-card2.png`。次は `ogp-card3.png` など）と、`twitter:image` / `og:image` / `og:image:secure_url` を書きかえる（X のキャッシュよけ）。前の `ogp-card.png` は、もう投稿されたカードのために残している。古い `ogp.png`・`ogp-v2.png`・`ogp-v3.png` は 2026-12-07 に削除した（下の「🌱」）。
 - vercel.json・rewrites は無い（静的ファイルはそのまま配信）。`robots.txt` で全クローラーを許可。`twitter:site` は運営の X アカウントが無いので入れていない（アカウントができたら `@名前` で足す）。
 - **公式の画像（パーツ・キャラクター）は OGP に使わない**（SNS で広く表示されるため）。オリジナルの飾りだけ＋「※ 非公式ファンツール」を入れている。
 - X はカードを **ページのURLごとに**しばらくキャッシュする。前に「カードなし」で読まれたURLは、`https://mychara-techo.vercel.app/?v=2` のようにURLを変えて投稿すると読み直される。
@@ -381,7 +383,7 @@
 - 公開しているもの（index.html・サイト）には、前の版・改定の経緯がわかることを書かない。利用規約の「制定日」は `2026年12月7日 制定` の1行だけ（`TERMS_VERSION = '2026-12-07-1'` はそのまま＝同意し直しは出ない）。次に規約を変えるときは、この下に「改定」の行を足していく。
 - 規約5.は「AIを使う機能はありません／追加するときは改定してから」（「提供を終了」「以前に設定した」は書かない）。
 - コメントも「旧版」「ユーザーの指定で止めた」などの経緯を書かず、「いまは出さない」のような書き方にする。
-- OGP 画像は `ogp-card.png` だけ（`ogp.png`・`ogp-v2.png`・`ogp-v3.png` は削除）。
+- OGP 画像は `ogp-card2.png`（2026-12-15〜）と、前の `ogp-card.png`（すでに投稿されたカード用）だけ（`ogp.png`・`ogp-v2.png`・`ogp-v3.png` は削除）。
 - 前の版が残っている場所（本人しか見られない）：GitHub の履歴、Vercel の古いデプロイ、claude.ai のアーティファクト。経緯はこの CLAUDE.md にだけ書く。
 
 ## ☁️ アカウント（ログイン・任意）（2026-12-07・ユーザーの指定「ログイン機能追加して、今まで使ってくれている人のデータを守って」）

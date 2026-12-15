@@ -26,8 +26,16 @@ h1{margin-top:20px;font-size:68px;white-space:nowrap;line-height:1.08;font-weigh
 h1 .sub{display:block;font-size:40px;color:#9b6bff;letter-spacing:.02em;margin-bottom:6px;text-shadow:0 3px 0 #fff}
 .copy{margin-top:22px;font-size:28px;line-height:1.5;font-weight:800;color:#5b3a57}
 .copy em{font-style:normal;color:#e5388a}
-.chips{margin-top:22px;display:flex;flex-wrap:nowrap;gap:10px}
-.chip{font-size:20px;white-space:nowrap;font-weight:800;color:#e5388a;background:#fff;border:3px solid #ffb6d8;border-radius:999px;padding:6px 16px}
+.chips{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;max-width:600px}
+.chip{font-size:19px;white-space:nowrap;font-weight:800;color:#e5388a;background:#fff;border:3px solid #ffb6d8;border-radius:999px;padding:6px 13px}
+.pill .new{background:#fff;color:#e5388a;border-radius:999px;padding:1px 12px;margin-left:2px}
+/* 2だん対応のステッカー（オリジナル） */
+.badge{position:absolute;right:452px;top:34px;width:140px;height:140px;border-radius:50%;transform:rotate(-12deg);z-index:3;
+  background:radial-gradient(circle at 35% 30%,#fff7c9 0,#ffd23f 55%,#ffb320 100%);
+  box-shadow:0 12px 26px rgba(229,56,138,.3),0 0 0 7px #fff,0 0 0 11px #ff8cc6;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e5388a;line-height:1}
+.badge b{font-size:42px;font-weight:800;letter-spacing:-.02em;text-shadow:0 3px 0 #fff}
+.badge small{margin-top:6px;font-size:24px;font-weight:800;color:#fff;background:#ff5fa8;border-radius:999px;padding:4px 14px}
 
 /* 右：手帳のイメージ（オリジナルのイラスト） */
 .book{position:absolute;right:66px;top:92px;width:356px;height:430px;border-radius:34px;background:#fff;
@@ -66,14 +74,15 @@ h1 .sub{display:block;font-size:40px;color:#9b6bff;letter-spacing:.02em;margin-b
 <span class="spark" style="right:470px;top:60px;font-size:28px">♪</span>
 
 <div class="left">
-  <span class="pill">✨ アイカツ！アンコールのプレイ記録に</span>
+  <span class="pill">✨ アイカツ！アンコール <span class="new">2だん対応！</span></span>
   <h1><span class="sub">わたしだけの</span>マイキャラパーツ手帳</h1>
-  <p class="copy">所持パーツ・称号・キャラの記録 ＆<br><em>フレンド名刺</em>作成が、これ1つで！</p>
+  <p class="copy">2だんのパーツ・称号・ポーズ・アイドルも<br><em>まとめて記録</em>できる！ フレンド名刺も♪</p>
   <div class="chips">
-    <span class="chip">👗 パーツ管理</span>
+    <span class="chip">👗 パーツ112種</span>
     <span class="chip">🎖️ 称号</span>
+    <span class="chip">💃 ポーズ</span>
     <span class="chip">🌟 キャラ</span>
-    <span class="chip">🪪 フレンド名刺</span>
+    <span class="chip">🎨 着せ替え</span>
   </div>
 </div>
 
@@ -96,6 +105,7 @@ h1 .sub{display:block;font-size:40px;color:#9b6bff;letter-spacing:.02em;margin-b
   <div class="mini"><span>💗</span><span>💙</span><span>💜</span><span>💛</span></div>
 </div>
 <div class="card2"><div class="qr"></div><b>フレンド名刺</b></div>
+<div class="badge"><b>2だん</b><small>対応！</small></div>
 
 <span class="note">※ 非公式ファンツール</span>
 <span class="url">mychara-techo.vercel.app</span>
