@@ -735,7 +735,7 @@ const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
 const APP_BUILD = '2026.12.15'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
-const APP_RELEASE = 'v1.9.0';
+const APP_RELEASE = 'v1.10.0';
 // 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
 // いまは出さない（false）。true にすると、同意のしくみといっしょに出る
 const AI_FEATURES_ENABLED = false;   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
@@ -814,7 +814,7 @@ const CAMPAIGNS = [
   { id: 'xmas_yuu', dan: 2, kind: 'event', name: 'クリスマス特別！Winter liveツアー ユウちゃんとアイカツ！', desc: '入手：期間限定ライブ★クリア' },
   { id: 'tamacollab', dan: 2, kind: 'stamp', name: 'たまごっちコラボスタンプ', desc: '入手：アイカツ！スタンプの報酬' },
   // ---- 1だん ----
-  { id: 'hajimaru', kind: 'event', name: 'はじまるよ♪アイカツ！アンコール', desc: '入手：イベントポイント達成・アンコールステージクリア' },
+  { id: 'hajimaru', kind: 'event', name: 'はじまるよ♪アイカツ！アンコール', desc: '入手：イベントポイント達成・アンコールステージクリア', period: '2026/11/26〜1弾稼働終了まで' },
   { id: 'mee', kind: 'event', name: 'メエちゃんとアイカツ！', desc: '入手：期間限定ライブ・アンコールステージクリア' },
   { id: 'parin', kind: 'event', name: 'パリンちゃんとアイカツ！', desc: '入手：期間限定ライブ・アンコールステージクリア' },
   { id: 'taimu', kind: 'event', name: 'たいむちゃんとアイカツ！', desc: '入手：期間限定ライブ・アンコールステージクリア' },
@@ -964,6 +964,8 @@ const TT = (no, name, kind, campaign, cond, pts) => ({
   id: 'tt' + no, no, name, kind, campaign: campaign || null, pts: pts || null, dan: 2, official: true,
   cond: campaign ? `期間限定イベント「${campName(campaign)}」 ${cond}` : cond,
 });
+const TT1 = (...a) => ({ ...TT(...a), dan: 1 });
+const RANK1 = '1弾ハイスコアランキング（2026/10/8〜1弾稼働終了まで）';
 const RANK2 = '2弾ハイスコアランキング（2026/12/17〜2弾稼働終了まで）';
 const OFFICIAL_TITLES = [
   // ---- めざせ！にゅーたまごっち星No.1アイドル！ ----
@@ -988,6 +990,21 @@ const OFFICIAL_TITLES = [
   TT(17, '2ndカリスマスコアラー', 'ranking', null, `${RANK2} 4〜10位`),
   TT(18, '2ndスタースコアラー', 'ranking', null, `${RANK2} 11〜50位`),
   TT(19, '2ndハイスコアラー', 'ranking', null, `${RANK2} 51〜100位`),
+  // ======== 1だん ========
+  // ---- はじまるよ♪アイカツ！アンコール ----
+  TT1(20, 'ランウェイはみんなの滑走路', 'event', 'hajimaru', '50ポイント達成', 50),
+  TT1(21, 'サインは顔をあげて', 'event', 'hajimaru', '200ポイント達成', 200),
+  TT1(22, 'おいしいものは最初に食べろ', 'event', 'hajimaru', '600ポイント達成', 600),
+  TT1(23, 'ライバルは成長のスパイス', 'event', 'hajimaru', '900ポイント達成', 900),
+  TT1(24, '芸能人はカードが命', 'event', 'hajimaru', `「AIKATSU！×AIKATSU！」とてもむずかしい★5 ${ENC1}`),
+  TT1(25, 'アイドルは特訓も命', 'event', 'hajimaru', `「Du-Du-Wa DO IT!!」とてもむずかしい★5 ${ENC1}`),
+  TT1(26, 'カメラの向こう側へ微笑め', 'event', 'hajimaru', `「SHINING LINE*」とてもむずかしい★5 ${ENC1}`),
+  // ---- 1弾ハイスコアランキング ----
+  TT1(27, '1stハイスコアクイーン', 'ranking', null, `${RANK1} 1位`),
+  TT1(28, '1stハイスコアプリンセス', 'ranking', null, `${RANK1} 2〜3位`),
+  TT1(29, '1stカリスマスコアラー', 'ranking', null, `${RANK1} 4〜10位`),
+  TT1(30, '1stスタースコアラー', 'ranking', null, `${RANK1} 11〜50位`),
+  TT1(31, '1stハイスコアラー', 'ranking', null, `${RANK1} 51〜100位`),
 ];
 // ポーズ（アンコールアピール）：ID（ap1〜）は保存データ（posesOwned）のキー。自分で追加したものは apc_xxxx
 const AP = (no, name, campaign, pts) => ({ id: 'ap' + no, no, name, campaign, pts, dan: 2, official: true, cond: `期間限定イベント「${campName(campaign)}」 ${pts}ポイント達成` });
@@ -1030,7 +1047,7 @@ const CHAR_SUGGEST = [
 ];
 const FREQ = ['よく使う', 'ときどき', 'たまに', 'あまり使わない'];
 
-// 称号：公式の一覧データが手に入っていないため初期データは空。ユーザーが1件ずつ／まとめて登録する
+// 称号の種類（公式の称号＝OFFICIAL_TITLES のほか、ユーザーが1件ずつ／まとめて登録できる）
 const TITLE_KINDS = [
   { id: 'level', label: 'タイプレベル', icon: '📈', color: 'var(--cute)' },
   { id: 'event', label: 'イベント報酬', icon: '🎤', color: 'var(--event)' },
@@ -3910,6 +3927,7 @@ function TitlesView({ state, actions, notify }) {
   const owned = state.titlesOwned;
   const [status, setStatus] = usePersist('titles:status', 'all');
   const [kind, setKind] = usePersist('titles:kind', 'all');
+  const [dan, setDan] = usePersist('titles:dan', 'all');
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState(null);
   const [panel, setPanel] = useState(titles.length ? null : 'bulk');
@@ -3917,11 +3935,13 @@ function TitlesView({ state, actions, notify }) {
   const list = titles.filter(t =>
     (status === 'all' || (status === 'owned' ? !!owned[t.id] : !owned[t.id])) &&
     (kind === 'all' || t.kind === kind) &&
-    (!nq || norm(`${t.name} ${t.cond || ''} ${t.memo || ''} ${(TITLE_KIND_BY_ID[t.kind] || {}).label || ''}`).includes(nq)));
+    (dan === 'all' || t.dan === Number(dan)) &&
+    (!nq || norm(`${t.name} ${t.cond || ''} ${t.memo || ''} ${(TITLE_KIND_BY_ID[t.kind] || {}).label || ''} ${t.dan ? t.dan + 'だん' : ''}`).includes(nq)));
   const have = titles.filter(t => owned[t.id]).length;
   const haveInList = list.filter(t => owned[t.id]).length;
   const existing = new Set(titles.map(t => norm(t.name) || t.name));
-  const kindCount = id => titles.filter(t => t.kind === id).length;
+  const kindCount = id => titles.filter(t => t.kind === id && (dan === 'all' || t.dan === Number(dan))).length;
+  const titleDans = DAN_LIST.filter(d => titles.some(t => t.dan === d));
 
   return (
     <div>
@@ -3965,6 +3985,13 @@ function TitlesView({ state, actions, notify }) {
                 <button key={id} className={status === id ? 'on' : ''} aria-pressed={status === id} onClick={() => setStatus(id)}>{label}</button>
               ))}
             </div>
+            {titleDans.length > 1 && (
+              <div className="seg" role="group" aria-label="弾（だん）">
+                {[['all', 'ぜんぶの弾'], ...titleDans.map(d => [String(d), `${d}だん`])].map(([id, label]) => (
+                  <button key={id} className={dan === id ? 'on' : ''} aria-pressed={dan === id} onClick={() => setDan(id)}>{label}</button>
+                ))}
+              </div>
+            )}
           </div>
           <div className="scroll-x" style={{ paddingBottom: 2 }} role="group" aria-label="入手方法">
             <button className={'mchip' + (kind === 'all' ? ' on' : '')} aria-pressed={kind === 'all'} onClick={() => setKind('all')}>すべて</button>

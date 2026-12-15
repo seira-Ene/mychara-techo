@@ -54,6 +54,7 @@ const rewardOk = x => (x.campaign == null || camps.has(x.campaign)) && (x.pts ==
 ok(seq(T, 'tt') && new Set(T.map(t => t.id)).size === T.length, `称号の ID は tt1〜 の通し番号・重複なし（${T.length}個）`);
 ok(T.every(t => t.name && t.name.trim() === t.name && kinds.has(t.kind) && t.cond && t.official && rewardOk(t)), '称号の必須項目（名前・種類・入手条件・イベント・ポイント）');
 ok(new Set(T.map(t => t.name)).size === T.length, '称号の名前の重複なし');
+ok(T.every(t => (N.DANS || [{ dan: 1 }]).some(d => d.dan === t.dan) && (!t.campaign || camps.get(t.campaign).dan === t.dan)), '称号の弾（dan）が DANS にあり、イベントの弾と同じ');
 ok(seq(Q, 'ap') && new Set(Q.map(p => p.id)).size === Q.length, `ポーズの ID は ap1〜 の通し番号・重複なし（${Q.length}個）`);
 ok(Q.every(p => p.name && p.name.trim() === p.name && p.cond && p.official && rewardOk(p)), 'ポーズの必須項目（名前・入手条件・イベント・ポイント）');
 ok(new Set(Q.map(p => p.name)).size === Q.length, 'ポーズの名前の重複なし');
@@ -63,6 +64,7 @@ ok(new Set(C.map(c => squash(c.name))).size === C.length, 'キャラの名前の
 ok(C.every(c => c.name && c.kana && c.series && typeof c.cond === 'string' && c.cond.startsWith('条件：') && /^#[0-9a-f]{6}$/i.test(c.color)), 'キャラの必須項目（名前・よみ・作品・条件・色）');
 const byDanC = d => C.filter(c => (c.dan || 1) === d).length;
 console.log(`    キャラ：1だん ${byDanC(1)}人・2だん ${byDanC(2)}人／称号 ${T.length}（イベント ${T.filter(t => t.kind === 'event').length}・ランキング ${T.filter(t => t.kind === 'ranking').length}）／ポーズ ${Q.length}`);
+[1, 2].forEach(d => { const ts = T.filter(t => t.dan === d); console.log(`    称号 ${d}だん：${ts.length}個（イベント ${ts.filter(t => t.kind === 'event').length}・ランキング ${ts.filter(t => t.kind === 'ranking').length}）`); });
 
 // 前の版から変わっていないか
 const ref = process.argv[2] || 'HEAD';
@@ -81,7 +83,7 @@ if (old) {
     const bad = (oldList || []).filter(o => { const x = newList.find(n => n.id === o.id); return !x || fields.some(f => x[f] !== o[f]); });
     ok(bad.length === 0, `${ref} にあった${label} ${(oldList || []).length}個（${fields.join('・')}）は同じ` + (bad.length ? '：' + bad.map(o => o.id).join(',') : ''));
   };
-  keepSame(old.OFFICIAL_TITLES, T, '称号', ['name', 'kind']);
+  keepSame(old.OFFICIAL_TITLES, T, '称号', ['name', 'kind', 'dan', 'cond', 'campaign', 'pts']);
   keepSame(old.POSES, Q, 'ポーズ', ['name']);
   keepSame(old.CHARACTERS, C, 'キャラ', ['name', 'kana', 'series']);
 }
