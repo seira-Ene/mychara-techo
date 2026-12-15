@@ -1,5 +1,5 @@
 # Vercel には index.html・ogp-card.png（SNS用の画像）・robots.txt・api/（サーバー関数）だけを公開する
-mycharaparts.pdf
+*.pdf
 CLAUDE.md
 *.md
 .env*
@@ -16,3 +16,6 @@ private
 index.src.html
 build.js
 .cache
+
+# パーツデータのチェック（開発用）
+check-parts.js

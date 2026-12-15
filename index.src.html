@@ -178,6 +178,9 @@ h1,h2,h3,p{margin:0}
 .part.owned{border-color:var(--pink);background:linear-gradient(135deg,var(--surface) 30%,var(--pink-soft));box-shadow:0 4px 12px var(--glow-soft)}
 .part .no{position:absolute;top:-8px;left:-6px;min-width:26px;height:24px;padding:0 7px;border-radius:999px;background:var(--pink);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid var(--surface)}
 .part .no.custom{background:var(--custom)}
+.pc-tags{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.dtag{font-size:10.5px;font-weight:800;padding:0 7px;border-radius:999px;border:1.5px solid var(--border);color:var(--muted);line-height:1.6}
+.dtag.new{border-color:var(--pink);color:var(--pink-deep)}
 .pv{flex:none;width:64px;height:64px;border-radius:14px;background:#fff;border:1.5px solid var(--border);display:grid;place-items:center;overflow:hidden}
 .pv img{width:100%;height:100%;object-fit:cover;display:block}
 .pv.small{width:42px;height:42px;border-radius:11px}
@@ -701,8 +704,8 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
 const { useState, useEffect, useMemo, useRef } = React;
 
 /* =====================================================================
- * 1. マスターデータ（PDF「もらえるマイキャラパーツいちらん」アイカツ！アンコール1だん）
- *    ※ パーツID（p1〜p64）は保存データのキー。絶対に変更しないこと。
+ * 1. マスターデータ（PDF「もらえるマイキャラパーツいちらん」アイカツ！アンコール1だん・2だん）
+ *    ※ パーツID（p1〜p112）は保存データのキー。絶対に変更しないこと。新しい弾は末尾に続き番号で足す。
  * ===================================================================== */
 const STORAGE_KEY = 'aikatsu-encore-mychara-v1';
 const APIKEY_KEY = 'aikatsu-encore-mychara-gemini-key';
@@ -727,8 +730,8 @@ const DEFAULT_GEMINI_IMAGE_MODEL = GEMINI_IMAGE_MODELS[0].id;
 const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
-const APP_BUILD = '2026.12.11'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
-const APP_RELEASE = 'v1.7.0';
+const APP_BUILD = '2026.12.15'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
+const APP_RELEASE = 'v1.8.0';
 // 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
 // いまは出さない（false）。true にすると、同意のしくみといっしょに出る
 const AI_FEATURES_ENABLED = false;   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
@@ -799,6 +802,14 @@ const TYPES = {
 const TYPE_KEYS = ['cute', 'cool', 'sexy', 'pop'];
 
 const CAMPAIGNS = [
+  // ---- 2だん ----
+  { id: 'tamastar', dan: 2, kind: 'event', name: 'めざせ！にゅーたまごっち星No.1アイドル！', desc: '入手：イベントポイント達成・ライブ★クリア' },
+  { id: 'tamafes', dan: 2, kind: 'event', name: 'まだまだ♪たまごっちフェスティバル！', desc: '入手：イベントポイント達成・ライブ★クリア' },
+  { id: 'xmas_nono', dan: 2, kind: 'event', name: 'クリスマス特別！Winter liveツアー ののちゃんとアイカツ！', desc: '入手：期間限定ライブ★クリア' },
+  { id: 'xmas_risa', dan: 2, kind: 'event', name: 'クリスマス特別！Winter liveツアー リサちゃんとアイカツ！', desc: '入手：期間限定ライブ★クリア' },
+  { id: 'xmas_yuu', dan: 2, kind: 'event', name: 'クリスマス特別！Winter liveツアー ユウちゃんとアイカツ！', desc: '入手：期間限定ライブ★クリア' },
+  { id: 'tamacollab', dan: 2, kind: 'stamp', name: 'たまごっちコラボスタンプ', desc: '入手：アイカツ！スタンプの報酬' },
+  // ---- 1だん ----
   { id: 'hajimaru', kind: 'event', name: 'はじまるよ♪アイカツ！アンコール', desc: '入手：イベントポイント達成・アンコールステージクリア' },
   { id: 'mee', kind: 'event', name: 'メエちゃんとアイカツ！', desc: '入手：期間限定ライブ・アンコールステージクリア' },
   { id: 'parin', kind: 'event', name: 'パリンちゃんとアイカツ！', desc: '入手：期間限定ライブ・アンコールステージクリア' },
@@ -882,7 +893,65 @@ const BASE_PARTS = [
   L(62, 'くるりんパーマショート', 'hstyle', 'pop', 2),
   L(63, 'ネコみみボブ', 'hstyle', 'pop', 15),
   L(64, 'ぱっつんツインテールメッシュ', 'hstyle', 'pop', 35),
+  // ======== ここから 2だん（no 65〜112 ＝ 2だんPDF の No.1〜48。PDFの文字のまま） ========
+  // ---- 2だん めのいろ（PDF No.1〜）----
+  E(65, 'ブラックスター', 'eye', 'tamastar', '「アイカツ！INVITATION」★3 クリア'),
+  E(66, 'ロックブルー', 'eye', 'tamastar', '100ポイント達成', 100),
+  E(67, 'ディスコスター', 'eye', 'tamafes', '「Signalize!」★3 クリア'),
+  E(68, 'グリーンクリスマス', 'eye', 'xmas_nono', '「はろー! Winter Love ♪」★1 クリア'),
+  E(69, 'パープルフラワー', 'eye', 'xmas_risa', '「はろー! Winter Love ♪」★1 クリア'),
+  E(70, 'アクセントレッド', 'eye', 'xmas_yuu', '「はろー! Winter Love ♪」★1 クリア'),
+  L(71, 'ラブラブパープル', 'eye', 'cute', 50),
+  L(72, 'ミントキャット', 'eye', 'cool', 55),
+  L(73, 'ピンクスフィア', 'eye', 'sexy', 60),
+  L(74, 'ネオンピンク', 'eye', 'pop', 45),
+  L(75, 'キラッキライエロー', 'eye', 'pop', 55),
+  E(76, 'ネオンピンク（ほしもりっちペイントつき）', 'eye', 'tamastar', '20ポイント達成', 20),
+  E(77, 'ピンクハート（ラブリっちペイントつき）', 'eye', 'tamastar', '450ポイント達成', 450),
+  E(78, 'ラブラブピンク（みゃおっちペイントつき）', 'eye', 'tamastar', '「アイカツ！INVITATION」★1 クリア'),
+  E(79, 'ウィングパープル（ほーほっちペイントつき）', 'eye', 'tamastar', '「AIKATSU×AIKATSU！」★1 クリア'),
+  E(80, 'トップスターゴールド（まめっちペイントつき）', 'eye', 'tamastar', '「Angel Snow」★1 クリア'),
+  E(81, 'スペースカラー（まめロボっちペイントつき）', 'eye', 'tamafes', '20ポイント達成', 20),
+  E(82, 'シャイニングレインボー（もんがっちペイントつき）', 'eye', 'tamafes', '450ポイント達成', 450),
+  E(83, 'リフレクトムーン（コズミっちペイントつき）', 'eye', 'tamafes', '「Signalize!」★1 クリア'),
+  E(84, 'ムーンブルー（いるかっちペイントつき）', 'eye', 'tamafes', '「Prism Spiral」★1 クリア'),
+  E(85, 'グリーングラス（くちぱっちペイントつき）', 'eye', 'tamafes', '「Move on now!」★1 クリア'),
+  S(86, 'ハーモニーグラデ（かわずっちペイントつき）', 'eye', 'tamacollab'),
+  S(87, 'ワインシャイン（めんだこっちペイントつき）', 'eye', 'tamacollab'),
+  S(88, 'グレースノウ（みみっちペイントつき）', 'eye', 'tamacollab'),
+  // ---- 2だん かみのいろ（PDF No.25〜）----
+  E(89, 'ミスティックホワイト', 'hcolor', 'tamafes', '100ポイント達成', 100),
+  E(90, 'ピンクブラウン', 'hcolor', 'tamastar', '1000ポイント達成', 1000),
+  E(91, 'ビタミンイエロー', 'hcolor', 'tamastar', '「AIKATSU×AIKATSU！」★3 クリア'),
+  E(92, 'ディープオーシャン', 'hcolor', 'tamafes', '「Prism Spiral」★3 クリア'),
+  L(93, 'パステルミント', 'hcolor', 'cute', 45),
+  L(94, 'スーパーピンク', 'hcolor', 'pop', 60),
+  L(95, 'コズミックパープル', 'hcolor', 'cool', 60),
+  L(96, 'ダークピンク', 'hcolor', 'sexy', 50),
+  L(97, 'スモーキーハニー', 'hcolor', 'cute', 55),
+  L(98, 'あいいろブルー', 'hcolor', 'cool', 45),
+  E(99, 'チェリーブラウン', 'hcolor', 'xmas_nono', '「Let‘sアイカツ!」★2 クリア'),
+  E(100, 'ヘーゼルブラウン', 'hcolor', 'xmas_risa', '「Passion flower」★2 クリア'),
+  E(101, 'グリーンドロップ', 'hcolor', 'xmas_yuu', '「MY SHOW TIME!」★2 クリア'),
+  // ---- 2だん かみがた（PDF No.38〜）----
+  E(102, 'スウィートウェーブ', 'hstyle', 'tamafes', '「Move on now!」★3 クリア'),
+  E(103, 'ハイシニヨン', 'hstyle', 'tamafes', '1000ポイント達成', 1000),
+  E(104, 'ツノヘアロング', 'hstyle', 'tamastar', '「Angel Snow」★3 クリア'),
+  L(105, 'ツイストツインテール', 'hstyle', 'cute', 60),
+  L(106, 'クールロングウルフ', 'hstyle', 'cool', 50),
+  L(107, 'ナチュラルフィッシュボーン', 'hstyle', 'sexy', 45),
+  L(108, 'エレガンスハーフアップミディ', 'hstyle', 'sexy', 55),
+  L(109, 'ツインおだんご', 'hstyle', 'pop', 50),
+  E(110, 'ハイトップブレイド', 'hstyle', 'xmas_nono', '「We wish you a merry Christmas AIKATSU!ver.」★3 クリア'),
+  E(111, 'ゆるふわハーフアップ', 'hstyle', 'xmas_risa', '「We wish you a merry Christmas AIKATSU!ver.」★3 クリア'),
+  E(112, 'カジュアルショート', 'hstyle', 'xmas_yuu', '「We wish you a merry Christmas AIKATSU!ver」★3 クリア'),
 ];
+// 弾（だん）：no はアプリ全体の通し番号（フレンドコードのビットの位置にも使う）、dno はその弾の PDF の番号
+const DANS = [{ dan: 1, from: 1 }, { dan: 2, from: 65 }];
+BASE_PARTS.forEach(p => { const d = DANS.filter(x => p.no >= x.from).pop(); p.dan = d.dan; p.dno = p.no - d.from + 1; });
+const DAN_LIST = DANS.map(d => d.dan);
+const LATEST_DAN = DAN_LIST[DAN_LIST.length - 1];
+CAMPAIGNS.forEach(c => { if (c.dan == null) c.dan = 1; });
 
 // 公式サイト（dcd.aikatsu.com/encore/idol/）の登場キャラクター＆解放条件
 const CHARACTERS = [
@@ -1077,6 +1146,8 @@ function matchNames(text, parts) {
   const byNo = Object.fromEntries(parts.filter(p => p.no != null).map(p => [p.no, p]));
   const add = (p, note) => { if (seen.has(p.id)) return; seen.add(p.id); items.push({ id: p.id, note, checked: true }); };
   tokens.forEach(t => {
+    const md = t.normalize('NFKC').match(/^(\d)\s*(?:だん|弾|-|ー)\s*(?:no\.?|#)?\s*(\d{1,3})$/i);
+    if (md) { const p = parts.find(x => x.dan === +md[1] && x.dno === +md[2]); if (p) { add(p, `「${t}」→ ${md[1]}だん No.${md[2]}`); return; } }
     const m = t.normalize('NFKC').match(/^(?:no\.?|#)?\s*(\d{1,3})$/i);
     if (m && byNo[+m[1]]) { add(byNo[+m[1]], `「${t}」→ No.${m[1]}`); return; }
     const nt = norm(t);
@@ -1928,7 +1999,8 @@ const PI_COLOR_WORDS = {
   'グレー': '#a4a0ad', 'グレイ': '#a4a0ad', 'アッシュ': '#98a0ab', 'シルバー': '#c4c7d0',
   'ホワイト': '#f6f2ec', 'きなり': '#f2e8d2', 'ミルキー': '#fbefe8', 'ミルク': '#fbefe8', 'パール': '#eceff8',
   'ブラウン': '#a0673f', 'ヘーゼル': '#9a7a3c', 'ベージュ': '#d9bf98', 'ミルクティー': '#c9a382', 'チョコ': '#7a4a32', 'モカ': '#a07a5f', 'ココア': '#8a5a44',
-  'オパール': 'opal',
+  'ワイン': '#a3324f', 'オーシャン': '#2e7fb0', 'あいいろ': '#2f5d8c', 'コズミック': '#7b5be0', 'スペース': '#4b4fae',
+  'オパール': 'opal', 'レインボー': 'opal',
 };
 const PI_WORDS = Object.keys(PI_COLOR_WORDS).sort((a, b) => b.length - a.length);
 const piRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -1959,24 +2031,24 @@ function partLook(p) {
   let stops = null;
   if (opal) stops = ['#ffe1f0', '#dfe6ff', '#d9f8ec', '#fff1c9'];
   else if (main) {
-    const m = pastel ? piMix(main, '#ffffff', .35) : main;
+    const m = pastel ? piMix(main, '#ffffff', .35) : has(/ダーク|ディープ/) ? piMix(main, '#2a1830', .3) : main;
     stops = accent ? [piMix(accent, '#ffffff', .12), piMix(accent, m, .5), m] : [piMix(m, '#ffffff', .55), m, piMix(m, '#3a2540', .14)];
   }
   const look = {
     stops, neon, opal,
-    sparkle: opal || neon || has(/キラ|マジック|スフィア|グラス|パール|ラメ|スター|ほし|星|ピュア/),
+    sparkle: opal || neon || has(/キラ|マジック|スフィア|グラス|パール|ラメ|スター|ほし|星|ピュア|シャイ|ディスコ|リフレクト/),
     gloss: has(/スフィア|グラス|ガラス|ビー玉/),
   };
   if (p.cat === 'hstyle') {
-    const tail = has(/ツイン/) ? 'twin' : has(/サイドテール/) ? 'side' : has(/ポニー/) ? 'pony' : null;
-    const bun = has(/サイドおだんご|サイドシニヨン/) ? 'side' : has(/ダウンシニヨン|ダウンおだんご|シニヨン/) ? 'low' : has(/おだんご|おだんごヘア|おまんじゅう/) ? 'top' : null;
+    const tail = has(/ツイン(?!おだんご)/) ? 'twin' : has(/サイドテール/) ? 'side' : has(/ポニー/) ? 'pony' : null;
+    const bun = has(/サイドおだんご|サイドシニヨン|ツインおだんご/) ? 'side' : has(/ハイシニヨン|トップシニヨン/) ? 'top' : has(/ダウンシニヨン|ダウンおだんご|シニヨン/) ? 'low' : has(/おだんご|おだんごヘア|おまんじゅう/) ? 'top' : null;
     const len = has(/ロング/) ? 'long' : has(/ミディ|ミディアム|セミロング/) ? 'medium' : has(/ボブ|マッシュ/) ? 'bob' : has(/ショート/) ? 'short' : 'medium';
     look.hair = {
       base: tail || bun ? 'tied' : len,
       tail, bun, tailLong: has(/ロング/),
-      wave: has(/ウェーブ|まき|カール|くるり|パーマ|ふわくる|ゆるふわ|マカロン/),
-      braid: has(/あみこみ|フィッシュボーン|みつあみ|三つ編み/),
-      mesh: has(/メッシュ/), twotone: has(/ツートン/), cat: has(/ネコみみ|ねこみみ|猫耳|ネコミミ/), patsun: has(/ぱっつん|パッツン/),
+      wave: has(/ウェーブ|まき|カール|くるり|パーマ|ふわくる|ゆるふわ|マカロン|ツイスト/),
+      braid: has(/あみこみ|フィッシュボーン|みつあみ|三つ編み|ブレイド/),
+      mesh: has(/メッシュ/), twotone: has(/ツートン/), cat: has(/ネコみみ|ねこみみ|猫耳|ネコミミ|ツノ/), patsun: has(/ぱっつん|パッツン/),
     };
   }
   if (p.cat === 'eye' || p.cat === 'lens') {
@@ -2256,7 +2328,7 @@ function PartPicker({ parts, exclude, onPick, placeholder }) {
   const [q, setQ] = useState('');
   const nq = norm(q);
   const hits = nq
-    ? parts.filter(p => !(exclude && exclude.has(p.id)) && (norm(p.name).includes(nq) || String(p.no) === q.trim())).slice(0, 8)
+    ? parts.filter(p => !(exclude && exclude.has(p.id)) && (norm(p.name).includes(nq) || String(p.no) === q.trim() || (p.dan && `${p.dan}-${p.dno}` === q.trim().normalize('NFKC')))).slice(0, 8)
     : [];
   return (
     <div className="picker">
@@ -2385,11 +2457,14 @@ function PartCard({ p, own, onToggle, onDelete }) {
   return (
     <div className={'part' + (own ? ' owned' : '')} role="button" tabIndex={0} aria-pressed={own}
       aria-label={`${p.name}${own ? '（所持済み）' : '（未所持）'}`} onClick={() => onToggle(p.id)} onKeyDown={onKey}>
-      <span className={'no' + (p.custom ? ' custom' : '')}>{p.custom ? '★' : p.no}</span>
+      <span className={'no' + (p.custom ? ' custom' : '')}>{p.custom ? '★' : (p.dno ?? p.no)}</span>
       <PartVisual p={p} />
       <span className="pc-body">
         <span className="pc-name">{p.name}</span>
-        <span className="mtag" style={{ '--c': tag.color }}>{tag.label}</span>
+        <span className="pc-tags">
+          <span className="mtag" style={{ '--c': tag.color }}>{tag.label}</span>
+          {p.dan && <span className={'dtag' + (p.dan === LATEST_DAN ? ' new' : '')}>{p.dan}だん</span>}
+        </span>
         <span className="pc-cond">{p.condText}</span>
         {p.custom && onDelete && (
           <span className="pc-actions" onClick={e => e.stopPropagation()}>
@@ -2684,6 +2759,7 @@ function PartsView({ parts, owned, actions, notify, profile, goTab }) {
   const [cat, setCat] = usePersist('parts:cat', 'all');
   const [status, setStatus] = usePersist('parts:status', 'all');
   const [method, setMethod] = usePersist('parts:method', 'all');
+  const [dan, setDan] = usePersist('parts:dan', 'all');
   const [q, setQ] = useState('');
   const [showAdd, setShowAdd] = useState(false);
 
@@ -2694,7 +2770,8 @@ function PartsView({ parts, owned, actions, notify, profile, goTab }) {
     (curCat === 'all' || p.cat === curCat) &&
     (status === 'all' || (status === 'owned' ? !!owned[p.id] : !owned[p.id])) &&
     (method === 'all' || (method === 'custom' ? !!p.custom : methodKey(p) === method)) &&
-    (!nq || norm(`${p.name} ${p.condText} ${catLabel(p.cat)} ${p.no ?? ''}`).includes(nq)));
+    (dan === 'all' || p.dan === +dan) &&
+    (!nq || norm(`${p.name} ${p.condText} ${catLabel(p.cat)} ${p.dan ? `${p.dan}だん ${p.dan}-${p.dno}` : ''}`).includes(nq)));
   const haveInList = list.filter(p => owned[p.id]).length;
   const countFor = id => {
     const ps = id === 'all' ? parts : parts.filter(p => p.cat === id);
@@ -2720,6 +2797,11 @@ function PartsView({ parts, owned, actions, notify, profile, goTab }) {
           <div className="seg" role="group" aria-label="所持状態">
             {[['all', 'すべて'], ['owned', '所持済み'], ['unowned', '未所持']].map(([id, label]) => (
               <button key={id} className={status === id ? 'on' : ''} onClick={() => setStatus(id)} aria-pressed={status === id}>{label}</button>
+            ))}
+          </div>
+          <div className="seg" role="group" aria-label="弾（だん）">
+            {[['all', 'ぜんぶの弾'], ...DAN_LIST.map(d => [String(d), `${d}だん`])].map(([id, label]) => (
+              <button key={id} className={dan === id ? 'on' : ''} onClick={() => setDan(id)} aria-pressed={dan === id}>{label}</button>
             ))}
           </div>
         </div>
@@ -2977,7 +3059,7 @@ function ManualText({ parts, partsById, owned, actions, notify }) {
   const addId = id => setItems(it => (it.some(x => x.id === id) ? it.map(x => (x.id === id ? { ...x, checked: true } : x)) : [...it, { id, note: '候補から追加', checked: true }]));
   return (
     <div className="card pad">
-      <p className="hint">持っているパーツ名を、改行・カンマ（,）・読点（、）区切りで入力してね。番号（例：12、No.39）でもOK。ひらがな・カタカナの違いや「ー」の有無はゆるく照合します。</p>
+      <p className="hint">持っているパーツ名を、改行・カンマ（,）・読点（、）区切りで入力してね。番号（例：12、No.39）でもOK（数字だけは1だんの番号。2だんは「2-1」のように書いてね）。ひらがな・カタカナの違いや「ー」の有無はゆるく照合します。</p>
       <textarea className="textarea" value={text} onChange={e => setText(e.target.value)}
         placeholder={'例）\nマリンブルー\nナチュラルボブ、ふわくるボブ\nパステルブルー, 39'} />
       <div className="row end" style={{ marginTop: 8 }}>
@@ -3044,12 +3126,21 @@ function LevelInput({ parts, owned, actions, notify }) {
 
 function PointInput({ parts, owned, actions, notify }) {
   const [pt, setPt] = usePersist('reg:points', '');
-  const ptParts = parts.filter(p => p.pts).sort((a, b) => a.pts - b.pts);
+  // ポイント報酬のあるイベント（新しい弾から）
+  const ptCamps = CAMPAIGNS.filter(c => parts.some(p => p.pts && p.campaign === c.id)).sort((a, b) => (b.dan || 1) - (a.dan || 1));
+  const [ev, setEv] = usePersist('reg:points:ev', ptCamps[0]?.id || 'hajimaru');
+  const curEv = ptCamps.some(c => c.id === ev) ? ev : ptCamps[0]?.id;
+  const ptParts = parts.filter(p => p.pts && p.campaign === curEv).sort((a, b) => a.pts - b.pts);
   const targets = ptParts.filter(p => Number(pt) >= p.pts);
   const newOnes = targets.filter(p => !owned[p.id]);
   return (
     <div className="card pad">
-      <p className="hint">「はじまるよ♪アイカツ！アンコール」で集めたイベントポイントを入れてね。</p>
+      <p className="hint">イベントをえらんで、そのイベントで集めたポイントを入れてね。</p>
+      <div className="scroll-x" style={{ paddingBottom: 6 }} role="group" aria-label="イベント">
+        {ptCamps.map(c => (
+          <button key={c.id} type="button" className={'mchip' + (curEv === c.id ? ' on' : '')} style={{ '--c': 'var(--event)' }} aria-pressed={curEv === c.id} onClick={() => setEv(c.id)}>{c.name}</button>
+        ))}
+      </div>
       <label className="field">
         <span>イベントポイント</span>
         <input className="input" type="number" inputMode="numeric" min="0" value={pt} onChange={e => setPt(e.target.value)} placeholder="例：500" />
@@ -3207,8 +3298,9 @@ function AddEventForm({ parts, onAdd }) {
 
 function EventsView({ parts, owned, state, campaigns, actions, notify }) {
   const rewardsOf = c => parts.filter(p => p.campaign === c.id || (c.rewardIds || []).includes(p.id));
-  const events = campaigns.filter(c => c.kind !== 'stamp');
-  const stamps = campaigns.filter(c => c.kind === 'stamp');
+  const byDan = (a, b) => (b.dan || 0) - (a.dan || 0); // 新しい弾を上に（自分で追加したものは下）
+  const events = campaigns.filter(c => c.kind !== 'stamp').sort(byDan);
+  const stamps = campaigns.filter(c => c.kind === 'stamp').sort(byDan);
   const joined = campaigns.filter(c => state.events[c.id]).length;
   const card = c => <CampaignCard key={c.id} c={c} rewards={rewardsOf(c)} joined={!!state.events[c.id]} owned={owned} actions={actions} notify={notify} />;
   return (
@@ -5959,7 +6051,7 @@ function AboutSection({ onOpenGuide }) {
     <div className="card pad about">
       <div className="about-name"><b>マイキャラパーツ手帳</b><span className="about-ver">{APP_RELEASE}</span></div>
       <p className="about-note">※本アプリは『アイカツ！アンコール』の非公式ファンツールです。株式会社バンダイおよび関連企業・公式サイトとは一切関係ありません。アプリ内で使用している画像は、利用者ご自身が端末に保存・作成した画像のみを取り扱う仕組みになっています。</p>
-      <p className="hint" style={{ margin: '0 0 10px' }}>パーツデータ：「もらえるマイキャラパーツいちらん」アイカツ！アンコール1だん より（全{BASE_PARTS.length}種）</p>
+      <p className="hint" style={{ margin: '0 0 10px' }}>パーツデータ：「もらえるマイキャラパーツいちらん」アイカツ！アンコール1だん・2だん より（全{BASE_PARTS.length}種）</p>
       {CREATOR_X_URL && (
         <p className="about-row">制作者：<a href={CREATOR_X_URL} target="_blank" rel="noopener noreferrer">𝕏（旧Twitter）で見る ↗</a></p>
       )}
