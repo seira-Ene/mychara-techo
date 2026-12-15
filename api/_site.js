@@ -1,9 +1,10 @@
-// サイト全体のお知らせ（メンテナンス／アップデート予告）と「よくある質問」をデータベースに置くための共通部品。
+// サイト全体のお知らせ（メンテナンス／アップデート予告／新機能のお知らせ）と「よくある質問」をデータベースに置くための共通部品。
 // 管理者メニューのボタンで書きかえ（api/inbox.js の site-set）、みんなのアプリが api/site.js で読む。再デプロイ不要。
 const { str } = require('./_lib');
 
 const SITE_KEY = 'site:config';
-const NOTICE_MODES = ['normal', 'maintenance', 'update'];
+const NOTICE_MODES = ['normal', 'maintenance', 'update', 'feature'];
+const NOTICE_TABS = ['parts', 'register', 'events', 'chars', 'friends', 'titles', 'backup']; // index.html の NOTICE_TABS と同じ
 const LIMITABLE = ['ai', 'tryon', 'friendcard']; // index.html の LIMITABLE と同じ id
 
 // 改行はそのまま残す（str() は前後の空白を削るだけ）
@@ -15,6 +16,8 @@ function sanitizeNotice(n) {
     title: str(n.title, 60),
     message: str(n.message, 600),
     until: str(n.until, 40),
+    items: Array.isArray(n.items) ? n.items.map(x => str(x, 60)).filter(Boolean).slice(0, 8) : [],
+    tab: NOTICE_TABS.includes(n.tab) ? n.tab : '',
     limits: Array.isArray(n.limits) ? [...new Set(n.limits.filter(x => LIMITABLE.includes(x)))] : [],
     updatedAt: new Date().toISOString(),
   };

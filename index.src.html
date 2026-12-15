@@ -392,6 +392,10 @@ button.mini-chip:hover{border-color:var(--pink)}
 .notice-banner{position:relative;margin:0 0 12px;padding:12px 40px 12px 14px;border-radius:18px;border:2px solid;font-size:14px;line-height:1.55;box-shadow:var(--shadow)}
 .notice-banner.maintenance{background:#fff3e0;border-color:#ffb74d;color:#7a4300}
 .notice-banner.update{background:linear-gradient(135deg,var(--pink-soft),var(--lav-soft));border-color:var(--pink);color:var(--text)}
+.notice-banner.feature{background:linear-gradient(135deg,var(--mint-soft),var(--lav-soft));border-color:var(--mint);color:var(--text)}
+.notice-items{margin:6px 0 0;padding-left:1.3em;font-weight:700}
+.notice-items li{margin:2px 0}
+.notice-go{margin-top:8px}
 .notice-banner.test-only{background:var(--surface2);border-color:var(--border-strong);color:var(--muted);font-weight:700;padding-right:14px}
 :root[data-theme="dark"] .notice-banner.maintenance{background:#4a3018;color:#ffd9a8;border-color:#a8692a}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .notice-banner.maintenance{background:#4a3018;color:#ffd9a8;border-color:#a8692a}}
@@ -408,6 +412,7 @@ button.mini-chip:hover{border-color:var(--pink)}
 .live-box{padding:12px 14px;border-radius:16px;border:2px solid var(--border-strong);background:var(--surface2);font-size:14px}
 .live-box.maintenance{border-color:#ffb74d;background:#fff3e0;color:#7a4300}
 .live-box.update{border-color:var(--pink)}
+.live-box.feature{border-color:var(--mint)}
 :root[data-theme="dark"] .live-box.maintenance{background:#4a3018;color:#ffd9a8;border-color:#a8692a}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .live-box.maintenance{background:#4a3018;color:#ffd9a8;border-color:#a8692a}}
 .notice-close{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:none;background:rgba(0,0,0,.08);font-size:16px;line-height:1;color:inherit}
@@ -735,7 +740,7 @@ const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
 const APP_BUILD = '2026.12.15'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
-const APP_RELEASE = 'v1.10.0';
+const APP_RELEASE = 'v1.11.0';
 // 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
 // いまは出さない（false）。true にすると、同意のしくみといっしょに出る
 const AI_FEATURES_ENABLED = false;   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
@@ -5024,7 +5029,20 @@ const NOTICE_MODES = [
   { id: 'normal', label: '✅ 通常稼働' },
   { id: 'maintenance', label: '🛠️ メンテナンス中' },
   { id: 'update', label: '🎉 新弾アップデート予告' },
+  { id: 'feature', label: '✨ 新機能のお知らせ' },
 ];
+const NOTICE_ICON = { maintenance: '🛠️', update: '🎉', feature: '✨' };
+const NOTICE_DEFAULT_TITLE = { maintenance: 'ただいまメンテナンス中です', update: 'アップデートのお知らせ', feature: '新しい機能を追加しました' };
+const NOTICE_TABS = ['parts', 'register', 'events', 'chars', 'friends', 'titles', 'backup']; // 「見てみる」で開ける画面（TABS の id）
+const NOTICE_ITEMS_MAX = 8;
+const dismissibleNotice = m => m === 'update' || m === 'feature'; // ×で閉じられるお知らせ
+// 「✨ 新機能のお知らせ」のひな形（管理者メニューのボタンで下書きに入れる。新しい機能を出したらここも書きかえる）
+const FEATURE_TEMPLATE = {
+  mode: 'feature', title: '新しい機能を追加しました',
+  message: 'アイカツ！アンコール 2だんに対応しました♪ いつも使ってくれてありがとう！',
+  items: ['2だんのマイキャラパーツ48個', '公式の称号（1だん・2だん 31種）と弾のしぼりこみ', 'ポーズ（アンコールアピール）の欄', '2だんのアイドル7人', 'テーマカラーの着せ替え'],
+  tab: 'titles', until: '', limits: [],
+};
 const LIMITABLE = [
   { id: 'ai', label: 'スクショのAI読み取り' },
   { id: 'tryon', label: '試着（APIでの画像生成）' },
@@ -5033,8 +5051,10 @@ const LIMITABLE = [
 function sanitizeNotice(n) {
   const s = (v, m) => (typeof v === 'string' ? v.slice(0, m) : '');
   return {
-    mode: ['maintenance', 'update'].includes(n?.mode) ? n.mode : 'normal',
+    mode: ['maintenance', 'update', 'feature'].includes(n?.mode) ? n.mode : 'normal',
     title: s(n?.title, 60), message: s(n?.message, 600), until: s(n?.until, 40),
+    items: Array.isArray(n?.items) ? n.items.filter(x => typeof x === 'string').map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, NOTICE_ITEMS_MAX) : [],
+    tab: NOTICE_TABS.includes(n?.tab) ? n.tab : '',
     limits: Array.isArray(n?.limits) ? n.limits.filter(x => LIMITABLE.some(l => l.id === x)) : [],
     updatedAt: s(n?.updatedAt, 40),
   };
@@ -5455,7 +5475,7 @@ function ContactSection({ state, parts, notify, onSent }) {
 }
 
 /* ---------- お知らせバナー・よくある質問・管理者メニュー（画面） ---------- */
-function SiteNoticeBanner({ notice, test, onClose }) {
+function SiteNoticeBanner({ notice, test, onClose, onGo }) {
   if (!notice || notice.mode === 'normal') {
     return test ? <div className="notice-banner test-only" role="status">🧪 テスト表示：通常稼働（本番ではバナーは出ません）</div> : null;
   }
@@ -5463,10 +5483,16 @@ function SiteNoticeBanner({ notice, test, onClose }) {
   return (
     <div className={'notice-banner ' + m} role="status">
       {test && <div className="notice-test">🧪 テスト表示（本番の設定ではありません）</div>}
-      <div className="notice-title">{m === 'maintenance' ? '🛠️ ' : '🎉 '}{notice.title || (m === 'maintenance' ? 'ただいまメンテナンス中です' : 'アップデートのお知らせ')}</div>
+      <div className="notice-title">{NOTICE_ICON[m] || '🎉'} {notice.title || NOTICE_DEFAULT_TITLE[m] || ''}</div>
       {notice.message && <div className="notice-msg">{notice.message}</div>}
-      {notice.until && <div className="notice-until">{m === 'maintenance' ? '終了予定' : '予定'}：{fmtLocal(notice.until)}</div>}
+      {m !== 'maintenance' && notice.items && notice.items.length > 0 && (
+        <ul className="notice-items">{notice.items.map((x, i) => <li key={i}>{x}</li>)}</ul>
+      )}
+      {notice.until && <div className="notice-until">{m === 'maintenance' ? '終了予定' : m === 'feature' ? '追加日' : '予定'}：{fmtLocal(notice.until)}</div>}
       {m === 'maintenance' && notice.limits.length > 0 && <div className="notice-limits">一時的に使えない機能：{notice.limits.map(limitLabel).join('、')}</div>}
+      {m === 'feature' && notice.tab && (
+        <button type="button" className="btn primary sm notice-go" onClick={() => onGo && onGo(notice.tab)}>✨ さっそく見てみる（{(TABS.find(t => t.id === notice.tab) || {}).label || ''}）</button>
+      )}
       {onClose && <button type="button" className="notice-close" onClick={onClose} aria-label="お知らせを閉じる">×</button>}
     </div>
   );
@@ -5500,7 +5526,7 @@ function LiveNoticeBox({ adminCode, draft, notify }) {
   };
   // 下で「メンテナンス中」の文面を作っていればそれを使い、なければ決まりの文面で始める
   const mtNotice = draft.mode === 'maintenance' ? draft : { mode: 'maintenance', title: '', message: '', until: '', limits: [] };
-  const label = live.mode === 'maintenance' ? '🛠️ メンテナンス中' : live.mode === 'update' ? '🎉 アップデート予告を表示中' : '✅ 通常稼働（バナーなし）';
+  const label = live.mode === 'maintenance' ? '🛠️ メンテナンス中' : live.mode === 'update' ? '🎉 アップデート予告を表示中' : live.mode === 'feature' ? '✨ 新機能のお知らせを表示中' : '✅ 通常稼働（バナーなし）';
   return (
     <div className={'live-box ' + live.mode}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -5540,15 +5566,36 @@ function AdminNoticePanel({ notice, setNotice, notify, adminCode }) {
       <div className="freq" role="group" aria-label="稼働状態">
         {NOTICE_MODES.map(m => <button type="button" key={m.id} className={n.mode === m.id ? 'on' : ''} aria-pressed={n.mode === m.id} onClick={() => set({ mode: m.id })}>{m.label}</button>)}
       </div>
+      {n.mode === 'feature' && (
+        <div className="row" style={{ marginTop: 8 }}>
+          <ConfirmButton label="📝 いまの追加機能でひな形を入れる" confirmLabel="入れる" question="いまの下書きを置きかえる？"
+            onConfirm={() => { setNotice({ ...FEATURE_TEMPLATE }); notify('ひな形を入れました。書きかえて使ってね'); }} />
+        </div>
+      )}
       {n.mode !== 'normal' && (
         <>
           <label className="field" style={{ marginTop: 10 }}><span>見出し</span>
-            <input className="input" maxLength={60} value={n.title} onChange={e => set({ title: e.target.value })} placeholder={n.mode === 'maintenance' ? 'ただいまメンテナンス中です' : '新弾アップデートのお知らせ'} />
+            <input className="input" maxLength={60} value={n.title} onChange={e => set({ title: e.target.value })} placeholder={n.mode === 'maintenance' ? 'ただいまメンテナンス中です' : n.mode === 'feature' ? '新しい機能を追加しました' : '新弾アップデートのお知らせ'} />
           </label>
           <label className="field"><span>{n.mode === 'maintenance' ? 'メンテナンスの理由・お知らせ文' : 'お知らせ文'}</span>
             <textarea className="textarea" style={{ minHeight: 80 }} maxLength={600} value={n.message} onChange={e => set({ message: e.target.value })} />
           </label>
-          <label className="field"><span>{n.mode === 'maintenance' ? '終了予定' : '予定日時'}（任意）</span>
+          {n.mode !== 'maintenance' && (
+            <label className="field"><span>{n.mode === 'feature' ? '追加した機能' : 'アップデートの内容'}（任意・1行に1つ・{NOTICE_ITEMS_MAX}個まで）</span>
+              <textarea className="textarea" style={{ minHeight: 90 }} value={(notice.itemsText ?? n.items.join('\n'))}
+                onChange={e => { const t = e.target.value; setNotice({ ...n, itemsText: t, items: t.split('\n').map(x => x.trim()).filter(Boolean).slice(0, NOTICE_ITEMS_MAX) }); }}
+                placeholder={'例：\nテーマカラーの着せ替え\nポーズ（アンコールアピール）の欄'} aria-label="追加した機能（1行に1つ）" />
+            </label>
+          )}
+          {n.mode === 'feature' && (
+            <label className="field"><span>「さっそく見てみる」で開く画面（任意）</span>
+              <select className="input" value={n.tab} onChange={e => set({ tab: e.target.value })}>
+                <option value="">（ボタンを出さない）</option>
+                {TABS.filter(t => NOTICE_TABS.includes(t.id)).map(t => <option key={t.id} value={t.id}>{t.icon} {t.label}</option>)}
+              </select>
+            </label>
+          )}
+          <label className="field"><span>{n.mode === 'maintenance' ? '終了予定' : n.mode === 'feature' ? '追加日' : '予定日時'}（任意）</span>
             <input className="input" type="datetime-local" value={n.until} onChange={e => set({ until: e.target.value })} />
           </label>
           {n.mode === 'maintenance' && (
@@ -8370,9 +8417,10 @@ function App({ termsConsent, lockCtl, firstGuide }) {
 
   return (
     <div className="app">
-      {!(ACTIVE_NOTICE.mode === 'update' && noticeDismissed === `${ACTIVE_NOTICE.updatedAt}|${ACTIVE_NOTICE.title}`) && (
+      {!(dismissibleNotice(ACTIVE_NOTICE.mode) && noticeDismissed === `${ACTIVE_NOTICE.updatedAt}|${ACTIVE_NOTICE.title}`) && (
         <SiteNoticeBanner notice={ACTIVE_NOTICE}
-          onClose={ACTIVE_NOTICE.mode === 'update' ? () => setNoticeDismissed(`${ACTIVE_NOTICE.updatedAt}|${ACTIVE_NOTICE.title}`) : null} />
+          onGo={t => { setTab(t); try { window.scrollTo({ top: 0 }); } catch (e) {} }}
+          onClose={dismissibleNotice(ACTIVE_NOTICE.mode) ? () => setNoticeDismissed(`${ACTIVE_NOTICE.updatedAt}|${ACTIVE_NOTICE.title}`) : null} />
       )}
       {unseenReplies > 0 && (
         <button type="button" className="reply-banner" onClick={openReplies}>
