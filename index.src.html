@@ -801,6 +801,13 @@ const fmtFid = f => `${f.slice(0, 4)}-${f.slice(4)}`;
 // 共有リンク：…/#f=MCT1.…（フレンドコード）または …/#fid=XXXXXXXX（フレンドID）
 const SHARE_HASH_RE = /MCT1\.|[#&]fid=/;
 const CONTACT_API_ENABLED = typeof window !== 'undefined' && !(window.claude && typeof window.claude.use === 'function') && /^https?:$/.test(location.protocol);
+/* ---- 📈 Google アナリティクス（任意） ----
+ * 測定ID（G-…）を入れると、公開サイト（GA_HOSTS）で利用規約に同意したあとに読みこむ。空なら何もしない（利用規約の段落も出ない）。
+ * 「📊 利用状況の集計に協力する」を OFF にした端末では読みこまない／止める。 */
+const GA_MEASUREMENT_ID = '';
+const GA_ID_SET = /^G-[A-Z0-9]{4,16}$/.test(GA_MEASUREMENT_ID);
+const GA_HOSTS = ['mychara-techo.vercel.app'];
+const GA_ENABLED = GA_ID_SET && CONTACT_API_ENABLED && (GA_HOSTS.includes(location.hostname) || window.__mctGaTest === true);
 
 /* ---- 管理者コード ----
  * 公開サイトはだれでもソースを見られるので、コードそのものではなく SHA-256 のハッシュだけを置く。
@@ -4875,7 +4882,7 @@ function FriendsView({ state, parts, actions, notify, goTab, pendingCode, clearP
 /* ---------- 利用規約・プライバシーポリシー ----------
  * 文面を変えたら TERMS_VERSION を新しい日付にする → 全員に同意画面がもう一度出る
  */
-const TERMS_VERSION = '2026-12-11-1'; // 規約の版（文面を変えたら上げる）
+const TERMS_VERSION = GA_ID_SET ? '2026-12-18-1' : '2026-12-11-1'; // 規約の版（文面を変えたら上げる。Google アナリティクスの測定IDを入れると段落が増えるので版も変わる）
 const TERMS_KEY = `${STORAGE_KEY}:terms`; // { version, agreedAt }（記録本体とは別に、この端末にだけ保存）
 const TERMS_SECTIONS = [
   { h: '1. このアプリについて（非公式のファンアプリです）', p: [
@@ -4898,6 +4905,7 @@ const TERMS_SECTIONS = [
     'フレンドタブで「🆔 フレンドIDを発行する」を使ったときだけ、フレンドカードの文字の内容（マイキャラ名と、公開設定でONにした項目：ひとこと・称号・所持パーツ・解放キャラ数）が、同じデータベースに保存されます。マイキャラ画像は保存しません。保存した内容は、そのフレンドIDを知っている人なら誰でも見られます。カードを変えると、保存されている内容も自動で新しくなります。フレンドIDはいつでも削除でき、更新も受け取りもないまま180日たつと自動で消えます。運営者は、不適切な内容の報告があったときなどに、フレンドIDを削除することがあります。',
     'いたずらや連続送信を防ぐため、送信元のIPアドレスを、元に戻せない形に変えて一時的に回数の数えに使うことがあります（IPアドレスそのものは保存しません）。簡易診断情報には、APIキー・名前・メモ・フレンドや称号の名前は入りません。',
     '本アプリを開いたときと、一部の機能（シェア画面・フレンドぼしゅう画面・おすすめの表示など）を使ったときに、利用状況を数えるため、次の情報だけを運営者のデータベースに送ります：はじめて開いたかどうか、どこから開いたか（X・LINE・検索などのサイトの種類だけ。ページのURLは送りません）、フレンドのリンクから開いたかどうか（フレンドIDは送りません）、端末の種類（iPhone・Android・パソコンなど）、使った機能の名前。これらは日ごとの回数として足し合わせて保存し、誰が使ったかがわかる形では保存しません。人数を数えるために、IPアドレスを日ごとに変わる元に戻せない形に変えて使いますが、IPアドレスそのものは保存しません。集計は約400日で自動で消えます。「⚙️ 設定」タブの「📊 利用状況の集計に協力する」で、いつでもやめられます。',
+    ...(GA_ID_SET ? ['アクセス解析のため、Google LLC の「Google アナリティクス」を使っています。本アプリを開いたとき、画面（タブ）を切りかえたとき、一部の機能を使ったときに、Cookie などを使って、ページの情報（本アプリのURLとタブの名前だけ。フレンドのリンクの中身は送りません）、来たところのサイト、端末・ブラウザの種類、画面の大きさ、おおよその地域、使った機能の名前などが Google に送られます。記録の中身・名前・メモ・フレンドID・画像は送りません。広告のための機能（Google シグナル・広告のカスタマイズ）は使っていません。Google によるデータの扱いは「https://policies.google.com/technologies/partner-sites」をご覧ください。「⚙️ 設定」タブの「📊 利用状況の集計に協力する」をOFFにすると、Google アナリティクスにも送りません。'] : []),
     'ページの配信には Vercel（ホスティングサービス）を、文字のフォントやプログラムの部品の読み込みには外部の配信サービス（Google Fonts、unpkg、cdnjs、jsDelivr）を使っています。ページを開くときの通常の通信の記録（アクセスログ）は、それぞれのサービスの仕組みで扱われます。',
   ] },
   { h: '4. バックアップは利用者の自己責任です', p: [
@@ -4927,7 +4935,7 @@ const TERMS_SECTIONS = [
   { h: '10. サービスの変更・停止', p: [
     '運営者は、予告なく、本アプリの機能の追加・変更・メンテナンス・公開の終了を行うことがあります。',
   ] },
-  { h: '制定日・改定日', p: ['2026年12月7日 制定', '2026年12月7日 改定（アカウント機能の追加）', '2026年12月11日 改定（利用状況の集計の追加）', `規約の版：${TERMS_VERSION}`] },
+  { h: '制定日・改定日', p: ['2026年12月7日 制定', '2026年12月7日 改定（アカウント機能の追加）', '2026年12月11日 改定（利用状況の集計の追加）', ...(GA_ID_SET ? ['2026年12月18日 改定（Google アナリティクスの追加）'] : []), `規約の版：${TERMS_VERSION}`] },
 ];
 function loadTermsConsent() {
   try {
@@ -7763,7 +7771,52 @@ function postStat(body) {
   if (!CONTACT_API_ENABLED || statOff()) return;
   try { fetch(STAT_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch (e) {}
 }
-const statEvent = ev => postStat({ kind: 'ev', ev });
+const statEvent = ev => { postStat({ kind: 'ev', ev }); gaEvent('mct_' + ev); };
+
+// 📈 Google アナリティクス：ページの場所は「サイトのURL＋タブの名前」だけを送る（#f=… #fid=… のフレンドのリンクの中身は送らない）
+const gaPage = tab => location.origin + '/' + (tab || '');
+let gaStarted = false;
+function startGA() {
+  if (!GA_ENABLED || statOff()) return false;
+  window['ga-disable-' + GA_MEASUREMENT_ID] = false;
+  if (gaStarted) return true;
+  gaStarted = true;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  window.gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+  window.gtag('js', new Date());
+  let ref = '';
+  try { ref = document.referrer ? new URL(document.referrer).origin + '/' : ''; } catch (e) {}
+  window.gtag('config', GA_MEASUREMENT_ID, {
+    send_page_view: false, page_location: gaPage(''), page_referrer: ref,
+    allow_google_signals: false, allow_ad_personalization_signals: false,
+  });
+  try {
+    const sc = document.createElement('script');
+    sc.async = true; sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_MEASUREMENT_ID);
+    document.head.appendChild(sc);
+  } catch (e) {}
+  return true;
+}
+function stopGA() {
+  if (!GA_ID_SET) return;
+  window['ga-disable-' + GA_MEASUREMENT_ID] = true;
+  // Google アナリティクスの Cookie（_ga・_ga_…）も消す
+  try {
+    const host = location.hostname, doms = ['', host, '.' + host];
+    document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => /^_ga(_|$)/.test(n))
+      .forEach(n => doms.forEach(d => { document.cookie = n + '=; Max-Age=0; path=/' + (d ? '; domain=' + d : ''); }));
+  } catch (e) {}
+}
+function gaEvent(name, params) {
+  if (!gaStarted || statOff() || typeof window.gtag !== 'function') return;
+  try { window.gtag('event', name, { page_location: gaPage(gaTab), ...(params || {}) }); } catch (e) {}
+}
+let gaTab = '';
+function gaPageView(tab, title) {
+  gaTab = tab;
+  gaEvent('page_view', { page_location: gaPage(tab), page_title: title ? title + '｜マイキャラパーツ手帳' : document.title });
+}
 // どこから来たか（サイトの種類だけ）
 function statRef() {
   const ua = navigator.userAgent || '';
@@ -7798,10 +7851,10 @@ function StatSetting({ admin }) {
       <span>
         <b>{admin ? 'この端末の利用も数える' : '📊 利用状況の集計に協力する'}</b>
         <small>{admin ? 'OFFにすると、自分で開いた回数が集計に入りません（設定タブのスイッチと同じです）'
-          : 'アプリを開いた回数・来たところ（X・LINE などの種類だけ）・端末の種類・使った機能の数だけを送ります。記録の中身や名前は送りません'}</small>
+          : 'アプリを開いた回数・来たところ（X・LINE などの種類だけ）・端末の種類・使った機能の数だけを送ります。記録の中身や名前は送りません' + (GA_ENABLED ? '。Google アナリティクス（アクセス解析）も、このスイッチで止められます' : '')}</small>
       </span>
       <input id={admin ? 'stat-on-admin' : 'stat-on'} type="checkbox" role="switch" className="switch-input" checked={on} aria-checked={on}
-        onChange={e => { const v = e.target.checked; try { if (v) localStorage.removeItem(STAT_OFF_KEY); else localStorage.setItem(STAT_OFF_KEY, '1'); } catch (er) {} setOn(v); }} />
+        onChange={e => { const v = e.target.checked; try { if (v) localStorage.removeItem(STAT_OFF_KEY); else localStorage.setItem(STAT_OFF_KEY, '1'); } catch (er) {} if (v) startGA(); else stopGA(); setOn(v); }} />
       <span className={'switch' + (on ? ' on' : '')} aria-hidden="true"><i /></span>
       <em className={'switch-state' + (on ? '' : ' off')}>{on ? '協力する' : 'しない'}</em>
     </label>
@@ -8376,7 +8429,7 @@ function App({ termsConsent, lockCtl, firstGuide }) {
   const [shareOpen, setShareOpen] = useState(false); // 📣 SNSでシェア
   useEffect(() => { countPromoOpen(); }, []); // 💡 おすすめ用に、開いた回数を数える（端末の中だけ）
   const firstHash = useRef(null); if (firstHash.current === null) { try { firstHash.current = location.hash || ''; } catch (e) { firstHash.current = ''; } }
-  useEffect(() => { countStatOpen(!!firstGuide, firstHash.current); }, []); // 📊 利用状況の集計（設定でやめられる）
+  useEffect(() => { countStatOpen(!!firstGuide, firstHash.current); startGA(); }, []); // 📊 利用状況の集計・📈 Google アナリティクス（設定でやめられる）
   const [tab, setTab] = usePersist('tab', 'parts');
   const [theme, setTheme] = usePersist('theme', 'auto');
   const [toast, setToast] = useState(null);
@@ -8561,6 +8614,7 @@ function App({ termsConsent, lockCtl, firstGuide }) {
 
   const common = { parts, partsById, owned: state.owned, actions, notify };
   const curTab = TABS.some(t => t.id === tab) ? tab : 'parts';
+  useEffect(() => { gaPageView(curTab, TABS.find(t => t.id === curTab)?.label); }, [curTab]);
 
   return (
     <div className="app">
