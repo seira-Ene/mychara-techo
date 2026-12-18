@@ -4,7 +4,7 @@ const { str } = require('./_lib');
 
 const SITE_KEY = 'site:config';
 const NOTICE_MODES = ['normal', 'maintenance', 'update', 'feature'];
-const NOTICE_TABS = ['parts', 'register', 'events', 'chars', 'friends', 'titles', 'backup']; // index.html の NOTICE_TABS と同じ
+const NOTICE_TABS = ['parts', 'events', 'chars', 'titles', 'poses', 'friends', 'backup', 'register']; // index.html の NOTICE_TABS と同じ（'register' は前の版の「とうろく」。アプリがパーツタブに読みかえる）
 const LIMITABLE = ['ai', 'tryon', 'friendcard']; // index.html の LIMITABLE と同じ id
 
 // 改行はそのまま残す（str() は前後の空白を削るだけ）

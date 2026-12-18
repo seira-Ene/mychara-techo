@@ -181,9 +181,31 @@ h1,h2,h3,p{margin:0}
 .pc-tags{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .dtag{font-size:10.5px;font-weight:800;padding:0 7px;border-radius:999px;border:1.5px solid var(--border);color:var(--muted);line-height:1.6}
 .dtag.new{border-color:var(--pink);color:var(--pink-deep)}
-.sec-switch{display:flex;width:100%;margin:0 0 12px}
-.sec-switch button{flex:1 1 0;justify-content:center}
-.sec-switch small{font-weight:600;opacity:.8;margin-left:2px}
+/* 所持を外すときの確認 */
+.unown-box .guide-text b{color:var(--pink-deep)}
+.unown-skip{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 12px;font-size:12.5px;color:var(--muted)}
+.unown-skip input{width:18px;height:18px;accent-color:var(--pink)}
+/* パーツの検索のヒント・タップの説明 */
+.search-hint{margin:6px 2px 0;font-size:12px;color:var(--muted);line-height:1.5}
+.search-hint b{color:var(--text);font-weight:700}
+.search-hint.on{color:var(--pink-deep);font-weight:700}
+.tap-hint{margin:10px 0 10px;padding:8px 12px;border-radius:12px;background:var(--pink-soft);color:var(--pink-deep);font-size:12.5px;line-height:1.5}
+.tap-hint b{font-weight:800}
+/* たたんだ項目（Fold）：見出しのボタン＋中身 */
+.fold{margin:12px 0 0;border:1.5px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.fold-head{width:100%;display:flex;align-items:center;gap:10px;padding:13px 14px;border:none;background:none;color:var(--text);text-align:left;font:inherit;cursor:pointer}
+.fold-head:focus-visible{outline:3px solid var(--pink);outline-offset:-3px}
+.fold-ic{font-size:22px;line-height:1;flex:none}
+.fold-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fold-tt b{font-size:15px;font-weight:800}
+.fold-tt small{font-size:12px;color:var(--muted);font-weight:500;line-height:1.45}
+.fold-badge{align-self:flex-start;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:700;color:var(--pink-deep);background:var(--pink-soft);border-radius:999px;padding:2px 9px}
+.fold-head .chev{flex:none;font-size:11px;color:var(--muted)}
+.fold.open > .fold-head{border-bottom:1.5px dashed var(--border)}
+.fold-body{padding:2px 12px 14px;background:var(--surface2)}
+.fold-body .section-title{font-size:15px;margin:16px 0 8px}
+.fold-body > .section-title:first-child{margin-top:12px}
+.fold-body .card{box-shadow:none}
 .rw-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--surface2)}
 .pv{flex:none;width:64px;height:64px;border-radius:14px;background:#fff;border:1.5px solid var(--border);display:grid;place-items:center;overflow:hidden}
 .pv img{width:100%;height:100%;object-fit:cover;display:block}
@@ -358,6 +380,9 @@ button.mini-chip:hover{border-color:var(--pink)}
 .terms-check input{width:24px;height:24px;flex:none;accent-color:var(--pink)}
 .reply-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:18px;border:2px solid var(--pink);background:linear-gradient(135deg,var(--pink-soft),var(--lav-soft));color:var(--pink-deep);font-weight:800;font-size:14px;text-align:left;box-shadow:var(--shadow);cursor:pointer;animation:fadein .3s}
 .reply-banner b{flex:none}
+.menu-note{margin:0 0 12px;padding:12px 14px;border-radius:18px;border:2px solid var(--pink);background:linear-gradient(135deg,var(--pink-soft),var(--lav-soft));box-shadow:var(--shadow);animation:fadein .3s}
+.menu-note p{margin:0 0 8px;font-size:13px;line-height:1.6}
+.menu-note p b{display:block;color:var(--pink-deep);font-size:14px}
 .my-inq{padding:10px 12px;border-radius:16px;border:2px solid var(--border);background:var(--surface)}
 .my-inq.replied{border-color:var(--pink)}
 .my-inq-preview{margin:4px 0 0;font-size:13px;overflow-wrap:anywhere}
@@ -436,6 +461,18 @@ button.mini-chip:hover{border-color:var(--pink)}
 .guide-num{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);margin:0 0 4px}
 .guide-title{font-size:17px;color:var(--pink-deep);margin:0 0 10px;line-height:1.45}
 .guide-text{font-size:14px;line-height:1.75;margin:0 0 14px;text-align:left}
+/* 📖 ガイド：下のメニューのアイコンを光らせる */
+.tour{position:fixed;inset:0;z-index:1000;animation:guideFade .2s ease}
+.tour-hole{position:fixed;border-radius:16px;border:3px solid #fff;box-shadow:0 0 0 9999px rgba(40,20,45,.62),0 0 18px 4px var(--pink);pointer-events:none;animation:tourPulse 1.4s ease-in-out infinite}
+@keyframes tourPulse{0%,100%{box-shadow:0 0 0 9999px rgba(40,20,45,.62),0 0 10px 2px var(--pink)}50%{box-shadow:0 0 0 9999px rgba(40,20,45,.62),0 0 22px 7px var(--pink)}}
+.tour-box{position:fixed;max-width:none;overflow:visible}
+.tour-box .guide-step{max-height:100%}
+.tour-arrow{position:absolute;bottom:-11px;width:20px;height:20px;margin-left:-10px;background:var(--surface);border-right:2px solid var(--border-strong);border-bottom:2px solid var(--border-strong);transform:rotate(45deg)}
+.tour-theme{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.tour-theme button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.tour-theme button span{font-size:26px;line-height:1}
+.tour-theme button.on{border-color:var(--pink);background:var(--pink-soft);color:var(--pink-deep);box-shadow:0 0 0 3px var(--pink-soft)}
+@media (prefers-reduced-motion:reduce){.tour-hole{animation:none}}
 /* ☁️ アカウント */
 .sync-box{max-width:420px;text-align:left}
 .sync-box .guide-kicker,.sync-box .guide-title{text-align:center}
@@ -710,7 +747,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
 <!-- EXTRA_ASSETS -->
 <script>window.PART_IMAGES = window.PART_IMAGES || {}; window.CHAR_IMAGES = window.CHAR_IMAGES || {};</script>
 <script type="text/babel" data-presets="react">
-const { useState, useEffect, useMemo, useRef } = React;
+const { useState, useEffect, useLayoutEffect, useMemo, useRef } = React;
 
 /* =====================================================================
  * 1. マスターデータ（PDF「もらえるマイキャラパーツいちらん」アイカツ！アンコール1だん・2だん）
@@ -739,8 +776,8 @@ const DEFAULT_GEMINI_IMAGE_MODEL = GEMINI_IMAGE_MODELS[0].id;
 const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
-const APP_BUILD = '2026.12.15'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
-const APP_RELEASE = 'v1.11.0';
+const APP_BUILD = '2026.12.18'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
+const APP_RELEASE = 'v1.12.0';
 // 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
 // いまは出さない（false）。true にすると、同意のしくみといっしょに出る
 const AI_FEATURES_ENABLED = false;   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
@@ -1264,30 +1301,6 @@ function fmtDate(iso) {
   return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-/* ---------- 手入力のパーツ名照合 ---------- */
-function matchNames(text, parts) {
-  const tokens = [...new Set(text.split(/[\n,，、;；\t\/／]+/).map(s => s.trim()).filter(Boolean))];
-  const items = [], ambiguous = [], missing = [];
-  const seen = new Set();
-  const byNo = Object.fromEntries(parts.filter(p => p.no != null).map(p => [p.no, p]));
-  const add = (p, note) => { if (seen.has(p.id)) return; seen.add(p.id); items.push({ id: p.id, note, checked: true }); };
-  tokens.forEach(t => {
-    const md = t.normalize('NFKC').match(/^(\d)\s*(?:だん|弾|-|ー)\s*(?:no\.?|#)?\s*(\d{1,3})$/i);
-    if (md) { const p = parts.find(x => x.dan === +md[1] && x.dno === +md[2]); if (p) { add(p, `「${t}」→ ${md[1]}だん No.${md[2]}`); return; } }
-    const m = t.normalize('NFKC').match(/^(?:no\.?|#)?\s*(\d{1,3})$/i);
-    if (m && byNo[+m[1]]) { add(byNo[+m[1]], `「${t}」→ No.${m[1]}`); return; }
-    const nt = norm(t);
-    if (!nt) return;
-    const exact = parts.filter(p => norm(p.name) === nt);
-    if (exact.length) { exact.forEach(p => add(p, `「${t}」と一致`)); return; }
-    const partial = parts.filter(p => { const np = norm(p.name); return np.includes(nt) || (nt.length >= 3 && nt.includes(np)); });
-    if (partial.length === 1) { add(partial[0], `「${t}」に近い名前`); return; }
-    if (partial.length > 1) { ambiguous.push({ token: t, ids: partial.map(p => p.id) }); return; }
-    missing.push(t);
-  });
-  return { items, ambiguous, missing };
-}
-
 /* ---------- AI読み取り ---------- */
 function buildPrompt(parts) {
   const list = parts.map(p => `${p.id}\t${catLabel(p.cat)}\t${p.name}\t${p.condText}`).join('\n');
@@ -1563,7 +1576,7 @@ const SHARE_ITEMS = [
   { k: 'greeting', label: 'ひとことメモ' },
   { k: 'titles', label: '代表の称号・所持称号リスト' },
   { k: 'parts', label: '所持パーツ数・所持率・パーツ詳細', desc: 'おそろい比較に使うデータです' },
-  { k: 'chars', label: '解放キャラ数' },
+  { k: 'chars', label: '解放アイドル数' },
 ];
 const SHARE_KEYS = SHARE_ITEMS.map(x => x.k);
 const DEFAULT_SHARE = Object.fromEntries(SHARE_KEYS.map(k => [k, true]));
@@ -1952,7 +1965,7 @@ async function buildFriendCardImage(info) {
   if (info.ft) { ctx.fillStyle = '#9b6bff'; ctx.font = `800 26px ${FONT}`; ctx.fillText(wrapChars(ctx, `🎖️ ${info.ft}`, TW, 1)[0], TX, y); y += 40; }
   if (info.g) { ctx.fillStyle = '#5b3a57'; ctx.font = `500 28px ${FONT}`; wrapChars(ctx, `「${info.g}」`, TW, 2).forEach(ln => { ctx.fillText(ln, TX, y); y += 38; }); }
   ctx.fillStyle = '#5b3a57'; ctx.font = `700 26px ${FONT}`;
-  const stats = [info.pc != null ? `👗 パーツ ${info.pc}/${info.pt}` : '', info.tc != null ? `🎖️ 称号 ${info.tc}` : '', info.cu != null ? `🌟 キャラ ${info.cu}` : ''].filter(Boolean).join('　');
+  const stats = [info.pc != null ? `👗 パーツ ${info.pc}/${info.pt}` : '', info.tc != null ? `🎖️ 称号 ${info.tc}` : '', info.cu != null ? `🌟 アイドル ${info.cu}` : ''].filter(Boolean).join('　');
   if (stats) ctx.fillText(stats, TX, Math.max(y + 6, 960));
   ctx.fillStyle = '#9b7a95'; ctx.font = `500 20px ${FONT}`;
   ctx.fillText('マイキャラパーツ手帳の「フレンド名刺画像から読み込む」で登録できます', 40, CARD_H - 14);
@@ -2744,7 +2757,7 @@ function TryOnRoom({ parts, owned, profile, actions, goTab, notify }) {
     if (!chosen.length || busy) return;
     let apiKey = '';
     try { apiKey = localStorage.getItem(APIKEY_KEY) || ''; } catch (e) {}
-    if (!apiKey) { setError('Gemini APIキーが未設定です。「とうろく」タブで保存してね。'); return; }
+    if (!apiKey) { setError('Gemini APIキーが未設定です。パーツタブの「レベル・ポイントからまとめて登録」の中で保存してね。'); return; }
     if (!model.trim()) { setError('画像生成モデルを選んでね。'); return; }
     setError(''); setBusy(true);
     const ctl = new AbortController();
@@ -2783,8 +2796,8 @@ function TryOnRoom({ parts, owned, profile, actions, goTab, notify }) {
             <AiConsentGate profile={profile} actions={actions} what="試着（APIでの画像生成・Geminiアプリでの試着）" />
           ) : !profile.image ? (
             <div className="note">
-              まずは「キャラ」タブの <b>わたしのマイキャラ</b> で、マイキャラの画像を設定してね。
-              <div className="row" style={{ marginTop: 8 }}><button className="btn primary sm" onClick={() => goTab('chars')}>マイキャラを設定する</button></div>
+              まずは「フレンド」タブの <b>わたしのマイキャラ</b> で、マイキャラの画像を設定してね。
+              <div className="row" style={{ marginTop: 8 }}><button className="btn primary sm" onClick={() => { goTab('friends'); requestGoto('myProfile'); }}>マイキャラを設定する</button></div>
             </div>
           ) : (
             <>
@@ -2838,7 +2851,7 @@ function TryOnRoom({ parts, owned, profile, actions, goTab, notify }) {
                 </button>
               )}
               <LimitedNote feature="tryon" />
-              {!HAS_CLAUDE && !hasKey && <p className="hint" style={{ marginTop: 8 }}>APIでの試着は、課金設定済みのGemini APIキーが必要です（「とうろく」タブで保存）。キーがなければ下のボタンで無料で試着できるよ。</p>}
+              {!HAS_CLAUDE && !hasKey && <p className="hint" style={{ marginTop: 8 }}>APIでの試着は、課金設定済みのGemini APIキーが必要です（パーツタブの「まとめて登録」の中で保存）。キーがなければ下のボタンで無料で試着できるよ。</p>}
               <button className={'btn block ' + (manual ? 'primary' : 'ghost')} style={{ marginTop: 8 }} disabled={!chosen.length}
                 aria-expanded={manual} onClick={() => setManual(m => !m)}>
                 🆓 APIキーなしで試着（Geminiアプリ用）{manual ? ' ▲' : ''}
@@ -2881,7 +2894,23 @@ function TryOnRoom({ parts, owned, profile, actions, goTab, notify }) {
   );
 }
 
-function PartsView({ parts, owned, actions, notify, profile, goTab }) {
+/* パーツの検索：カンマ・読点・改行で区切ると、どれかのことばに当たるパーツをまとめて出す
+ *  「2-1」「2だん1」＝その弾の番号（ぴったり）、数字だけ（「12」「No.12」）＝1だんからの通し番号、ほかは名前・入手方法などの文字 */
+function parsePartQuery(q) {
+  return String(q || '').split(/[,，、､;；\n]+/).map(raw => raw.trim()).filter(Boolean).map(raw => {
+    const t = raw.normalize('NFKC');
+    const code = t.match(/^(\d+)\s*(?:-|‐|−|ー|だん|弾)\s*(\d+)$/);
+    const num = t.match(/^(?:no\.?\s*)?(\d+)$/i);
+    return { raw, n: norm(t), code: code ? [+code[1], +code[2]] : null, num: num ? +num[1] : null };
+  }).filter(t => t.n || t.code);
+}
+function partMatchesTerm(p, t) {
+  if (t.code) return p.dan === t.code[0] && p.dno === t.code[1];
+  if (t.num != null && !p.custom && p.no === t.num) return true;
+  return norm(`${p.name} ${p.condText} ${catLabel(p.cat)} ${p.dan ? `${p.dan}だん` : ''}`).includes(t.n);
+}
+
+function PartsView({ parts, partsById, owned, actions, notify, profile, goTab, state }) {
   const [cat, setCat] = usePersist('parts:cat', 'all');
   const [status, setStatus] = usePersist('parts:status', 'all');
   const [method, setMethod] = usePersist('parts:method', 'all');
@@ -2891,13 +2920,14 @@ function PartsView({ parts, owned, actions, notify, profile, goTab }) {
 
   const catTabs = [{ id: 'all', label: 'すべて', icon: '✨' }, ...CATEGORIES.filter(c => !c.extra || parts.some(p => p.cat === c.id))];
   const curCat = catTabs.some(c => c.id === cat) ? cat : 'all';
-  const nq = norm(q);
-  const list = parts.filter(p =>
+  const terms = parsePartQuery(q);
+  const base = parts.filter(p =>
     (curCat === 'all' || p.cat === curCat) &&
     (status === 'all' || (status === 'owned' ? !!owned[p.id] : !owned[p.id])) &&
     (method === 'all' || (method === 'custom' ? !!p.custom : methodKey(p) === method)) &&
-    (dan === 'all' || p.dan === +dan) &&
-    (!nq || norm(`${p.name} ${p.condText} ${catLabel(p.cat)} ${p.dan ? `${p.dan}だん ${p.dan}-${p.dno}` : ''}`).includes(nq)));
+    (dan === 'all' || p.dan === +dan));
+  const list = terms.length ? base.filter(p => terms.some(t => partMatchesTerm(p, t))) : base;
+  const missTerms = terms.length > 1 ? terms.filter(t => !base.some(p => partMatchesTerm(p, t))) : [];
   const haveInList = list.filter(p => owned[p.id]).length;
   const countFor = id => {
     const ps = id === 'all' ? parts : parts.filter(p => p.cat === id);
@@ -2907,7 +2937,21 @@ function PartsView({ parts, owned, actions, notify, profile, goTab }) {
   return (
     <div>
       {AI_FEATURES_ENABLED && <TryOnRoom parts={parts} owned={owned} profile={profile} actions={actions} goTab={goTab} notify={notify} />}
-      <div className="scroll-x" role="tablist" aria-label="カテゴリ">
+      <Fold id="parts-bulk" icon="🎁" title="レベル・ポイントからまとめて登録" sub="タイプレベルやイベントのポイントを入れると、もらえる報酬をまとめて所持にできるよ">
+        {AI_FEATURES_ENABLED && (
+          <>
+            <SectionTitle icon="📸" title="スクショ・写真からAIで読み取る" sub="画像からパーツを自動検出 → 確認してから一括登録" />
+            {aiAgreed(profile)
+              ? <AIScan parts={parts} partsById={partsById} owned={owned} actions={actions} notify={notify} />
+              : <section className="card pad"><AiConsentGate profile={profile} actions={actions} what="スクショのAI読み取り" /></section>}
+          </>
+        )}
+        <SectionTitle icon="📈" title="タイプレベルから登録" />
+        <LevelInput parts={parts} owned={owned} actions={actions} notify={notify} />
+        <SectionTitle icon="🎫" title="イベントポイントから登録" />
+        <PointInput parts={parts} owned={owned} actions={actions} notify={notify} state={state} />
+      </Fold>
+      <div className="scroll-x" role="tablist" aria-label="カテゴリ" style={{ marginTop: 12 }}>
         {catTabs.map(c => (
           <button key={c.id} role="tab" aria-selected={curCat === c.id} className={'tab-chip' + (curCat === c.id ? ' on' : '')} onClick={() => setCat(c.id)}>
             {c.icon} {c.label}<small>{countFor(c.id)}</small>
@@ -2917,8 +2961,10 @@ function PartsView({ parts, owned, actions, notify, profile, goTab }) {
 
       <div className="filters">
         <div className="search">
-          <input className="input" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="パーツ名・入手方法でさがす（例：ボブ、ハロウィン、Lv30）" aria-label="キーワード検索" />
+          <input className="input" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="パーツ名・入手方法でさがす" aria-label="キーワード検索" />
         </div>
+        <p className="search-hint">例：<b>ボブ, ピンク, 2-1</b>（カンマ・読点で区切ると、まとめてさがせるよ。数字だけは1だんの番号、2だんは「2-1」）</p>
+        {terms.length > 1 && <p className="search-hint on">🔎 {terms.length}つのことばのどれかに当たるパーツを表示中{missTerms.length > 0 && <>　⚠️ 見つからなかった：{missTerms.map(t => `「${t.raw}」`).join('')}</>}</p>}
         <div className="row">
           <div className="seg" role="group" aria-label="所持状態">
             {[['all', 'すべて'], ['owned', '所持済み'], ['unowned', '未所持']].map(([id, label]) => (
@@ -2950,6 +2996,7 @@ function PartsView({ parts, owned, actions, notify, profile, goTab }) {
         </span>
       </div>
 
+      <p className="tap-hint">👆 パーツを<b>タップすると「所持済み ✓」</b>になるよ。もう一度タップすると、外していいか確認するよ。</p>
       {list.length === 0
         ? <div className="card empty"><span className="big">🔍</span>条件に合うパーツがありません</div>
         : (
@@ -2966,7 +3013,7 @@ function PartsView({ parts, owned, actions, notify, profile, goTab }) {
 }
 
 /* =====================================================================
- * 6. とうろくタブ（AI読み取り・手入力・レベル・ポイント）
+ * 6. まとめて登録（パーツタブの「レベル・ポイントからまとめて登録」の中：AI読み取り・レベル・ポイント）
  * ===================================================================== */
 function AIScan({ parts, partsById, owned, actions, notify }) {
   const [mode, setMode] = useState(HAS_CLAUDE ? 'checking' : 'api');
@@ -3177,47 +3224,6 @@ function AIScan({ parts, partsById, owned, actions, notify }) {
   );
 }
 
-function ManualText({ parts, partsById, owned, actions, notify }) {
-  const [text, setText] = useState('');
-  const [result, setResult] = useState(null);
-  const [items, setItems] = useState([]);
-  const run = () => { const r = matchNames(text, parts); setResult(r); setItems(r.items); };
-  const addId = id => setItems(it => (it.some(x => x.id === id) ? it.map(x => (x.id === id ? { ...x, checked: true } : x)) : [...it, { id, note: '候補から追加', checked: true }]));
-  return (
-    <div className="card pad">
-      <p className="hint">持っているパーツ名を、改行・カンマ（,）・読点（、）区切りで入力してね。番号（例：12、No.39）でもOK（数字だけは1だんの番号。2だんは「2-1」のように書いてね）。ひらがな・カタカナの違いや「ー」の有無はゆるく照合します。</p>
-      <textarea className="textarea" value={text} onChange={e => setText(e.target.value)}
-        placeholder={'例）\nマリンブルー\nナチュラルボブ、ふわくるボブ\nパステルブルー, 39'} />
-      <div className="row end" style={{ marginTop: 8 }}>
-        {text && <button className="btn ghost sm" onClick={() => { setText(''); setResult(null); }}>クリア</button>}
-        <button className="btn primary" disabled={!text.trim()} onClick={run}>🔎 照合する</button>
-      </div>
-      {result && (
-        <ReviewList title="照合結果" items={items} setItems={setItems} partsById={partsById} parts={parts} owned={owned}
-          onCancel={() => setResult(null)}
-          onConfirm={ids => {
-            const n = ids.filter(id => !owned[id]).length;
-            actions.setOwned(ids, true);
-            notify(`${n}件を新しく所持済みにしました ✨`);
-            setResult(null); setText('');
-          }}>
-          {result.ambiguous.map(a => (
-            <div key={a.token} className="amb">
-              <b>「{a.token}」</b> はどれ？（タップで追加）
-              <div className="chip-wrap">
-                {a.ids.map(id => (
-                  <button key={id} type="button" className={'mini-chip' + (items.some(x => x.id === id && x.checked) ? ' done' : '')} onClick={() => addId(id)}>{partsById[id]?.name}</button>
-                ))}
-              </div>
-            </div>
-          ))}
-          {result.missing.length > 0 && <div className="amb">⚠️ 見つからなかった名前：{result.missing.join('、')}</div>}
-        </ReviewList>
-      )}
-    </div>
-  );
-}
-
 function LevelInput({ parts, owned, actions, notify }) {
   const [lv, setLv] = usePersist('reg:levels', { cute: '', cool: '', sexy: '', pop: '' });
   const levelParts = parts.filter(p => p.method === 'level');
@@ -3292,27 +3298,6 @@ function PointInput({ parts, owned, actions, notify, state }) {
       <button className="btn primary block" disabled={!newOnes.length} onClick={markOwned}>
         ✓ {newOnes.length ? `新しく${newOnes.length}件を所持済みにする` : (targets.length ? '対象はすべて所持済みです' : 'ポイントを入力してね')}
       </button>
-    </div>
-  );
-}
-
-function RegisterView(props) {
-  return (
-    <div>
-      {AI_FEATURES_ENABLED && (
-        <>
-          <SectionTitle icon="📸" title="スクショ・写真からAIで読み取る" sub="画像からパーツを自動検出 → 確認してから一括登録" />
-          {aiAgreed(props.profile)
-            ? <AIScan {...props} />
-            : <section className="card pad"><AiConsentGate profile={props.profile} actions={props.actions} what="スクショのAI読み取り" /></section>}
-        </>
-      )}
-      <SectionTitle icon="⌨️" title="パーツ名でまとめて登録" sub="複数行・カンマ区切りOK" />
-      <ManualText {...props} />
-      <SectionTitle icon="📈" title="タイプレベルから登録" />
-      <LevelInput {...props} />
-      <SectionTitle icon="🎫" title="イベントポイントから登録" />
-      <PointInput {...props} />
     </div>
   );
 }
@@ -3640,6 +3625,12 @@ function ProfileCard({ profile, actions, notify }) {
   );
 }
 
+// ほかの画面から「マイキャラの画像を設定する」で来たとき：フレンドタブのいちばん上にスクロールして、名前の欄へ
+function MyProfileGoto() {
+  useGoto('myProfile', () => { setTimeout(() => { document.getElementById('fold-my-profile')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); });
+  return null;
+}
+
 function CharsView({ state, actions, notify }) {
   const [filter, setFilter] = usePersist('chars:filter', 'all');
   const [open, setOpen] = useState(null);
@@ -3650,13 +3641,11 @@ function CharsView({ state, actions, notify }) {
   const existingNames = new Set(all.map(c => norm(c.name)));
   return (
     <div>
-      <SectionTitle icon="👤" title="わたしのマイキャラ" sub="フレンドカード・名刺に使う画像とプロフィール" />
-      <ProfileCard profile={state.profile} actions={actions} notify={notify} />
-      <SectionTitle icon="🌟" title="登場キャラクター" />
+      <SectionTitle icon="🌟" title="いっしょにアイカツ！できるアイドル" sub="解放したアイドルをタップして記録しよう（自分のマイキャラの名前・画像は「フレンド」タブ）" />
       <div className="card summary">
         <span className="big" aria-hidden="true">🌟</span>
         <div style={{ flex: 1 }}>
-          <div>解放したキャラクター <b>{count}</b> / {all.length}</div>
+          <div>解放したアイドル <b>{count}</b> / {all.length}</div>
           <div className="bar" style={{ marginTop: 6 }}><i style={{ width: all.length ? (count / all.length) * 100 + '%' : 0 }} /></div>
         </div>
       </div>
@@ -3668,13 +3657,13 @@ function CharsView({ state, actions, notify }) {
         </div>
       </div>
       {list.length === 0
-        ? <div className="card empty"><span className="big">🌙</span>該当するキャラクターがいません</div>
+        ? <div className="card empty"><span className="big">🌙</span>該当するアイドルがいません</div>
         : (
           <div className="char-grid">
             {list.map(c => <CharCard key={c.id} c={c} rec={state.chars[c.id] || {}} unlocked={isUnlocked(c)} actions={actions} open={open === c.id} setOpen={setOpen} />)}
           </div>
         )}
-      <SectionTitle icon="➕" title="キャラクターを追加" sub="アップデートで増えたキャラや、お気に入りを自由に追加" />
+      <SectionTitle icon="➕" title="アイドルを追加" sub="アップデートで増えたアイドルや、お気に入りを自由に追加" />
       <AddCharForm existingNames={existingNames} onAdd={c => {
         const color = AVATAR_COLORS[(state.customChars.length) % AVATAR_COLORS.length];
         actions.addCustomChar({ id: 'ch_' + uid(), color, ...c });
@@ -3806,24 +3795,6 @@ function TitleCard({ t, own, editing, setEditing, actions, notify }) {
         </span>
       </span>
       <span className="check" aria-hidden="true">{own ? '✓' : ''}</span>
-    </div>
-  );
-}
-
-// 称号タブ：称号とポーズ（アンコールアピール）を切りかえる
-function TitlesTab({ state, actions, notify }) {
-  const [sec, setSec] = usePersist('titles:section', 'titles');
-  const titles = allTitles(state), poses = allPoses(state);
-  const tHave = titles.filter(t => state.titlesOwned[t.id]).length;
-  const pHave = poses.filter(p => state.posesOwned[p.id]).length;
-  const isPose = sec === 'poses';
-  return (
-    <div>
-      <div className="seg sec-switch" role="tablist" aria-label="称号とポーズ">
-        <button type="button" role="tab" aria-selected={!isPose} className={!isPose ? 'on' : ''} onClick={() => setSec('titles')}>🎖️ 称号 <small>{tHave}/{titles.length}</small></button>
-        <button type="button" role="tab" aria-selected={isPose} className={isPose ? 'on' : ''} onClick={() => setSec('poses')}>💃 ポーズ <small>{pHave}/{poses.length}</small></button>
-      </div>
-      {isPose ? <PosesView state={state} actions={actions} notify={notify} /> : <TitlesView state={state} actions={actions} notify={notify} />}
     </div>
   );
 }
@@ -4147,7 +4118,7 @@ function FriendCardView({ name, greeting, image, featuredTitle, pc, pt, tc, cu, 
           <div className="chip-wrap" style={{ marginTop: 6 }}>
             <span className="mini-chip">👗 パーツ {hidden.parts ? '🔒 非公開' : `${pc}/${pt}`}</span>
             <span className="mini-chip">🎖️ 称号 {hidden.titles ? '🔒 非公開' : tc}</span>
-            <span className="mini-chip">🌟 キャラ {hidden.chars ? '🔒 非公開' : cu}</span>
+            <span className="mini-chip">🌟 アイドル {hidden.chars ? '🔒 非公開' : cu}</span>
           </div>
         )}
         {AI_FEATURES_ENABLED && ai !== undefined && <span className={'ai-chip' + (ai ? ' ok' : ' ng')}>{ai ? '🤖 AIでの使用OK' : '🚫 AIでの使用NG'}</span>}
@@ -4420,7 +4391,7 @@ function MyFriendCard({ state, actions, notify, goTab }) {
       ) : !info.image ? (
         <div className="note" style={{ marginTop: 10 }}>
           マイキャラの画像を設定すると、カードに画像がのるよ。
-          <div className="row" style={{ marginTop: 6 }}><button className="btn ghost sm" onClick={() => goTab('chars')}>キャラタブで設定する</button></div>
+          <div className="row" style={{ marginTop: 6 }}><button className="btn ghost sm" onClick={() => requestGoto('myProfile')}>上の「わたしのマイキャラ」で設定する</button></div>
         </div>
       ) : (
         <div className="field" style={{ marginTop: 12 }}>
@@ -4687,8 +4658,8 @@ function FriendCompare({ f, state, parts }) {
   );
   const charsRow = (
     <div className="cmp-row">
-      <div className="cmp-label">🌟 解放キャラ</div>
-      {hid.chars ? <p className="hint" style={{ margin: 0 }}>🔒 このフレンドは解放キャラ数を非公開にしています。</p> : (
+      <div className="cmp-label">🌟 解放アイドル</div>
+      {hid.chars ? <p className="hint" style={{ margin: 0 }}>🔒 このフレンドは解放アイドル数を非公開にしています。</p> : (
         <div className="chip-wrap">
           <span className="mini-chip">わたし {[...CHARACTERS, ...state.customChars].filter(c => { const r = state.chars[c.id]; return r && typeof r.unlocked === 'boolean' ? r.unlocked : !!c.initial; }).length}人</span>
           <span className="mini-chip">フレンド {f.charsUnlocked}人</span>
@@ -4773,7 +4744,7 @@ function DuoTryOnBody({ f, profile, actions, notify, goTab }) {
   const ready = !!(profile.image && f.image);
   const key = `${f.id}|${f.image.length}|${profile.image.length}|${profile.image.slice(-24)}|${meName}`;
   const { sheet, err } = useSheet(() => (ready ? buildDuoSheet(profile.image, meName, f.image, f.name) : Promise.reject(new Error('画像がありません。'))), key);
-  if (!profile.image) return <div className="note">2ショットには自分のマイキャラ画像が必要です。<div className="row" style={{ marginTop: 6 }}><button className="btn ghost sm" onClick={() => goTab('chars')}>キャラタブで設定する</button></div></div>;
+  if (!profile.image) return <div className="note">2ショットには自分のマイキャラ画像が必要です。<div className="row" style={{ marginTop: 6 }}><button className="btn ghost sm" onClick={() => requestGoto('myProfile')}>上の「わたしのマイキャラ」で設定する</button></div></div>;
   if (!f.image) return <div className="note">{f.hidden?.image ? '🔒 このフレンドはマイキャラ画像を非公開にしています。' : 'このフレンドには画像がありません。'}2ショットを作るには、フレンドから画像をもらって「✏️ メモ」の「📷 画像を変更」で設定してね。</div>;
   return (
     <div>
@@ -4851,6 +4822,12 @@ function FriendsView({ state, parts, actions, notify, goTab, pendingCode, clearP
   }, []);
   return (
     <div>
+      <Fold id="my-profile" icon="👤" title="わたしのマイキャラ（名前・画像）" sub="フレンドカード・名刺・フレンドIDに使うプロフィール"
+        defaultOpen={!(state.profile.name || state.profile.image)} gotos={['myProfile']}
+        badge={state.profile.name ? `${state.profile.name}${state.profile.image ? '（画像あり）' : ''}` : ''}>
+        <MyProfileGoto />
+        <div style={{ marginTop: 12 }}><ProfileCard profile={state.profile} actions={actions} notify={notify} /></div>
+      </Fold>
       <SectionTitle icon="💌" title="わたしのフレンドカード" sub="フレンドIDを伝えるか、画像やコードを送って、フレンドになろう" />
       <MyFriendCard state={state} actions={actions} notify={notify} goTab={goTab} />
 
@@ -5036,15 +5013,24 @@ const NOTICE_MODES = [
 ];
 const NOTICE_ICON = { maintenance: '🛠️', update: '🎉', feature: '✨' };
 const NOTICE_DEFAULT_TITLE = { maintenance: 'ただいまメンテナンス中です', update: 'アップデートのお知らせ', feature: '新しい機能を追加しました' };
-const NOTICE_TABS = ['parts', 'register', 'events', 'chars', 'friends', 'titles', 'backup']; // 「見てみる」で開ける画面（TABS の id）
+const NOTICE_TABS = ['parts', 'events', 'chars', 'titles', 'poses', 'friends', 'backup']; // 「見てみる」で開ける画面（TABS の id）
 const NOTICE_ITEMS_MAX = 8;
 const dismissibleNotice = m => m === 'update' || m === 'feature'; // ×で閉じられるお知らせ
 // 「✨ 新機能のお知らせ」のひな形（管理者メニューのボタンで下書きに入れる。新しい機能を出したらここも書きかえる）
 const FEATURE_TEMPLATE = {
   mode: 'feature', title: '新しい機能を追加しました',
-  message: 'アイカツ！アンコール 2だんに対応しました♪ いつも使ってくれてありがとう！',
-  items: ['2だんのマイキャラパーツ48個', '公式の称号（1だん・2だん 31種）と弾のしぼりこみ', 'ポーズ（アンコールアピール）の欄', '2だんのアイドル10人', 'テーマカラーの着せ替え'],
-  tab: 'titles', until: '', limits: [],
+  message: 'アイカツ！アンコール 2だん対応に加えて、メニューを見やすくしました♪ いつも使ってくれてありがとう！',
+  items: [
+    '2だんのパーツ48個・公式の称号31種・ポーズ・アイドル10人',
+    '「とうろく」をパーツタブにまとめて、メニューをすっきり',
+    'パーツの検索は「ボブ, ピンク」のようにカンマ区切りでまとめてさがせる',
+    '所持を外すときは「外しますか？」の確認が出るように',
+    '称号とポーズを別々のタブに',
+    '「キャラ」タブは「アイドル」に。わたしのマイキャラはフレンドタブへ',
+    '設定タブは項目ごとにたためるように',
+    '使い方ガイドを新しく（はじめにライト／ダークもえらべる）',
+  ],
+  tab: 'parts', until: '', limits: [],
 };
 const LIMITABLE = [
   { id: 'ai', label: 'スクショのAI読み取り' },
@@ -5057,7 +5043,7 @@ function sanitizeNotice(n) {
     mode: ['maintenance', 'update', 'feature'].includes(n?.mode) ? n.mode : 'normal',
     title: s(n?.title, 60), message: s(n?.message, 600), until: s(n?.until, 40),
     items: Array.isArray(n?.items) ? n.items.filter(x => typeof x === 'string').map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, NOTICE_ITEMS_MAX) : [],
-    tab: NOTICE_TABS.includes(n?.tab) ? n.tab : '',
+    tab: n?.tab === 'register' ? 'parts' : NOTICE_TABS.includes(n?.tab) ? n.tab : '', // 「とうろく」はパーツタブにまとめた
     limits: Array.isArray(n?.limits) ? n.limits.filter(x => LIMITABLE.some(l => l.id === x)) : [],
     updatedAt: s(n?.updatedAt, 40),
   };
@@ -5135,9 +5121,9 @@ function inquiryHints(p) {
   const d = p.diag;
   const hints = [];
   const add = (label, advice) => hints.push({ label, advice });
-  if (/APIキー|api.?key|401|not valid|認証/i.test(all)) add('APIキーの入力まちがい・無効なキーの可能性', '「とうろく」タブでAPIキーをいったん削除して、Google AI Studio でコピーし直したキーを貼り付けてみてください。');
+  if (/APIキー|api.?key|401|not valid|認証/i.test(all)) add('APIキーの入力まちがい・無効なキーの可能性', 'パーツタブの「まとめて登録」でAPIキーをいったん削除して、Google AI Studio でコピーし直したキーを貼り付けてみてください。');
   if (/上限|429|quota|RESOURCE_EXHAUSTED|回数/i.test(all)) add('Gemini APIの無料枠の上限の可能性', '無料枠は1日・1分あたりの回数に上限があります。時間をおくか、「使うモデル」を切り替えてお試しください（1日の上限は日本時間の夕方ごろにリセットされます）。');
-  if (/未設定/.test(d['画像・APIキー'] || '') && /読み取|試着|AI|Gemini/i.test(all)) add('APIキーが未設定', '「とうろく」タブの「🔑 Google AI Studio で無料のAPIキーを作成する」からキーを作って保存してください。');
+  if (/未設定/.test(d['画像・APIキー'] || '') && /読み取|試着|AI|Gemini/i.test(all)) add('APIキーが未設定', 'パーツタブの「まとめて登録」の「🔑 Google AI Studio で無料のAPIキーを作成する」からキーを作って保存してください。');
   if (/claude\.ai/.test(d['利用場所'] || '') && /Gemini|試着|読み取/i.test(all)) add('claude.ai版の制限', 'claude.ai 版ではGeminiに接続できません。https://mychara-techo.vercel.app を開いてお試しください。');
   if (/アプリ内ブラウザ/.test(d['端末・ブラウザ'] || '')) add('LINEなどのアプリ内ブラウザで開いている', 'アプリ内ブラウザでは保存・コピー・ダウンロードがうまく動かないことがあります。右上のメニューから「ブラウザで開く」（Safari・Chrome）を選んでお試しください。');
   if (/iPhone|iPad/.test(d['端末・ブラウザ'] || '') && /保存|ダウンロード/.test(all)) add('iPhoneでの画像保存', '画像が保存できないときは、画面に出ている画像を長押しして「"写真"に保存」を選んでください。');
@@ -5427,7 +5413,7 @@ function ContactSection({ state, parts, notify, onSent }) {
       </label>
       <label className="field"><span>内容</span>
         <textarea id="contact-body" className="textarea" style={{ minHeight: 120 }} maxLength={2000} value={body} onChange={e => setBody(e.target.value)}
-          placeholder={type === 'bug' ? '例：とうろくタブでスクショを読み取ると「…」と表示されて止まる。iPhoneのSafariで、いつも起きる。'
+          placeholder={type === 'bug' ? '例：パーツタブで検索すると「…」と表示されて止まる。iPhoneのSafariで、いつも起きる。'
             : type === 'data' ? '例：2弾のパーツ「〇〇」（めのいろ・キュートレベル45達成）を追加してほしい'
             : '思ったことを自由に書いてね'} />
       </label>
@@ -6414,50 +6400,114 @@ function AboutSection({ onOpenGuide }) {
   );
 }
 
+/* 📖 かんたん使い方ガイド：はじめに画面の明るさをえらんで、そのあと下のメニューのアイコンを1つずつ光らせて説明する。
+ * 説明しているあいだは、うしろにその画面を出す（閉じたら、開く前の画面にもどす）。 */
 const GUIDE_STEPS = [
-  { icon: '🎀', title: 'マイキャラ＆所持パーツを登録しよう', text: 'まずはマイキャラのプロフィールと、持っているパーツ・称号をチェック！コンプ率もひと目でわかります。' },
-  { icon: '💌', title: 'フレンド名刺を作ろう', text: '自分のマイキャラ画像で、可愛いフレンド名刺画像を作って保存できます。' },
-  { icon: '🆔', title: 'フレンドIDでかんたん交換！', text: '8文字のフレンドIDやQRコードを見せるだけで、かんたんにフレンド登録！データは端末に保存されるので安心です（機種変更時はバックアップ保存がおすすめ）。' },
+  { kind: 'theme', icon: '🌗', title: 'はじめに、画面の明るさをえらんでね', text: '「自動」は端末の設定に合わせるよ。あとから「⚙️ 設定」の「見た目・表示」で、いつでも変えられるよ。' },
+  { tabs: ['parts'], icon: '👗', title: 'パーツ', text: '持っているパーツをタップすると「所持済み ✓」になるよ。もう一度タップすると、外していいか確認が出るよ。「ボブ, ピンク」のようにカンマで区切ると、まとめてさがせます。レベルやイベントポイントからのまとめて登録もここ。' },
+  { tabs: ['events'], icon: '🎤', title: 'イベント', text: '参加したイベント・スタンプを記録して、もらえるパーツ・称号・ポーズをまとめて所持にできるよ。' },
+  { tabs: ['chars'], icon: '🌟', title: 'アイドル', text: 'いっしょにアイカツ！できるアイドルの解放を記録するよ。解放の条件もここで見られます。' },
+  { tabs: ['titles', 'poses'], icon: '🎖️', title: '称号・ポーズ', text: '称号（アイドルプレート）とポーズ（アンコールアピール）は、それぞれのタブで記録できるよ。' },
+  { tabs: ['friends'], icon: '💌', title: 'フレンド', text: 'いちばん上の「わたしのマイキャラ」で名前と画像を入れると、フレンド名刺やフレンドIDで、かんたんにフレンド交換できるよ。' },
+  { tabs: ['backup'], icon: '⚙️', title: '設定', text: 'バックアップ（機種変更用）・着せ替えカラー・アプリロック・お問い合わせはここ。項目ごとにたたんであるので、見たいところをタップして開いてね。' },
 ];
+const GUIDE_THEMES = [['light', '☀️', 'ライト'], ['dark', '🌙', 'ダーク'], ['auto', '📱', '自動']]; // 自動＝端末の設定に合わせる
 
-function GuideModal({ onClose }) {
+function GuideModal({ onClose, theme, setTheme, tab, setTab }) {
   const [i, setI] = useState(0);
+  const [rect, setRect] = useState(null);
   const boxRef = useRef(null);
+  // うしろの画面を切りかえる前の画面（ガイドが画面を切りかえたときだけ、閉じたらそこにもどす。
+  // 共有リンクからフレンド追加に来た人がガイドを閉じたときに、フレンドタブから動かさないように）
+  const tabNow = useRef(tab); tabNow.current = tab;
+  const startTab = useRef(null);
+  const closeRef = useRef(null);
   const last = i === GUIDE_STEPS.length - 1;
   const s = GUIDE_STEPS[i];
+  const close = () => { if (startTab.current) setTab(startTab.current); onClose(); };
+  closeRef.current = close;
+  useEffect(() => {
+    if (!s.tabs) return;
+    if (startTab.current === null) startTab.current = tabNow.current;
+    setTab(s.tabs[0]);
+  }, [i]);
+  // 光らせるアイコン（下のメニューのボタン）の位置をはかる
+  useLayoutEffect(() => {
+    const measure = () => {
+      const els = (s.tabs || []).map(t => document.querySelector(`.bnav button[data-tab="${t}"]`)).filter(Boolean);
+      if (!els.length) { setRect(null); return; }
+      const rs = els.map(e => e.getBoundingClientRect());
+      const left = Math.min(...rs.map(r => r.left)), top = Math.min(...rs.map(r => r.top));
+      const right = Math.max(...rs.map(r => r.right)), bottom = Math.max(...rs.map(r => r.bottom));
+      setRect({ left, top, width: right - left, height: bottom - top, vw: window.innerWidth, vh: window.innerHeight });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [i]);
+  useEffect(() => { boxRef.current?.focus({ preventScroll: true }); }, [i, !!rect]);
   useEffect(() => {
     const prevFocus = document.activeElement;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    boxRef.current?.focus();
     const onKey = e => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') closeRef.current();
       else if (e.key === 'ArrowRight') setI(n => Math.min(n + 1, GUIDE_STEPS.length - 1));
       else if (e.key === 'ArrowLeft') setI(n => Math.max(n - 1, 0));
     };
     window.addEventListener('keydown', onKey);
-    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prevOverflow; try { prevFocus?.focus?.(); } catch (e) {} };
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prevOverflow; try { prevFocus?.focus?.({ preventScroll: true }); } catch (e) {} };
   }, []);
+
+  const body = (
+    <>
+      <button type="button" className="guide-skip" onClick={close} aria-label="ガイドを閉じる（スキップ）">×</button>
+      <p className="guide-kicker">📖 かんたん使い方ガイド</p>
+      <div className="guide-step" key={i}>
+        {s.kind === 'theme' && <div className="guide-icon" aria-hidden="true">{s.icon}</div>}
+        <p className="guide-num">STEP {i + 1} / {GUIDE_STEPS.length}</p>
+        <h2 id="guide-title" className="guide-title">{s.tabs && <span aria-hidden="true">{s.icon} </span>}{s.title}</h2>
+        <p className="guide-text">{s.text}</p>
+        {s.kind === 'theme' && (
+          <div className="tour-theme" role="group" aria-label="画面の明るさ">
+            {GUIDE_THEMES.map(([id, ic, label]) => (
+              <button key={id} type="button" className={theme === id ? 'on' : ''} aria-pressed={theme === id} onClick={() => setTheme(id)}>
+                <span aria-hidden="true">{ic}</span>{label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="guide-dots" aria-hidden="true">
+        {GUIDE_STEPS.map((_, n) => <span key={n} className={n === i ? 'on' : ''} />)}
+      </div>
+      <div className="guide-nav">
+        {i > 0 ? <button type="button" className="btn ghost" onClick={() => setI(i - 1)}>＜ 戻る</button> : <span />}
+        {last
+          ? <button type="button" className="btn primary" onClick={close}>はじめる！</button>
+          : <button type="button" className="btn primary" onClick={() => setI(i + 1)}>次へ ＞</button>}
+      </div>
+    </>
+  );
+  if (!rect) {
+    return (
+      <div className="guide-overlay" onClick={e => { if (e.target === e.currentTarget) close(); }}>
+        <div className="guide-box" role="dialog" aria-modal="true" aria-labelledby="guide-title" tabIndex={-1} ref={boxRef}>{body}</div>
+      </div>
+    );
+  }
+  // アイコンを光らせる：まわりを暗くして、アイコンの上にふきだし
+  const pad = 4, W = Math.min(360, rect.vw - 24);
+  const cx = rect.left + rect.width / 2;
+  const left = Math.max(12, Math.min(cx - W / 2, rect.vw - W - 12));
+  const arrow = Math.max(22, Math.min(cx - left, W - 22));
   return (
-    <div className="guide-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="guide-box" role="dialog" aria-modal="true" aria-labelledby="guide-title" tabIndex={-1} ref={boxRef}>
-        <button type="button" className="guide-skip" onClick={onClose} aria-label="ガイドを閉じる（スキップ）">×</button>
-        <p className="guide-kicker">📖 かんたん使い方ガイド</p>
-        <div className="guide-step" key={i}>
-          <div className="guide-icon" aria-hidden="true">{s.icon}</div>
-          <p className="guide-num">STEP {i + 1} / {GUIDE_STEPS.length}</p>
-          <h2 id="guide-title" className="guide-title">{s.title}</h2>
-          <p className="guide-text">{s.text}</p>
-        </div>
-        <div className="guide-dots" aria-hidden="true">
-          {GUIDE_STEPS.map((_, n) => <span key={n} className={n === i ? 'on' : ''} />)}
-        </div>
-        <div className="guide-nav">
-          {i > 0 ? <button type="button" className="btn ghost" onClick={() => setI(i - 1)}>＜ 戻る</button> : <span />}
-          {last
-            ? <button type="button" className="btn primary" onClick={onClose}>はじめる！</button>
-            : <button type="button" className="btn primary" onClick={() => setI(i + 1)}>次へ ＞</button>}
-        </div>
+    <div className="tour" onClick={e => { if (e.target === e.currentTarget) close(); }}>
+      <div className="tour-hole" aria-hidden="true" style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />
+      <div className="guide-box tour-box" role="dialog" aria-modal="true" aria-labelledby="guide-title" tabIndex={-1} ref={boxRef}
+        style={{ left, width: W, bottom: rect.vh - rect.top + 16, maxHeight: Math.max(220, rect.top - 28) }}>
+        {body}
+        <span className="tour-arrow" aria-hidden="true" style={{ left: arrow }} />
       </div>
     </div>
   );
@@ -6655,13 +6705,16 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
         <div className="stats">
           <div className="stat"><b>{ownedCount}</b><span>所持パーツ</span></div>
           <div className="stat"><b>{eventCount}</b><span>参加イベント</span></div>
-          <div className="stat"><b>{charCount}</b><span>解放キャラ</span></div>
+          <div className="stat"><b>{charCount}</b><span>解放アイドル</span></div>
           <div className="stat"><b>{allTitles(state).filter(t => state.titlesOwned[t.id]).length}</b><span>所持称号</span></div>
           <div className="stat"><b>{state.friends.length}</b><span>フレンド</span></div>
         </div>
         <p className="hint" style={{ marginTop: 10, marginBottom: 0 }}>最終更新：{fmtDate(state.updatedAt)}（この端末のブラウザに自動保存{sync?.active ? '・アカウントにも自動で預けています' : ''}）</p>
       </div>
+      <p className="hint" style={{ margin: '12px 2px 0' }}>見たい項目をタップすると開くよ。</p>
 
+      <Fold id="set-data" icon="💾" title="記録の保存・機種変更" sub={ACCOUNT_ENABLED ? 'アカウント（ログイン）・バックアップファイル・復元' : 'バックアップファイル・復元'}
+        badge={nudge ? '🌸 そろそろバックアップを保存しよう' : ''} gotos={['account']}>
       {ACCOUNT_ENABLED && (
         <>
           <SectionTitle icon="☁️" title="アカウント（ログイン）" sub="任意。機種変更やスマホをなくしたときも、記録を戻せます" />
@@ -6678,7 +6731,7 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
         <button className="btn primary block" onClick={saveFile}>📥 バックアップファイルを保存（.json）</button>
         {canShareFile && <button className="btn ghost block" style={{ marginTop: 8 }} onClick={shareFile}>🔗 共有して保存（LINEのKeep・メール・ファイルアプリなど）</button>}
         <p className="hint" style={{ margin: '8px 0 0' }}>
-          入るもの：所持パーツ・イベント・解放キャラ・称号・マイキャラ設定（画像も）・フレンド一覧・公開設定・利用規約の同意記録。<br />
+          入るもの：所持パーツ・イベント・解放アイドル・称号・マイキャラ設定（画像も）・フレンド一覧・公開設定・利用規約の同意記録。<br />
           <b>※ 安全のため、Gemini APIキーとアプリロックのパスコードは含まれません。</b>（新しい端末で、もう一度設定してね）
           {ACCOUNT_ENABLED && <><br />アカウントには画像を預けないので、マイキャラ画像やフレンドの画像も移すときは、このファイルを使ってね（記録はアカウントから戻して、画像だけを下の「🖼️ 画像だけ取りこむ」で入れることもできます）。</>}
         </p>
@@ -6725,6 +6778,25 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
       <section className="card pad" style={{ marginTop: 12 }}>
         <ImageImport state={state} actions={actions} notify={notify} />
       </section>
+      </Fold>
+
+      <Fold id="set-look" icon="🎨" title="見た目・表示" sub="ライト／ダーク・テーマカラー（着せ替え）・確認やおすすめの表示" gotos={['colorTheme']}>
+      <SectionTitle icon="🌗" title="表示モード" />
+      <div className="card pad">
+        <div className="seg" role="group" aria-label="表示モード">
+          {[['auto', '自動'], ['light', '☀️ ライト'], ['dark', '🌙 ダーク']].map(([id, label]) => (
+            <button key={id} className={theme === id ? 'on' : ''} aria-pressed={theme === id} onClick={() => setTheme(id)}>{label}</button>
+          ))}
+        </div>
+        <UnownSetting />
+        <PromoSetting />
+      </div>
+
+      <SectionTitle icon="🎨" title="テーマカラー（着せ替え）" sub="アプリの色を着せ替えできます" />
+      <div className="card pad"><ColorThemeSetting notify={notify} /></div>
+      </Fold>
+
+      <Fold id="set-safe" icon="🔐" title="ロック・プライバシー" sub={CONTACT_API_ENABLED ? 'アプリロック（パスコード）・利用規約・利用状況の集計' : 'アプリロック（パスコード）・利用規約とプライバシーポリシー'}>
 
       {AI_FEATURES_ENABLED && (
         <>
@@ -6736,23 +6808,12 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
       <SectionTitle icon="🔐" title="アプリロック（パスコード設定）" sub="スマホを貸すときも安心" />
       <LockSettings lockCtl={lockCtl} notify={notify} />
 
-      <SectionTitle icon="🌗" title="表示モード" />
-      <div className="card pad">
-        <div className="seg" role="group" aria-label="表示モード">
-          {[['auto', '自動'], ['light', '☀️ ライト'], ['dark', '🌙 ダーク']].map(([id, label]) => (
-            <button key={id} className={theme === id ? 'on' : ''} aria-pressed={theme === id} onClick={() => setTheme(id)}>{label}</button>
-          ))}
-        </div>
-        <PromoSetting />
-      </div>
-
-      <SectionTitle icon="🎨" title="テーマカラー（着せ替え）" sub="アプリの色を着せ替えできます" />
-      <div className="card pad"><ColorThemeSetting notify={notify} /></div>
-
       <SectionTitle icon="📜" title="利用規約・プライバシーポリシー" />
       <TermsSettingsSection consent={termsConsent} />
       {CONTACT_API_ENABLED && <div className="card pad" style={{ marginTop: 10 }}><StatSetting /></div>}
+      </Fold>
 
+      <Fold id="set-help" icon="📮" title="お問い合わせ・よくある質問" sub={CONTACT_API_ENABLED ? 'よくある質問・お問い合わせ・運営からのお返事' : 'よくある質問・お問い合わせ'} gotos={['contactReview', 'myInquiries']}>
       {SITE_FAQ.length > 0 && (
         <>
           <SectionTitle icon="📢" title="運営からの回答・よくある質問" sub="お問い合わせの前にチェックしてね" />
@@ -6769,13 +6830,15 @@ function BackupView({ state, parts, actions, notify, theme, setTheme, termsConse
           <div id="my-inquiries"><MyInquiriesSection key={inqVer} version={replyVer} onSeen={onRepliesSeen} notify={notify} /></div>
         </>
       )}
+      </Fold>
 
-      <SectionTitle icon="🧹" title="データをリセット" />
-      <div className="card pad">
-        <p className="hint">パーツ・イベント・キャラの記録をすべて消します。先にバックアップをとってね。{sync?.active && 'ログイン中のときは、アカウントに預けた記録も空にするかどうか、消したあとに確認します。'}</p>
+      <Fold id="set-reset" icon="🧹" title="データをリセット" sub="すべての記録を消して、はじめからにする">
+      <div className="card pad" style={{ marginTop: 12 }}>
+        <p className="hint">パーツ・イベント・アイドル・称号・ポーズ・フレンドの記録をすべて消します。先にバックアップをとってね。{sync?.active && 'ログイン中のときは、アカウントに預けた記録も空にするかどうか、消したあとに確認します。'}</p>
         <ConfirmButton label="すべてのデータを消す" className="btn danger sm" question="元に戻せません。ほんとうに消す？" confirmLabel="消す"
           onConfirm={() => { actions.replaceAll(defaultState()); notify('データをリセットしました'); }} />
       </div>
+      </Fold>
       <SectionTitle icon="ℹ️" title="このアプリについて" />
       <AboutSection onOpenGuide={onOpenGuide} />
       <AdminArea state={state} actions={actions} notify={notify} />
@@ -7363,7 +7426,7 @@ function buildShareText(st, { name, extra }) {
   return [
     st.total > 0 && st.have === st.total ? `🎉 ${who}、ぜんぶそろったよ！（${st.have}/${st.total}）` : `🎀 ${who}、${st.have}/${st.total}（${st.pct}%）そろったよ！`,
     st.cats.map(c => `${c.label} ${c.have}/${c.total}`).join('・'),
-    ...(extra ? [`称号 ${st.titles}・解放キャラ ${st.chars}・イベント ${st.events}`] : []),
+    ...(extra ? [`称号 ${st.titles}・解放アイドル ${st.chars}・イベント ${st.events}`] : []),
     '',
     '#マイキャラパーツ手帳 #アイカツアンコール',
     `非公式ファンツールで記録中 ▶ ${APP_URL}`,
@@ -7417,7 +7480,7 @@ function shareCanvasBase() {
 }
 // カード画像（1200×675 の PNG）
 async function buildShareCard(st, { name, extra }) {
-  await loadShareFonts(`${name || ''}のわたしコンプリート率ぜんぶそろった！かみがたいろめ称号解放キャライベント時点`);
+  await loadShareFonts(`${name || ''}のわたしコンプリート率ぜんぶそろった！かみがたいろめ称号解放アイドルイベント時点`);
   const { g, W, H, F, rr, fitText, toPng } = shareCanvasBase();
   g.fillStyle = '#e5388a'; g.font = F(800, 52); g.fillText('マイキャラパーツ手帳', 90, 170);
   const who = name ? `${name} のマイキャラパーツ` : 'わたしのマイキャラパーツ';
@@ -7456,7 +7519,7 @@ async function buildShareCard(st, { name, extra }) {
   // 称号・キャラ・イベント
   if (extra) {
     let x = bx; const y = by - 22;
-    [['称号', st.titles], ['解放キャラ', st.chars], ['イベント', st.events]].forEach(([k, v]) => {
+    [['称号', st.titles], ['解放アイドル', st.chars], ['イベント', st.events]].forEach(([k, v]) => {
       g.font = F(700, 22); const t = `${k} ${v}`; const w = g.measureText(t).width + 40;
       rr(x, y, w, 44, 22); g.fillStyle = '#fff0f7'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#ffc6e0'; g.stroke();
       g.fillStyle = '#7d5a86'; g.fillText(t, x + 20, y + 30); x += w + 12;
@@ -7478,7 +7541,7 @@ function buildFriendShareText(info, fid, { greeting, stats }) {
   const lines = ['💌 マイキャラパーツ手帳で、フレンドぼしゅう中！', `マイキャラ：${info.n}`, `フレンドID：${fmtFid(fid)}`];
   if (greeting && info.g) lines.push(`「${info.g}」`);
   if (stats) {
-    const s = [info.pc != null && `パーツ ${info.pc}/${info.pt}`, info.tc != null && `称号 ${info.tc}`, info.cu != null && `解放キャラ ${info.cu}`].filter(Boolean);
+    const s = [info.pc != null && `パーツ ${info.pc}/${info.pt}`, info.tc != null && `称号 ${info.tc}`, info.cu != null && `解放アイドル ${info.cu}`].filter(Boolean);
     if (s.length) lines.push(s.join('・'));
   }
   lines.push('', 'リンクを開くと、すぐフレンド登録できるよ', '#マイキャラパーツ手帳 #アイカツアンコール', friendShareLink(fid));
@@ -7498,7 +7561,7 @@ function wrapCanvasText(g, text, width, maxLines) {
 async function buildFriendShareCard(info, fid, { greeting, stats, qr }) {
   const g0 = greeting && info.g ? info.g : '';
   const title = stats && info.ft ? info.ft : '';
-  await loadShareFonts(`フレンドぼしゅう中！ID${info.n}${g0}${title}パーツ称号解放キャラカメラで読みとって登録してね「」アプリのフレンドを追加で、このIDを入れてね`);
+  await loadShareFonts(`フレンドぼしゅう中！ID${info.n}${g0}${title}パーツ称号解放アイドルカメラで読みとって登録してね「」アプリのフレンドを追加で、このIDを入れてね`);
   const { g, W, H, F, rr, fitText, star, toPng } = shareCanvasBase();
   const left = 92, cw = qr ? 640 : W - 184;
   // 見出し
@@ -7527,7 +7590,7 @@ async function buildFriendShareCard(info, fid, { greeting, stats, qr }) {
       title && `称号「${title}」`,
       info.pc != null && `パーツ ${info.pc}/${info.pt}`,
       info.tc != null && `称号 ${info.tc}`,
-      info.cu != null && `解放キャラ ${info.cu}`,
+      info.cu != null && `解放アイドル ${info.cu}`,
     ].filter(Boolean);
     // 1行に収める（文字を小さくしても入らなければ、後ろから外す）
     const rowW = (list, px) => { g.font = F(700, px); return list.reduce((s, t) => s + g.measureText(t).width + 30, 0) + 10 * (list.length - 1); };
@@ -7960,7 +8023,8 @@ function countPromoOpen() {
 }
 // ほかの画面へ「ここを開いて」とたのむ（開いた画面がまだなくても、表示されたときに受けとる）
 const PENDING_GOTO = {};
-function requestGoto(key) { PENDING_GOTO[key] = true; window.dispatchEvent(new Event('mct-goto')); }
+const GOTO_AT = {}; // たのんだ時刻（たたんだ項目 Fold が「中身がたのまれたら開く」ために見る。中身が受けとっても消さない）
+function requestGoto(key) { PENDING_GOTO[key] = true; GOTO_AT[key] = Date.now(); window.dispatchEvent(new Event('mct-goto')); }
 function useGoto(key, fn) {
   const ref = useRef(fn); ref.current = fn;
   useEffect(() => {
@@ -7968,6 +8032,75 @@ function useGoto(key, fn) {
     run(); window.addEventListener('mct-goto', run);
     return () => window.removeEventListener('mct-goto', run);
   }, []);
+}
+
+/* ---------- 所持を外すときの確認 ----------
+ * パーツ・称号・ポーズは、タップ1回で所持にできる。外すときだけ確認を出す（押しまちがいで記録が消えないように）。
+ * 「次からは確認しない」と設定タブ（見た目・表示）のスイッチで切りかえられる。端末の中だけに覚える。 */
+const UNOWN_ASK_KEY = `${STORAGE_KEY}:ui:unown-ask`;
+const loadUnownAsk = () => { try { return localStorage.getItem(UNOWN_ASK_KEY) !== '0'; } catch (e) { return true; } };
+const saveUnownAsk = on => { try { localStorage.setItem(UNOWN_ASK_KEY, on ? '1' : '0'); } catch (e) {} window.dispatchEvent(new Event('mct-unown-ask')); };
+const UNOWN_KIND = { part: 'パーツ', title: '称号', pose: 'ポーズ' };
+
+function UnownDialog({ item, onYes, onClose }) {
+  const [skip, setSkip] = useState(false);
+  const noRef = useRef(null);
+  useEffect(() => {
+    const prev = document.activeElement;
+    noRef.current?.focus();
+    const onKey = e => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); try { prev?.focus?.({ preventScroll: true }); } catch (e) {} };
+  }, []);
+  return (
+    <div className="guide-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="guide-box unown-box" role="alertdialog" aria-modal="true" aria-labelledby="unown-title" aria-describedby="unown-desc">
+        <div className="guide-icon" aria-hidden="true">🤔</div>
+        <h2 id="unown-title" className="guide-title">所持を外しますか？</h2>
+        <p id="unown-desc" className="guide-text">{UNOWN_KIND[item.kind]}「<b>{item.name}</b>」を「未所持」にもどします。</p>
+        <label className="unown-skip"><input type="checkbox" checked={skip} onChange={e => setSkip(e.target.checked)} /> 次からは確認しない（設定タブでもどせます）</label>
+        <div className="guide-nav">
+          <button type="button" className="btn ghost" ref={noRef} onClick={onClose}>やめる</button>
+          <button type="button" className="btn danger" onClick={() => { if (skip) saveUnownAsk(false); onYes(); }}>外す</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+function UnownSetting() {
+  const [on, setOn] = useState(loadUnownAsk);
+  useEffect(() => { const f = () => setOn(loadUnownAsk()); window.addEventListener('mct-unown-ask', f); return () => window.removeEventListener('mct-unown-ask', f); }, []);
+  return (
+    <label className="switch-row" style={{ marginTop: 10 }}>
+      <span><b>🤔 所持を外すときに確認する</b><small>パーツ・称号・ポーズの「所持済み」をタップで外すとき、「所持を外しますか？」と確認します</small></span>
+      <input id="unown-ask" type="checkbox" role="switch" className="switch-input" checked={on} aria-checked={on} onChange={e => saveUnownAsk(e.target.checked)} />
+      <span className={'switch' + (on ? ' on' : '')} aria-hidden="true"><i /></span>
+      <em className={'switch-state' + (on ? '' : ' off')}>{on ? '確認する' : '確認しない'}</em>
+    </label>
+  );
+}
+
+/* ---------- たたんだ項目（Fold） ----------
+ * 見出しをタップすると開く／閉じる。開いているかは端末に覚える（ui:fold:{id}）。
+ * 中身は閉じているあいだも消さずに隠すだけ（入力中の内容・復旧コードの画面などが消えないように）。
+ * gotos：ほかの画面から requestGoto(key) でたのまれたら、自分を開く（中身の useGoto がスクロールする）。 */
+function Fold({ id, icon, title, sub, badge, defaultOpen = false, gotos = [], children }) {
+  const [open, setOpen] = usePersist('fold:' + id, defaultOpen);
+  useEffect(() => {
+    const chk = () => { const now = Date.now(); if (gotos.some(k => GOTO_AT[k] && now - GOTO_AT[k] < 3000)) setOpen(true); };
+    chk(); window.addEventListener('mct-goto', chk);
+    return () => window.removeEventListener('mct-goto', chk);
+  }, []);
+  return (
+    <section className={'fold' + (open ? ' open' : '')} id={'fold-' + id}>
+      <button type="button" className="fold-head" aria-expanded={open} aria-controls={'fold-body-' + id} onClick={() => setOpen(!open)}>
+        <span className="fold-ic" aria-hidden="true">{icon}</span>
+        <span className="fold-tt"><b>{title}</b>{sub && <small>{sub}</small>}{badge && <em className="fold-badge">{badge}</em>}</span>
+        <span className="chev" aria-hidden="true">{open ? '▲' : '▼'}</span>
+      </button>
+      <div className="fold-body" id={'fold-body-' + id} hidden={!open}>{children}</div>
+    </section>
+  );
 }
 
 function PromoCard({ state, parts, busy, onAction }) {
@@ -8225,19 +8358,21 @@ function ColorThemeSetting({ notify }) {
  * 10. アプリ本体
  * ===================================================================== */
 const TABS = [
-  { id: 'parts', icon: '👗', label: 'パーツ' },
-  { id: 'register', icon: '📸', label: 'とうろく' },
+  { id: 'parts', icon: '👗', label: 'パーツ' },     // パーツの一覧・検索・タップで所持（レベル・ポイントからのまとめて登録もここ）
   { id: 'events', icon: '🎤', label: 'イベント' },
-  { id: 'chars', icon: '🌟', label: 'キャラ' },
-  { id: 'friends', icon: '💌', label: 'フレンド' },
+  { id: 'chars', icon: '🌟', label: 'アイドル' },   // 解放したアイドル（わたしのマイキャラはフレンドタブ）
   { id: 'titles', icon: '🎖️', label: '称号' },
-  { id: 'backup', icon: '⚙️', label: '設定' }, // バックアップ・表示モード・お問い合わせ・リセット
+  { id: 'poses', icon: '💃', label: 'ポーズ' },
+  { id: 'friends', icon: '💌', label: 'フレンド' }, // いちばん上に「わたしのマイキャラ」
+  { id: 'backup', icon: '⚙️', label: '設定' },     // 項目ごとにたたんである（記録の保存・見た目・ロック・お問い合わせ…）
 ];
 
 function App({ termsConsent, lockCtl, firstGuide }) {
   const [state, setState] = useState(loadState);
   // 📖 かんたん使い方ガイド：はじめて利用規約に同意した直後に1回だけ開く（あとは設定タブのボタンから）
   const [guideOpen, setGuideOpen] = useState(!!firstGuide);
+  // メニューを並べかえたことのお知らせ（前から使っている人に1回だけ。はじめての人はガイドで見るので出さない）
+  const [menuNote, setMenuNote] = usePersist('menu2-note', firstGuide ? 'done' : 'show');
   const [shareOpen, setShareOpen] = useState(false); // 📣 SNSでシェア
   useEffect(() => { countPromoOpen(); }, []); // 💡 おすすめ用に、開いた回数を数える（端末の中だけ）
   const firstHash = useRef(null); if (firstHash.current === null) { try { firstHash.current = location.hash || ''; } catch (e) { firstHash.current = ''; } }
@@ -8275,7 +8410,7 @@ function App({ termsConsent, lockCtl, firstGuide }) {
     saveMyInquiries(loadMyInquiries().map(x => (x.reply ? { ...x, seen: true } : x)));
     setUnseenReplies(0);
     setReplyVer(v => v + 1);
-    setTab('backup');
+    setTab('backup'); requestGoto('myInquiries');
     setTimeout(() => document.getElementById('my-inquiries')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
   };
   const notifyRef = useRef(null);
@@ -8337,8 +8472,17 @@ function App({ termsConsent, lockCtl, firstGuide }) {
   ].map(p => ({ ...p, condText: condText(p, campaignsById) })), [state.customParts, campaignsById]);
   const partsById = useMemo(() => Object.fromEntries(parts.map(p => [p.id, p])), [parts]);
 
+  // 所持を外すときは「ほんとうに外す？」を出す（タップ1回で外れてしまわないように。設定でOFFにできる）
+  const [unown, setUnown] = useState(null); // { kind, name, run }
+  const askUnown = (kind, id, run) => {
+    const own = kind === 'part' ? state.owned[id] : kind === 'title' ? state.titlesOwned[id] : state.posesOwned[id];
+    if (!own || !loadUnownAsk()) { run(); return; }
+    const name = kind === 'part' ? partsById[id]?.name : kind === 'title' ? allTitles(state).find(t => t.id === id)?.name : allPoses(state).find(p => p.id === id)?.name;
+    setUnown({ kind, name: name || '', run });
+  };
+
   const actions = {
-    togglePart: id => update(s => { const owned = { ...s.owned }; if (owned[id]) delete owned[id]; else owned[id] = true; return { ...s, owned }; }),
+    togglePart: id => askUnown('part', id, () => update(s => { const owned = { ...s.owned }; if (owned[id]) delete owned[id]; else owned[id] = true; return { ...s, owned }; })),
     setOwned: (ids, val = true) => update(s => { const owned = { ...s.owned }; ids.forEach(id => { if (val) owned[id] = true; else delete owned[id]; }); return { ...s, owned }; }),
     toggleEvent: id => update(s => { const events = { ...s.events }; if (events[id]) delete events[id]; else events[id] = true; return { ...s, events }; }),
     addCustomPart: p => update(s => ({ ...s, customParts: [...s.customParts, p] })),
@@ -8375,14 +8519,14 @@ function App({ termsConsent, lockCtl, firstGuide }) {
     }),
     updateFriend: (id, patch) => update(s => ({ ...s, friends: s.friends.map(f => (f.id === id ? { ...f, ...patch } : f)) })),
     deleteFriend: id => update(s => ({ ...s, friends: s.friends.filter(f => f.id !== id) })),
-    toggleTitle: id => update(s => { const t = { ...s.titlesOwned }; if (t[id]) delete t[id]; else t[id] = true; return { ...s, titlesOwned: t }; }),
+    toggleTitle: id => askUnown('title', id, () => update(s => { const t = { ...s.titlesOwned }; if (t[id]) delete t[id]; else t[id] = true; return { ...s, titlesOwned: t }; })),
     setTitlesOwned: (ids, val = true) => update(s => { const t = { ...s.titlesOwned }; ids.forEach(id => { if (val) t[id] = true; else delete t[id]; }); return { ...s, titlesOwned: t }; }),
     addTitles: (list, ownIds = []) => update(s => { const t = { ...s.titlesOwned }; ownIds.forEach(id => { t[id] = true; }); return { ...s, titles: [...s.titles, ...list], titlesOwned: t }; }),
     updateTitle: (id, patch) => update(s => ({ ...s, titles: s.titles.map(t => (t.id === id ? { ...t, ...patch } : t)) })),
     deleteTitle: id => update(s => { const t = { ...s.titlesOwned }; delete t[id]; return { ...s, titlesOwned: t, titles: s.titles.filter(x => x.id !== id) }; }),
     setTitleMemo: (id, memo) => update(s => { const m = { ...s.titleMemos }; if (memo) m[id] = memo; else delete m[id]; return { ...s, titleMemos: m }; }),
     // 💃 ポーズ（アンコールアピール）
-    togglePose: id => update(s => { const o = { ...s.posesOwned }; if (o[id]) delete o[id]; else o[id] = true; return { ...s, posesOwned: o }; }),
+    togglePose: id => askUnown('pose', id, () => update(s => { const o = { ...s.posesOwned }; if (o[id]) delete o[id]; else o[id] = true; return { ...s, posesOwned: o }; })),
     setPosesOwned: (ids, val = true) => update(s => { const o = { ...s.posesOwned }; ids.forEach(id => { if (val) o[id] = true; else delete o[id]; }); return { ...s, posesOwned: o }; }),
     addCustomPose: p => update(s => ({ ...s, customPoses: [...s.customPoses, p] })),
     deleteCustomPose: id => update(s => { const o = { ...s.posesOwned }; delete o[id]; return { ...s, posesOwned: o, customPoses: s.customPoses.filter(p => p.id !== id) }; }),
@@ -8425,6 +8569,15 @@ function App({ termsConsent, lockCtl, firstGuide }) {
           onGo={t => { setTab(t); try { window.scrollTo({ top: 0 }); } catch (e) {} }}
           onClose={dismissibleNotice(ACTIVE_NOTICE.mode) ? () => setNoticeDismissed(`${ACTIVE_NOTICE.updatedAt}|${ACTIVE_NOTICE.title}`) : null} />
       )}
+      {menuNote === 'show' && (
+        <div className="menu-note" role="status">
+          <p><b>✨ メニューを見やすくしました</b>「とうろく」はパーツタブに、称号とポーズは別々のタブに、わたしのマイキャラはフレンドタブに移したよ。</p>
+          <div className="row">
+            <button type="button" className="btn primary sm" onClick={() => { setMenuNote('done'); setGuideOpen(true); }}>📖 使い方ガイドを見る</button>
+            <button type="button" className="btn ghost sm" onClick={() => setMenuNote('done')}>とじる</button>
+          </div>
+        </div>
+      )}
       {unseenReplies > 0 && (
         <button type="button" className="reply-banner" onClick={openReplies}>
           <span>📬 運営からお問い合わせへのお返事が届きました（{unseenReplies}件）</span>
@@ -8432,7 +8585,7 @@ function App({ termsConsent, lockCtl, firstGuide }) {
         </button>
       )}
       {sync.acct?.expired && (
-        <button type="button" className="reply-banner" onClick={() => setTab('backup')}>
+        <button type="button" className="reply-banner" onClick={() => { setTab('backup'); requestGoto('account'); setTimeout(() => document.getElementById('fold-set-data')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400); }}>
           <span>☁️ ログインの期限が切れました。もう一度ログインしてね（それまでは、この端末だけに保存します）</span>
           <b>設定 ›</b>
         </button>
@@ -8446,17 +8599,18 @@ function App({ termsConsent, lockCtl, firstGuide }) {
       <Header parts={parts} owned={state.owned} onShare={() => setShareOpen(true)} />
       {saveError && <div className="warn-bar" role="alert">⚠️ ブラウザに保存できませんでした（プライベートブラウズや容量不足の可能性）。バックアップタブでテキストを保存しておいてね。</div>}
       <main className="main">
-        {curTab === 'parts' && <PartsView {...common} profile={state.profile} goTab={setTab} />}
-        {curTab === 'register' && <RegisterView {...common} profile={state.profile} state={state} />}
+        {curTab === 'parts' && <PartsView {...common} profile={state.profile} goTab={setTab} state={state} />}
         {curTab === 'events' && <EventsView {...common} state={state} campaigns={campaigns} />}
         {curTab === 'chars' && <CharsView state={state} actions={actions} notify={notify} />}
-        {curTab === 'titles' && <TitlesTab state={state} actions={actions} notify={notify} />}
+        {curTab === 'titles' && <TitlesView state={state} actions={actions} notify={notify} />}
+        {curTab === 'poses' && <PosesView state={state} actions={actions} notify={notify} />}
         {curTab === 'friends' && <FriendsView state={state} parts={parts} actions={actions} notify={notify} goTab={setTab} pendingCode={pendingCode} clearPending={() => setPendingCode(null)} />}
         {curTab === 'backup' && (lockCtl.lock?.mode === 'settings' && !lockCtl.unlocked
           ? <LockScreen inline lock={lockCtl.lock} onUnlock={() => lockCtl.setUnlocked(true)} onReset={lockCtl.setLock} />
           : <BackupView state={state} parts={parts} actions={actions} notify={notify} theme={theme} setTheme={setTheme} termsConsent={termsConsent} lockCtl={lockCtl} onRepliesSeen={() => setUnseenReplies(0)} replyVer={replyVer} onOpenGuide={() => setGuideOpen(true)} sync={sync} />)}
       </main>
-      {guideOpen && <GuideModal onClose={() => setGuideOpen(false)} />}
+      {unown && <UnownDialog item={unown} onClose={() => setUnown(null)} onYes={() => { unown.run(); setUnown(null); notify(`「${unown.name}」を未所持にもどしました`); }} />}
+      {guideOpen && <GuideModal onClose={() => setGuideOpen(false)} theme={theme} setTheme={setTheme} tab={curTab} setTab={setTab} />}
       {shareOpen && <ShareModal state={state} parts={parts} notify={notify} onClose={() => setShareOpen(false)} />}
       {sync.choice && sync.choiceOpen && <SyncChoice sync={sync} local={state} />}
       {colorShow && (
@@ -8474,7 +8628,7 @@ function App({ termsConsent, lockCtl, firstGuide }) {
       <nav className="bnav" aria-label="メニュー">
         <div className="bnav-inner">
           {TABS.map(t => (
-            <button key={t.id} className={curTab === t.id ? 'on' : ''} aria-current={curTab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
+            <button key={t.id} data-tab={t.id} className={curTab === t.id ? 'on' : ''} aria-current={curTab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
               <span className="ic" aria-hidden="true">{t.icon}</span>{t.label}
             </button>
           ))}
