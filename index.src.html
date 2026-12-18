@@ -804,7 +804,7 @@ const CONTACT_API_ENABLED = typeof window !== 'undefined' && !(window.claude && 
 /* ---- 📈 Google アナリティクス（任意） ----
  * 測定ID（G-…）を入れると、公開サイト（GA_HOSTS）で利用規約に同意したあとに読みこむ。空なら何もしない（利用規約の段落も出ない）。
  * 「📊 利用状況の集計に協力する」を OFF にした端末では読みこまない／止める。 */
-const GA_MEASUREMENT_ID = '';
+const GA_MEASUREMENT_ID = 'G-D7TD3DXC28';
 const GA_ID_SET = /^G-[A-Z0-9]{4,16}$/.test(GA_MEASUREMENT_ID);
 const GA_HOSTS = ['mychara-techo.vercel.app'];
 const GA_ENABLED = GA_ID_SET && CONTACT_API_ENABLED && (GA_HOSTS.includes(location.hostname) || window.__mctGaTest === true);
