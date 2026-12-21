@@ -776,7 +776,7 @@ const DEFAULT_GEMINI_IMAGE_MODEL = GEMINI_IMAGE_MODELS[0].id;
 const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
-const APP_BUILD = '2026.12.18'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
+const APP_BUILD = '2026.12.21'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
 const APP_RELEASE = 'v1.12.0';
 // 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
 // いまは出さない（false）。true にすると、同意のしくみといっしょに出る
@@ -1077,21 +1077,22 @@ const CHARACTERS = [
   { id: 'mee', name: '真未夢 メエ', kana: 'まみむ メエ', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「Prism Spiral」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功（2だんからは「満開！エリオント」でアンコールライブを3回成功）', color: '#6fbdf5' },
   { id: 'parin', name: '和央 パリン', kana: 'わお パリン', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「MY STARWAY」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功（2だんからは「満開！エリオント」でアンコールライブを5回成功）', color: '#f5b400' },
   { id: 'taimu', name: '凛堂 たいむ', kana: 'りんどう たいむ', series: 'アイカツアカデミー！', school: '', cond: '条件：期間限定ライブ「アイドル活動！」（かんたん）・「Move on now！」（ふつう）・「満開！エリオント」（むずかしい）でアンコールライブ成功（2だんからは「満開！エリオント」でアンコールライブを10回成功）', color: '#9b5cf0' },
-  // ---- 2だん（公式サイトのアイドル一覧にまだのっていないので、学校・条件は発表待ち。のの・リサ・ユウの条件はイベントのお知らせから） ----
-  { id: 'miyabi', dan: 2, name: '藤原 みやび', kana: 'ふじわら みやび', series: 'アイカツ！', school: '', cond: '条件：公式サイトでの発表待ち', color: '#c8547e' },
-  { id: 'rin', dan: 2, name: '黒沢 凛', kana: 'くろさわ りん', series: 'アイカツ！', school: '', cond: '条件：公式サイトでの発表待ち', color: '#2f6fd6' },
-  { id: 'juri', dan: 2, name: '紅林 珠璃', kana: 'くればやし じゅり', series: 'アイカツ！', school: '', cond: '条件：公式サイトでの発表待ち', color: '#e0413a' },
-  { id: 'madoka', dan: 2, name: '天羽 まどか', kana: 'あまはね まどか', series: 'アイカツ！', school: '', cond: '条件：公式サイトでの発表待ち', color: '#ff6fae' },
-  { id: 'otome', dan: 2, name: '有栖川 おとめ', kana: 'ありすがわ おとめ', series: 'アイカツ！', school: '', cond: '条件：公式サイトでの発表待ち', color: '#f0a020' },
-  { id: 'sumire', dan: 2, name: '氷上 スミレ', kana: 'ひかみ スミレ', series: 'アイカツ！', school: '', cond: '条件：公式サイトでの発表待ち', color: '#8f6ae0' },
-  { id: 'hinaki', dan: 2, name: '新条 ひなき', kana: 'しんじょう ひなき', series: 'アイカツ！', school: '', cond: '条件：公式サイトでの発表待ち', color: '#ff7b3a' },
-  { id: 'nono', dan: 2, name: '大地 のの', kana: 'だいち のの', series: 'アイカツ！', school: '', cond: '条件：イベント「クリスマス特別！Winter liveツアー」のイベントステージをさいごまでクリア（じゆうにアイカツ！モードで使えるようになる）', color: '#f2a516' },
-  { id: 'lisa', dan: 2, name: '白樺 リサ', kana: 'しらかば リサ', series: 'アイカツ！', school: '', cond: '条件：イベント「クリスマス特別！Winter liveツアー」のイベントステージをさいごまでクリア（じゆうにアイカツ！モードで使えるようになる）', color: '#3aa6b9' },
-  { id: 'yuu', dan: 2, name: '服部 ユウ', kana: 'はっとり ユウ', series: 'アイカツ！', school: '', cond: '条件：イベント「クリスマス特別！Winter liveツアー」のイベントステージをさいごまでクリア（じゆうにアイカツ！モードで使えるようになる）', color: '#d9497a' },
+  // ---- 2だん（公式サイトのアイドル一覧より） ----
+  { id: 'miyabi', dan: 2, name: '藤原 みやび', kana: 'ふじわら みやび', series: 'アイカツ！', school: '姫桜女学院', cond: '条件：アイカツ！オールスターモード「薄紅デイトリッパー」でアンコールライブ成功＋スコア40000以上', color: '#c8547e' },
+  { id: 'rin', dan: 2, name: '黒沢 凛', kana: 'くろさわ りん', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：アイカツ！オールスターモード「MY SHOW TIME!」でアンコールライブ成功＋スコア40000以上', color: '#2f6fd6' },
+  { id: 'juri', dan: 2, name: '紅林 珠璃', kana: 'くればやし じゅり', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：アイカツ！オールスターモード「Passion flower」でアンコールライブ成功＋スコア40000以上', color: '#e0413a' },
+  { id: 'madoka', dan: 2, name: '天羽 まどか', kana: 'あまはね まどか', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：アイカツ！オールスターモード「ハローニューワールド」でアンコールライブ成功＋スコア40000以上', color: '#ff6fae' },
+  { id: 'otome', dan: 2, name: '有栖川 おとめ', kana: 'ありすがわ おとめ', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：テレビアニメ アイカツ！モード「Angel Snow」でアンコールライブ成功', color: '#f0a020' },
+  { id: 'sumire', dan: 2, name: '氷上 スミレ', kana: 'ひかみ スミレ', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：アイカツ！オールスターモード「タルトタタン」でアンコールライブ成功', color: '#8f6ae0' },
+  { id: 'hinaki', dan: 2, name: '新条 ひなき', kana: 'しんじょう ひなき', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：アイカツ！オールスターモード「はろー! Winter Love ♪」でアンコールライブ成功', color: '#ff7b3a' },
+  { id: 'nono', dan: 2, name: '大地 のの', kana: 'だいち のの', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：期間限定ライブ「Let\'sアイカツ！」（かんたん）・「はろー! Winter Love ♪」（ふつう）・「We wish you a merry Christmas AIKATSU！ver.」（むずかしい）でアンコールライブ成功（期間限定ライブは12月19日から）', color: '#f2a516' },
+  { id: 'lisa', dan: 2, name: '白樺 リサ', kana: 'しらかば リサ', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：期間限定ライブ「Let\'sアイカツ！」（かんたん）・「Trap of Love」（ふつう）・「We wish you a merry Christmas AIKATSU！ver.」（むずかしい）でアンコールライブ成功（期間限定ライブは12月19日から）', color: '#3aa6b9' },
+  { id: 'yuu', dan: 2, name: '服部 ユウ', kana: 'はっとり ユウ', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：期間限定ライブ「Let\'sアイカツ！」（かんたん）・「MY SHOW TIME!」（ふつう）・「We wish you a merry Christmas AIKATSU！ver.」（むずかしい）でアンコールライブ成功（期間限定ライブは12月19日から）', color: '#d9497a' },
+  { id: 'shion', dan: 2, name: '神谷 しおん', kana: 'かみや しおん', series: 'アイカツ！', school: 'スターライト学園', cond: '条件：テレビアニメ アイカツ！モード「Signalize!」でアンコールライブ成功＋スコア40000以上', color: '#4a8fd0' },
 ];
 // 「かんたん追加」候補（公式の解放リストに未掲載のキャラ）
 const CHAR_SUGGEST = [
-  { name: '神崎 美月', series: 'アイカツ！' }, { name: '有栖川 おとめ', series: 'アイカツ！' },
+  { name: '神崎 美月', series: 'アイカツ！' },
   { name: '藤堂 ユリカ', series: 'アイカツ！' }, { name: '北大路 さくら', series: 'アイカツ！' },
   { name: '一ノ瀬 かえで', series: 'アイカツ！' }, { name: '音城 セイラ', series: 'アイカツ！' },
   { name: '冴草 きい', series: 'アイカツ！' }, { name: '風沢 そら', series: 'アイカツ！' },
@@ -5029,7 +5030,7 @@ const FEATURE_TEMPLATE = {
   mode: 'feature', title: '新しい機能を追加しました',
   message: 'アイカツ！アンコール 2だん対応に加えて、メニューを見やすくしました♪ いつも使ってくれてありがとう！',
   items: [
-    '2だんのパーツ48個・公式の称号31種・ポーズ・アイドル10人',
+    '2だんのパーツ48個・公式の称号31種・ポーズ・アイドル11人',
     '「とうろく」をパーツタブにまとめて、メニューをすっきり',
     'パーツの検索は「ボブ, ピンク」のようにカンマ区切りでまとめてさがせる',
     '所持を外すときは「外しますか？」の確認が出るように',
