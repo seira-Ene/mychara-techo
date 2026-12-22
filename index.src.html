@@ -206,6 +206,15 @@ h1,h2,h3,p{margin:0}
 .fold-body .section-title{font-size:15px;margin:16px 0 8px}
 .fold-body > .section-title:first-child{margin-top:12px}
 .fold-body .card{box-shadow:none}
+.fold-g{margin:10px 0 0;border-radius:16px}
+.fold-g > .fold-head{padding:11px 12px;min-height:48px}
+.fold-g .fold-ic{font-size:19px}
+.fold-g .fold-tt b{font-size:14.5px}
+.fold-g .fold-body{padding:10px 10px 12px}
+.fold-g .fold-body > .grid,.fold-g .fold-body > .char-grid,.fold-g .fold-body > .stack{margin-top:0}
+.fold-meta{flex:none;font-size:12px;font-weight:800;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.fold-meta.done{color:var(--pink-deep);background:var(--pink-soft);border-color:transparent}
+.fold-tools{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin:10px 0 0}
 .rw-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--surface2)}
 .pv{flex:none;width:64px;height:64px;border-radius:14px;background:#fff;border:1.5px solid var(--border);display:grid;place-items:center;overflow:hidden}
 .pv img{width:100%;height:100%;object-fit:cover;display:block}
@@ -285,6 +294,23 @@ button.mini-chip:hover{border-color:var(--pink)}
 .lv-field{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:14px;background:var(--surface2);border:2px solid var(--border)}
 .lv-field>span{font-weight:800;font-size:13px;color:var(--c)}
 .lv-field small{font-size:11px;color:var(--muted);font-weight:700}
+.lv-field>label{font-weight:800;font-size:13px;color:var(--c)}
+.lv-step{display:flex;align-items:center;gap:4px}
+.lv-step .input{flex:1;min-width:44px;text-align:center;padding:0 2px;font-size:17px;font-weight:800;-moz-appearance:textfield;appearance:textfield}
+.lv-step .input::-webkit-inner-spin-button,.lv-step .input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.lv-btn{flex:none;width:32px;height:40px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.lv-btn:disabled{opacity:.4;cursor:default}
+.lv-btn:focus-visible{outline:3px solid var(--pink);outline-offset:1px}
+.lv-field .lv-next{font-weight:600;line-height:1.4}
+.lv-preview{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--surface2);border:1.5px dashed var(--border)}
+.lv-pv-h{font-weight:800;font-size:13.5px;margin-bottom:6px}
+.lv-pv-h b{color:var(--pink-deep);font-size:16px}
+.mini-chip.new{background:var(--pink-soft);color:var(--pink-deep);border-color:transparent;font-weight:800}
+.lv-have{margin-top:8px}
+.lv-have summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted)}
+.lv-confirm{margin-top:12px;padding:12px;border-radius:14px;border:2px solid var(--pink);background:var(--pink-soft)}
+.lv-confirm p{margin:0 0 8px;font-size:13.5px}
+.lv-done{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .lv-field .input{padding:8px 10px}
 
 /* ---------- events ---------- */
@@ -776,8 +802,8 @@ const DEFAULT_GEMINI_IMAGE_MODEL = GEMINI_IMAGE_MODELS[0].id;
 const TRYON_CATS = ['hstyle', 'hcolor', 'eye'];
 const APP_ID = 'aikatsu-encore-mychara';
 const APP_VERSION = 1; // 保存データの形式の版（アプリの更新日とは別）
-const APP_BUILD = '2026.12.21'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
-const APP_RELEASE = 'v1.12.0';
+const APP_BUILD = '2026.12.22'; // アプリの版（お問い合わせの診断情報に入る。更新したら書きかえる）
+const APP_RELEASE = 'v1.13.0';
 // 🤖 AIを使う機能（スクショのAI読み取り・試着ルーム・フレンドとの2ショット）を出すか。
 // いまは出さない（false）。true にすると、同意のしくみといっしょに出る
 const AI_FEATURES_ENABLED = false;   // 「ℹ️ このアプリについて」に出す、利用者向けのバージョン
@@ -2941,11 +2967,33 @@ function PartsView({ parts, partsById, owned, actions, notify, profile, goTab, s
     const ps = id === 'all' ? parts : parts.filter(p => p.cat === id);
     return `${ps.filter(p => owned[p.id]).length}/${ps.length}`;
   };
+  // まとまり：弾 × カテゴリ（新しい弾を上に）＋ 自分で追加したパーツ
+  const groupKey = p => (p.custom ? 'custom' : `${p.dan}:${p.cat}`);
+  const groupDefs = useMemo(() => {
+    const keys = new Set(parts.map(groupKey));
+    const out = [];
+    [...DAN_LIST].reverse().forEach(d => CATEGORIES.forEach(c => { if (keys.has(`${d}:${c.id}`)) out.push({ key: `${d}:${c.id}`, dan: d, cat: c }); }));
+    if (keys.has('custom')) out.push({ key: 'custom', dan: null });
+    return out;
+  }, [parts]);
+  const groupIds = groupDefs.map(g => 'parts:' + g.key);
+  const groups = groupDefs.map(g => ({ ...g, items: list.filter(p => groupKey(p) === g.key) })).filter(g => g.items.length);
+  const filtering = terms.length || curCat !== 'all' || status !== 'all' || method !== 'all' || dan !== 'all';
+  const auto = useFoldAuto(filtering ? `${q}|${curCat}|${status}|${method}|${dan}` : '');
+  // レベル報酬の「パーツ一覧で見る」：番号でぴったりさがす（1だんは通し番号、2だん以降は「2-5」）。しぼりこみを外して、一覧へ
+  const showParts = ps => {
+    setQ(ps.map(p => (p.dan > 1 ? `${p.dan}-${p.dno}` : String(p.no))).join(', '));
+    setCat('all'); setStatus('all'); setMethod('all'); setDan('all');
+    setTimeout(() => document.querySelector('.filters')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  };
 
   return (
     <div>
       {AI_FEATURES_ENABLED && <TryOnRoom parts={parts} owned={owned} profile={profile} actions={actions} goTab={goTab} notify={notify} />}
-      <Fold id="parts-bulk" icon="🎁" title="レベル・ポイントからまとめて登録" sub="タイプレベルやイベントのポイントを入れると、もらえる報酬をまとめて所持にできるよ">
+      <Fold id="parts-level" icon="📈" title="タイプレベルから所持にする" sub="キュート・クール・セクシー・ポップのレベルを入れると、もらえるパーツをまとめて所持にできるよ" defaultOpen>
+        <LevelInput parts={parts} owned={owned} actions={actions} notify={notify} onShow={showParts} />
+      </Fold>
+      <Fold id="parts-bulk" icon="🎁" title="イベントポイントからまとめて登録" sub="イベントで集めたポイントを入れると、もらえる報酬（パーツ・称号・ポーズ）をまとめて所持にできるよ">
         {AI_FEATURES_ENABLED && (
           <>
             <SectionTitle icon="📸" title="スクショ・写真からAIで読み取る" sub="画像からパーツを自動検出 → 確認してから一括登録" />
@@ -2954,8 +3002,6 @@ function PartsView({ parts, partsById, owned, actions, notify, profile, goTab, s
               : <section className="card pad"><AiConsentGate profile={profile} actions={actions} what="スクショのAI読み取り" /></section>}
           </>
         )}
-        <SectionTitle icon="📈" title="タイプレベルから登録" />
-        <LevelInput parts={parts} owned={owned} actions={actions} notify={notify} />
         <SectionTitle icon="🎫" title="イベントポイントから登録" />
         <PointInput parts={parts} owned={owned} actions={actions} notify={notify} state={state} />
       </Fold>
@@ -3008,9 +3054,21 @@ function PartsView({ parts, partsById, owned, actions, notify, profile, goTab, s
       {list.length === 0
         ? <div className="card empty"><span className="big">🔍</span>条件に合うパーツがありません</div>
         : (
-          <div className="grid">
-            {list.map(p => <PartCard key={p.id} p={p} own={!!owned[p.id]} onToggle={actions.togglePart} onDelete={actions.deleteCustomPart} />)}
-          </div>
+          <>
+            <FoldTools ids={groupIds} label="パーツのまとまり" />
+            {groups.map(g => {
+              const have = g.items.filter(p => owned[p.id]).length;
+              return (
+                <GroupFold key={g.key} id={'parts:' + g.key} auto={auto} defaultOpen={danOpen(g.dan)}
+                  icon={g.cat ? g.cat.icon : '✏️'} title={g.cat ? `${g.dan}だん・${g.cat.label}` : '自分で追加したパーツ'}
+                  meta={`${have}/${g.items.length}`} done={have === g.items.length}>
+                  <div className="grid">
+                    {g.items.map(p => <PartCard key={p.id} p={p} own={!!owned[p.id]} onToggle={actions.togglePart} onDelete={actions.deleteCustomPart} />)}
+                  </div>
+                </GroupFold>
+              );
+            })}
+          </>
         )}
 
       {showAdd
@@ -3232,34 +3290,84 @@ function AIScan({ parts, partsById, owned, actions, notify }) {
   );
 }
 
-function LevelInput({ parts, owned, actions, notify }) {
+// 📈 タイプレベルから所持にする：入れたレベルまでにもらえるパーツを、新しく所持にするだけ（所持済みは外さない）
+function LevelInput({ parts, owned, actions, notify, onShow }) {
   const [lv, setLv] = usePersist('reg:levels', { cute: '', cool: '', sexy: '', pop: '' });
+  const [ask, setAsk] = useState(false);
+  const [done, setDone] = useState(null); // さっき所持にしたパーツ
   const levelParts = parts.filter(p => p.method === 'level');
-  const reached = (p) => Number(lv[p.type]) >= p.level;
-  const targets = levelParts.filter(reached);
+  const reached = p => Number(lv[p.type]) >= p.level;
+  const targets = levelParts.filter(reached).sort((a, b) => TYPE_KEYS.indexOf(a.type) - TYPE_KEYS.indexOf(b.type) || a.level - b.level);
   const newOnes = targets.filter(p => !owned[p.id]);
+  const haveOnes = targets.filter(p => owned[p.id]);
+  const setOne = (t, v) => {
+    const n = v === '' || v == null ? '' : String(Math.max(0, Math.min(99, Math.floor(Number(v)) || 0)));
+    setLv({ ...lv, [t]: n }); setAsk(false); setDone(null);
+  };
+  const nextOf = t => levelParts.filter(p => p.type === t && !reached(p)).sort((a, b) => a.level - b.level)[0];
+  const apply = () => {
+    const ids = newOnes.map(p => p.id);
+    actions.setOwned(ids, true); // true にするだけ。所持済みのパーツはそのまま
+    notify(`レベル報酬 ${ids.length}件を所持済みにしました ✨`);
+    setDone(newOnes); setAsk(false);
+  };
+  const chip = (p, cls) => <span key={p.id} className={'mini-chip' + cls}>{TYPES[p.type].icon} Lv{p.level} {p.name}</span>;
   return (
-    <div className="card pad">
-      <p className="hint">いまのタイプ別レベルを入れると、そのレベルまでにもらえる報酬パーツをまとめて所持済みにできます。</p>
+    <div className="card pad lv-box">
+      <p className="hint">いまのタイプ別レベル（キュート・クール・セクシー・ポップ）を入れると、そのレベルまでにもらえる報酬パーツをまとめて所持済みにできます。<b>所持済みのパーツは外しません。</b></p>
       <div className="lv-grid">
-        {TYPE_KEYS.map(t => (
-          <label key={t} className="lv-field" style={{ '--c': TYPES[t].color }}>
-            <span>{TYPES[t].icon} {TYPES[t].label}</span>
-            <input className="input" type="number" inputMode="numeric" min="0" max="99" value={lv[t] ?? ''} placeholder="Lv"
-              onChange={e => setLv({ ...lv, [t]: e.target.value })} />
-            <small>対象 {levelParts.filter(p => p.type === t && reached(p)).length} / {levelParts.filter(p => p.type === t).length}件</small>
-          </label>
-        ))}
+        {TYPE_KEYS.map(t => {
+          const nx = nextOf(t);
+          const v = lv[t] ?? '';
+          return (
+            <div key={t} className="lv-field" style={{ '--c': TYPES[t].color }}>
+              <label htmlFor={'lv-' + t}>{TYPES[t].icon} {TYPES[t].label}</label>
+              <div className="lv-step">
+                <button type="button" className="lv-btn" aria-label={`${TYPES[t].label}のレベルを1下げる`} disabled={!Number(v)} onClick={() => setOne(t, Number(v) - 1)}>−</button>
+                <input id={'lv-' + t} className="input" type="number" inputMode="numeric" min="0" max="99" value={v} placeholder="Lv"
+                  onChange={e => setOne(t, e.target.value)} />
+                <button type="button" className="lv-btn" aria-label={`${TYPES[t].label}のレベルを1上げる`} disabled={Number(v) >= 99} onClick={() => setOne(t, Number(v || 0) + 1)}>＋</button>
+              </div>
+              <small>対象 {levelParts.filter(p => p.type === t && reached(p)).length} / {levelParts.filter(p => p.type === t).length}件</small>
+              {nx && <small className="lv-next">つぎ：Lv{nx.level}「{nx.name}」</small>}
+            </div>
+          );
+        })}
       </div>
       {targets.length > 0 && (
-        <div className="chip-wrap" style={{ marginTop: 10 }}>
-          {targets.map(p => <span key={p.id} className={'mini-chip' + (owned[p.id] ? ' done' : '')}>{p.name}</span>)}
+        <div className="lv-preview" aria-live="polite">
+          <div className="lv-pv-h">✨ 新しく所持になる <b>{newOnes.length}</b>件</div>
+          {newOnes.length > 0
+            ? <div className="chip-wrap">{newOnes.map(p => chip(p, ' new'))}</div>
+            : <p className="hint" style={{ margin: '2px 0 0' }}>対象のパーツは、もうぜんぶ所持済みです。</p>}
+          {haveOnes.length > 0 && (
+            <details className="lv-have">
+              <summary>✓ もう所持済み {haveOnes.length}件（そのまま）</summary>
+              <div className="chip-wrap">{haveOnes.map(p => chip(p, ' done'))}</div>
+            </details>
+          )}
+          {onShow && <button type="button" className="btn ghost sm" style={{ marginTop: 8 }} onClick={() => onShow(targets)}>🔎 対象の{targets.length}件をパーツ一覧で見る</button>}
         </div>
       )}
-      <button className="btn primary block" disabled={!newOnes.length}
-        onClick={() => { actions.setOwned(newOnes.map(p => p.id), true); notify(`レベル報酬 ${newOnes.length}件を所持済みにしました ✨`); }}>
-        ✓ {newOnes.length ? `新しく${newOnes.length}件を所持済みにする` : (targets.length ? '対象はすべて所持済みです' : 'レベルを入力してね')}
-      </button>
+      {ask ? (
+        <div className="lv-confirm" role="group" aria-label="所持にする確認">
+          <p><b>{newOnes.length}件</b>のパーツを所持済みにします。所持済みのパーツはそのままです。</p>
+          <div className="row end">
+            <button type="button" className="btn ghost" onClick={() => setAsk(false)}>やめる</button>
+            <button type="button" className="btn primary" onClick={apply}>✓ 所持にする</button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" className="btn primary block" disabled={!newOnes.length} onClick={() => setAsk(true)}>
+          ✓ {newOnes.length ? `新しく${newOnes.length}件を所持済みにする` : (targets.length ? '対象はすべて所持済みです' : 'レベルを入力してね')}
+        </button>
+      )}
+      {done && done.length > 0 && (
+        <div className="note lv-done" role="status">
+          ✨ {done.length}件を所持済みにしました。
+          {onShow && <button type="button" className="btn ghost sm" onClick={() => onShow(done)}>パーツ一覧で見る</button>}
+        </div>
+      )}
     </div>
   );
 }
@@ -3468,6 +3576,25 @@ function EventsView({ parts, owned, state, campaigns, actions, notify }) {
     ...poseList.filter(p => p.campaign === c.id).map(p => ({ kind: 'pose', id: p.id, name: p.name, cond: shortCond(p), own: !!state.posesOwned[p.id] })),
   ];
   const card = c => <CampaignCard key={c.id} c={c} rewards={rewardsOf(c)} extras={extrasOf(c)} joined={!!state.events[c.id]} owned={owned} actions={actions} notify={notify} />;
+  // まとまり：区分（イベント／スタンプ）× 弾（新しい弾を上に）＋ 自分で追加したもの
+  const danGroups = (kind, list) => {
+    const out = [];
+    [...DAN_LIST].reverse().forEach(d => { const items = list.filter(c => !c.custom && c.dan === d); if (items.length) out.push({ key: `${kind}:${d}`, dan: d, items }); });
+    const own = list.filter(c => c.custom);
+    if (own.length) out.push({ key: `${kind}:custom`, dan: null, items: own });
+    return out;
+  };
+  const evGroups = danGroups('event', events), stGroups = danGroups('stamp', stamps);
+  const groupIds = [...evGroups, ...stGroups].map(g => 'ev:' + g.key);
+  const fold = (g, word) => {
+    const j = g.items.filter(c => state.events[c.id]).length;
+    return (
+      <GroupFold key={g.key} id={'ev:' + g.key} defaultOpen={danOpen(g.dan)} icon={g.dan ? '✨' : '✏️'}
+        title={g.dan ? `${g.dan}だんの${word}` : `自分で追加した${word}`} meta={`参加 ${j}/${g.items.length}`} done={j === g.items.length}>
+        <div className="stack">{g.items.map(card)}</div>
+      </GroupFold>
+    );
+  };
   return (
     <div>
       <div className="card summary">
@@ -3477,12 +3604,14 @@ function EventsView({ parts, owned, state, campaigns, actions, notify }) {
           <div className="hint" style={{ margin: 0 }}>「参加した」にすると、報酬パーツをワンタップで所持済みにできるよ</div>
         </div>
       </div>
+      <FoldTools ids={groupIds} label="イベントのまとまり" />
       <SectionTitle icon="🎤" title="期間限定イベント" />
-      <div className="stack">{events.map(card)}</div>
+      {evGroups.map(g => fold(g, 'イベント'))}
       <SectionTitle icon="💮" title="アイカツ！スタンプ" />
-      <div className="stack">{stamps.map(card)}</div>
-      <SectionTitle icon="➕" title="イベント・スタンプを追加" />
-      <AddEventForm parts={parts} onAdd={(ev, np) => { actions.addCustomEvent(ev, np); notify(`「${ev.name}」を登録しました`); }} />
+      {stGroups.map(g => fold(g, 'スタンプ'))}
+      <GroupFold id="ev:add" defaultOpen={false} icon="➕" title="イベント・スタンプを追加" sub="公式にのっていないイベントや、自分で記録したいものを登録できるよ">
+        <AddEventForm parts={parts} onAdd={(ev, np) => { actions.addCustomEvent(ev, np); notify(`「${ev.name}」を登録しました`); }} />
+      </GroupFold>
     </div>
   );
 }
@@ -3647,6 +3776,12 @@ function CharsView({ state, actions, notify }) {
   const count = all.filter(isUnlocked).length;
   const list = all.filter(c => filter === 'all' || (filter === 'on' ? isUnlocked(c) : !isUnlocked(c)));
   const existingNames = new Set(all.map(c => norm(c.name)));
+  // まとまり：弾（新しい弾を上に）＋ 自分で追加したアイドル
+  const charKey = c => (c.custom ? 'custom' : String(c.dan || 1));
+  const groupDefs = [...[...DAN_LIST].reverse().filter(d => all.some(c => charKey(c) === String(d))).map(d => ({ key: String(d), dan: d })), ...(all.some(c => c.custom) ? [{ key: 'custom', dan: null }] : [])];
+  const groupIds = groupDefs.map(g => 'chars:' + g.key);
+  const groups = groupDefs.map(g => ({ ...g, items: list.filter(c => charKey(c) === g.key) })).filter(g => g.items.length);
+  const auto = useFoldAuto(filter !== 'all' ? filter : '');
   return (
     <div>
       <SectionTitle icon="🌟" title="いっしょにアイカツ！できるアイドル" sub="解放したアイドルをタップして記録しよう（自分のマイキャラの名前・画像は「フレンド」タブ）" />
@@ -3667,16 +3802,28 @@ function CharsView({ state, actions, notify }) {
       {list.length === 0
         ? <div className="card empty"><span className="big">🌙</span>該当するアイドルがいません</div>
         : (
-          <div className="char-grid">
-            {list.map(c => <CharCard key={c.id} c={c} rec={state.chars[c.id] || {}} unlocked={isUnlocked(c)} actions={actions} open={open === c.id} setOpen={setOpen} />)}
-          </div>
+          <>
+            <FoldTools ids={groupIds} label="アイドルのまとまり" />
+            {groups.map(g => {
+              const n = g.items.filter(isUnlocked).length;
+              return (
+                <GroupFold key={g.key} id={'chars:' + g.key} auto={auto} defaultOpen={danOpen(g.dan)} icon={g.dan ? '🌟' : '✏️'}
+                  title={g.dan ? `${g.dan}だんのアイドル` : '自分で追加したアイドル'} meta={`解放 ${n}/${g.items.length}`} done={n === g.items.length}>
+                  <div className="char-grid">
+                    {g.items.map(c => <CharCard key={c.id} c={c} rec={state.chars[c.id] || {}} unlocked={isUnlocked(c)} actions={actions} open={open === c.id} setOpen={setOpen} />)}
+                  </div>
+                </GroupFold>
+              );
+            })}
+          </>
         )}
-      <SectionTitle icon="➕" title="アイドルを追加" sub="アップデートで増えたアイドルや、お気に入りを自由に追加" />
-      <AddCharForm existingNames={existingNames} onAdd={c => {
-        const color = AVATAR_COLORS[(state.customChars.length) % AVATAR_COLORS.length];
-        actions.addCustomChar({ id: 'ch_' + uid(), color, ...c });
-        notify(`「${c.name}」を追加しました`);
-      }} />
+      <GroupFold id="chars:add" defaultOpen={false} icon="➕" title="アイドルを追加" sub="アップデートで増えたアイドルや、お気に入りを自由に追加">
+        <AddCharForm existingNames={existingNames} onAdd={c => {
+          const color = AVATAR_COLORS[(state.customChars.length) % AVATAR_COLORS.length];
+          actions.addCustomChar({ id: 'ch_' + uid(), color, ...c });
+          notify(`「${c.name}」を追加しました`);
+        }} />
+      </GroupFold>
     </div>
   );
 }
@@ -3816,6 +3963,14 @@ function PosesView({ state, actions, notify }) {
   const list = poses.filter(p => status === 'all' || (status === 'owned' ? !!owned[p.id] : !owned[p.id]));
   const have = poses.filter(p => owned[p.id]).length;
   const existing = new Set(poses.map(p => norm(p.name)));
+  // まとまり：もらえるイベントごと（新しい弾を上に）＋ 自分で追加したポーズ
+  const pKey = p => (p.official ? p.campaign : 'custom');
+  const groupDefs = [];
+  [...DAN_LIST].reverse().forEach(d => POSES.forEach(p => { if (p.dan === d && !groupDefs.some(g => g.key === p.campaign)) groupDefs.push({ key: p.campaign, dan: d, title: campName(p.campaign) }); }));
+  if (poses.some(p => !p.official)) groupDefs.push({ key: 'custom', dan: null, title: '自分で追加したポーズ' });
+  const groupIds = groupDefs.map(g => 'poses:' + g.key);
+  const groups = groupDefs.map(g => ({ ...g, items: list.filter(p => pKey(p) === g.key) })).filter(g => g.items.length);
+  const auto = useFoldAuto(status !== 'all' ? status : '');
   return (
     <div>
       <div className="card summary">
@@ -3835,7 +3990,20 @@ function PosesView({ state, actions, notify }) {
       </div>
       {list.length === 0
         ? <div className="card empty"><span className="big">💃</span>条件に合うポーズがありません</div>
-        : <div className="grid">{list.map(p => <PoseCard key={p.id} p={p} own={!!owned[p.id]} actions={actions} notify={notify} />)}</div>}
+        : (
+          <>
+            <FoldTools ids={groupIds} label="ポーズのまとまり" />
+            {groups.map(g => {
+              const h = g.items.filter(p => owned[p.id]).length;
+              return (
+                <GroupFold key={g.key} id={'poses:' + g.key} auto={auto} icon={g.dan ? '🎤' : '✏️'} title={g.title} sub={g.dan ? `${g.dan}だん` : ''}
+                  meta={`${h}/${g.items.length}`} done={h === g.items.length}>
+                  <div className="grid">{g.items.map(p => <PoseCard key={p.id} p={p} own={!!owned[p.id]} actions={actions} notify={notify} />)}</div>
+                </GroupFold>
+              );
+            })}
+          </>
+        )}
       {showAdd
         ? <AddPoseForm existing={existing} notify={notify} onClose={() => setShowAdd(false)}
             onAdd={p => { actions.addCustomPose(p); notify(`「${p.name}」を追加しました`); }} />
@@ -3929,6 +4097,21 @@ function TitlesView({ state, actions, notify }) {
   const existing = new Set(titles.map(t => norm(t.name) || t.name));
   const kindCount = id => titles.filter(t => t.kind === id && (dan === 'all' || t.dan === Number(dan))).length;
   const titleDans = DAN_LIST.filter(d => titles.some(t => t.dan === d));
+  // まとまり：公式は 弾 × イベント（ランキングは弾ごとに1つ）、新しい弾を上に ＋ 自分で登録した称号
+  const tKey = t => (t.official ? `${t.dan}:${t.campaign || t.kind}` : 'custom');
+  const groupDefs = useMemo(() => {
+    const out = [];
+    [...DAN_LIST].reverse().forEach(d => OFFICIAL_TITLES.forEach(t => {
+      if (t.dan !== d || out.some(g => g.key === tKey(t))) return;
+      out.push({ key: tKey(t), dan: d, title: t.campaign ? campName(t.campaign) : t.kind === 'ranking' ? `${d}弾ハイスコアランキング` : (TITLE_KIND_BY_ID[t.kind] || {}).label || 'そのほか', kind: t.kind });
+    }));
+    if (titles.some(t => !t.official)) out.push({ key: 'custom', dan: null, title: '自分で登録した称号' });
+    return out;
+  }, [titles]);
+  const groupIds = groupDefs.map(g => 'titles:' + g.key);
+  const groups = groupDefs.map(g => ({ ...g, items: list.filter(t => tKey(t) === g.key) })).filter(g => g.items.length);
+  const filtering = nq || status !== 'all' || kind !== 'all' || dan !== 'all';
+  const auto = useFoldAuto(filtering ? `${q}|${status}|${kind}|${dan}` : '');
 
   return (
     <div>
@@ -4011,9 +4194,21 @@ function TitlesView({ state, actions, notify }) {
           {list.length === 0
             ? <div className="card empty"><span className="big">🔍</span>条件に合う称号がありません</div>
             : (
-              <div className="grid">
-                {list.map(t => <TitleCard key={t.id} t={t} own={!!owned[t.id]} editing={editing === t.id} setEditing={setEditing} actions={actions} notify={notify} />)}
-              </div>
+              <>
+                <FoldTools ids={groupIds} label="称号のまとまり" />
+                {groups.map(g => {
+                  const h = g.items.filter(t => owned[t.id]).length;
+                  return (
+                    <GroupFold key={g.key} id={'titles:' + g.key} auto={auto} defaultOpen={danOpen(g.dan)}
+                      icon={g.dan ? (g.kind === 'ranking' ? '🏆' : '🎤') : '✏️'} title={g.title} sub={g.dan ? `${g.dan}だん` : ''}
+                      meta={`${h}/${g.items.length}`} done={h === g.items.length}>
+                      <div className="grid">
+                        {g.items.map(t => <TitleCard key={t.id} t={t} own={!!owned[t.id]} editing={editing === t.id} setEditing={setEditing} actions={actions} notify={notify} />)}
+                      </div>
+                    </GroupFold>
+                  );
+                })}
+              </>
             )}
         </>
       )}
@@ -5031,12 +5226,12 @@ const FEATURE_TEMPLATE = {
   message: 'アイカツ！アンコール 2だん対応に加えて、メニューを見やすくしました♪ いつも使ってくれてありがとう！',
   items: [
     '2だんのパーツ48個・公式の称号31種・ポーズ・アイドル11人',
-    '「とうろく」をパーツタブにまとめて、メニューをすっきり',
+    'タイプレベルから所持にする欄をパーツタブの上に（−／＋つき・件数を確認してから所持に）',
     'パーツの検索は「ボブ, ピンク」のようにカンマ区切りでまとめてさがせる',
     '所持を外すときは「外しますか？」の確認が出るように',
     '称号とポーズを別々のタブに',
     '「キャラ」タブは「アイドル」に。わたしのマイキャラはフレンドタブへ',
-    '設定タブは項目ごとにたためるように',
+    '設定タブに加えて、パーツ・イベント・アイドル・称号・ポーズも弾やイベントごとにたためるように',
     '使い方ガイドを新しく（はじめにライト／ダークもえらべる）',
   ],
   tab: 'parts', until: '', limits: [],
@@ -8156,6 +8351,59 @@ function Fold({ id, icon, title, sub, badge, defaultOpen = false, gotos = [], ch
     </section>
   );
 }
+
+/* ---------- タブの中のまとまり（GroupFold） ----------
+ * 見た目・操作は Fold と同じ（見出しのボタン・▼▲・Enter／スペース）。開閉は ui:fold:{id} に覚える（端末の中だけ。記録・バックアップ・アカウントには入らない）。
+ * auto：検索・しぼりこみを変えたときの合図（useFoldAuto）。空でないあいだは、ヒットしたまとまりを開いて見せる。
+ *   そのあいだに閉じても覚えない。検索・しぼりこみをやめると、覚えている開閉にもどる。
+ * 「すべて開く／すべて閉じる」は foldSetAll(ids, open)（いま出ていないまとまりも、覚えている開閉を書きかえる）。 */
+function foldSetAll(ids, open) {
+  ids.forEach(id => { try { localStorage.setItem(`${STORAGE_KEY}:ui:fold:${id}`, JSON.stringify(open)); } catch (e) {} });
+  window.dispatchEvent(new CustomEvent('mct-fold', { detail: { ids, open } }));
+}
+// 画面を開いたときのしぼりこみ（前回のまま）は合図にしない。開いてから変えたときだけ合図を返す
+function useFoldAuto(sig) {
+  const base = useRef(sig);
+  const moved = useRef(false);
+  if (sig !== base.current) moved.current = true;
+  return moved.current ? sig : '';
+}
+function GroupFold({ id, icon, title, sub, meta, done, defaultOpen = true, auto = '', children }) {
+  const [saved, setSaved] = usePersist('fold:' + id, defaultOpen);
+  const [tmp, setTmp] = useState(() => (auto ? true : null)); // 検索・しぼりこみ中だけの開閉
+  const first = useRef(true);
+  useEffect(() => { if (first.current) { first.current = false; return; } setTmp(auto ? true : null); }, [auto]);
+  useEffect(() => {
+    const f = e => { if (e.detail.ids.includes(id)) { setSaved(e.detail.open); setTmp(t => (t == null ? null : e.detail.open)); } };
+    window.addEventListener('mct-fold', f);
+    return () => window.removeEventListener('mct-fold', f);
+  }, [id]);
+  const open = tmp ?? saved;
+  const dom = 'fold-' + id.replace(/[^\w-]/g, '-');
+  return (
+    <section className={'fold fold-g' + (open ? ' open' : '')} id={dom} data-group={id}>
+      <button type="button" className="fold-head" aria-expanded={open} aria-controls={dom + '-body'}
+        onClick={() => (tmp != null ? setTmp(!open) : setSaved(!open))}>
+        <span className="fold-ic" aria-hidden="true">{icon}</span>
+        <span className="fold-tt"><b>{title}</b>{sub && <small>{sub}</small>}</span>
+        {meta != null && <span className={'fold-meta' + (done ? ' done' : '')}>{meta}</span>}
+        <span className="chev" aria-hidden="true">{open ? '▲' : '▼'}</span>
+      </button>
+      <div className="fold-body" id={dom + '-body'} hidden={!open}>{children}</div>
+    </section>
+  );
+}
+function FoldTools({ ids, label }) {
+  if (ids.length < 2) return null;
+  return (
+    <div className="fold-tools" role="group" aria-label={`${label}の開閉`}>
+      <button type="button" className="btn ghost sm" data-fold-all="open" onClick={() => foldSetAll(ids, true)}>▼ すべて開く</button>
+      <button type="button" className="btn ghost sm" data-fold-all="close" onClick={() => foldSetAll(ids, false)}>▲ すべて閉じる</button>
+    </div>
+  );
+}
+// 弾ごとのまとまりの並び：新しい弾を上に。はじめは、いちばん新しい弾と「自分で追加」だけ開く
+const danOpen = d => d == null || d === LATEST_DAN;
 
 function PromoCard({ state, parts, busy, onAction }) {
   const [promo, setPromo] = useState(null);
